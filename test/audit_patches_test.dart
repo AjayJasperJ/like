@@ -157,6 +157,62 @@ void main() {
     dio.close();
   });
 
+  test('LikeConfig(allowUnsafeReplay: true) replays unsafe POST on 401 refresh without Idempotency-Key', () async {
+    LikeConstants.apply(
+      LikeConfig(
+        projectName: 'audit_allow_unsafe_replay',
+        disableFileLogging: true,
+        allowUnsafeReplay: true,
+      ),
+    );
+    var refreshes = 0;
+    final adapter = _FnAdapter((options) async {
+      final auth = options.headers['Authorization']?.toString() ?? '';
+      if (auth == 'Bearer fresh') {
+        return ResponseBody.fromString('{"ok":true}', 200, headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        });
+      }
+      return ResponseBody.fromString('{"error":"expired"}', 401, headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      });
+    });
+
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'))
+      ..httpClientAdapter = adapter;
+    dio.interceptors.add(
+      LikeAuthInterceptor(
+        dio: dio,
+        authConfig: LikeAuthConfig(
+          getToken: () async => 'expired',
+          refreshToken: () async {
+            refreshes++;
+            return 'fresh';
+          },
+        ),
+      ),
+    );
+
+    final ok = await dio.post<dynamic>(
+      '/orders',
+      options: Options(extra: {'withAuth': true}),
+    );
+    expect(ok.statusCode, 200);
+    expect(refreshes, 1);
+    expect(adapter.requests, hasLength(2));
+
+    // Per-request allowUnsafeReplay: false still opts out
+    await expectLater(
+      dio.post<dynamic>(
+        '/orders',
+        options: Options(extra: {'withAuth': true, 'allowUnsafeReplay': false}),
+      ),
+      throwsA(isA<DioException>()),
+    );
+    expect(refreshes, 1);
+    dio.close();
+  });
+
   test('LikeEngine exactQueryMatch isolates paginated/mode pipeline updates', () async {
     LikeConstants.apply(LikeConfig(projectName: 'audit_exact_query', disableFileLogging: true));
     final engine = LikeEngine();
@@ -944,6 +1000,227 @@ void main() {
     expect(paged.hasMore, isFalse);
 
     provider.dispose();
+  });
+
+  testWidgets('LikeClient SWR updates both LikeNotifierState and LikeStateResponse UI when fresh data arrives, and suppresses A->B->C stale races', (tester) async {
+    late LikeClient client;
+    await tester.runAsync(() async {
+      LikeConstants.apply(
+        LikeConfig(
+          projectName: 'swr_cn_test',
+          cacheEnabled: true,
+          offlineSyncEnabled: false,
+          disableFileLogging: true,
+          silentConsole: true,
+        ),
+      );
+      await Hive.openBox(LikeConstants.boxApiCache);
+      await Hive.openBox(LikeConstants.boxCacheMetadata);
+      await Hive.openBox(LikeConstants.boxEtags);
+      client = LikeClient.scoped(
+        const LikeClientConfig(baseUrl: 'https://swr.example'),
+      );
+    });
+    addTearDown(() => client.dispose());
+
+    var nextLabel = 'A';
+    Completer<ResponseBody>? delayedResponse;
+    final adapter = _FnAdapter((options) async {
+      if (delayedResponse != null) {
+        final completer = delayedResponse!;
+        delayedResponse = null;
+        return completer.future;
+      }
+      return ResponseBody.fromString(
+        '{"value":"$nextLabel"}',
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    });
+    client.dio.httpClientAdapter = adapter;
+
+    final provider = _TestLikeChangeNotifier();
+    addTearDown(provider.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              LikeNotifierBuilder<String>(
+                state: provider.itemState,
+                onIdle: () => const Text('notifier:idle'),
+                onLoading: () => const Text('notifier:loading'),
+                onSuccess: (val, _, isSwr) => Text('notifier:$val:$isSwr'),
+              ),
+              AnimatedBuilder(
+                animation: provider,
+                builder: (_, _) => LikeResponseBuilder<String>(
+                  response: provider.getResponseByKey<String>('resp'),
+                  onIdle: () => const Text('resp:idle'),
+                  onLoading: () => const Text('resp:loading'),
+                  onSuccess: (val, _, isSwr) => Text('resp:$val:$isSwr'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // Fetch A -> populates cache and UI with 'A'
+    await tester.runAsync(() async {
+      await provider.fetchResult<String>(
+        state: provider.itemState,
+        action: (ct, ars) => client
+            .get('/item', cancelToken: ct, ars: ars)
+            .mapSync((d) => (d as Map)['value'] as String),
+      );
+      await provider.fetchResponseResultByKey<String>(
+        key: 'resp',
+        action: (ct, ars) => client
+            .get('/item-resp', cancelToken: ct, ars: ars)
+            .mapSync((d) => (d as Map)['value'] as String),
+      );
+    });
+    await tester.pump();
+    expect(find.text('notifier:A:false'), findsOneWidget);
+    expect(find.text('resp:A:false'), findsOneWidget);
+
+    // Issue 1: Fetch B with swr: true -> immediately shows cached A (SWR),
+    // then updates UI to B when background network completes.
+    nextLabel = 'B';
+    final bCompleter1 = Completer<ResponseBody>();
+    delayedResponse = bCompleter1;
+    await tester.runAsync(() async {
+      await provider.fetchResult<String>(
+        state: provider.itemState,
+        ars: const LikeARS(staleWhileRevalidate: true),
+        action: (ct, ars) => client
+            .get('/item', cancelToken: ct, ars: ars)
+            .mapSync((d) => (d as Map)['value'] as String),
+      );
+    });
+    await tester.pump();
+    expect(find.text('notifier:A:true'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      bCompleter1.complete(
+        ResponseBody.fromString(
+          '{"value":"B"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        ),
+      );
+      while (provider.itemState.value.data != 'B') {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    });
+    await tester.pump();
+    expect(find.text('notifier:B:false'), findsOneWidget);
+
+    // Same SWR verification for LikeStateResponse
+    final bCompleter2 = Completer<ResponseBody>();
+    delayedResponse = bCompleter2;
+    await tester.runAsync(() async {
+      await provider.fetchResponseResultByKey<String>(
+        key: 'resp',
+        ars: const LikeARS(staleWhileRevalidate: true),
+        action: (ct, ars) => client
+            .get('/item-resp', cancelToken: ct, ars: ars)
+            .mapSync((d) => (d as Map)['value'] as String),
+      );
+    });
+    await tester.pump();
+    expect(find.text('resp:A:true'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      bCompleter2.complete(
+        ResponseBody.fromString(
+          '{"value":"B"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        ),
+      );
+      while (provider.getResponseByKey<String>('resp').data != 'B') {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    });
+    await tester.pump();
+    expect(find.text('resp:B:false'), findsOneWidget);
+
+    // Issue 2: Fetch C right after B -> UI must end on C (not lag behind on B)
+    nextLabel = 'C';
+    await tester.runAsync(() async {
+      await provider.fetchResult<String>(
+        state: provider.itemState,
+        ars: const LikeARS(staleWhileRevalidate: true),
+        action: (ct, ars) => client
+            .get('/item', cancelToken: ct, ars: ars)
+            .mapSync((d) => (d as Map)['value'] as String),
+      );
+      while (provider.itemState.value.data != 'C') {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    });
+    await tester.pump();
+    expect(find.text('notifier:C:false'), findsOneWidget);
+  });
+
+  test('enableApiHeaderLog: false omits headers from STARTED and SUCCESS logs while keeping query and response', () async {
+    LikeConstants.apply(
+      LikeConfig(
+        projectName: 'header_log_off_test',
+        disableFileLogging: true,
+        verboseLogging: true,
+        enableRedaction: false,
+        enableApiHeaderLog: false,
+      ),
+    );
+
+    final logs = <String>[];
+    final sub = LikeLogger.logStream.listen(logs.add);
+    addTearDown(sub.cancel);
+
+    final client = LikeClient.scoped(
+      const LikeClientConfig(baseUrl: 'https://headerlog.example'),
+    );
+    addTearDown(client.dispose);
+
+    client.dio.httpClientAdapter = _FnAdapter(
+      (options) async => ResponseBody.fromString(
+        '{"ok":true}',
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+          'x-server-header': ['secret-val'],
+        },
+      ),
+    );
+
+    final res = await client.get('/items', query: {'page': '2'});
+    expect(res.isSuccess, isTrue);
+
+    final startLog = logs.firstWhere((e) => e.contains('| STARTED'));
+    final successLog = logs.firstWhere((e) => e.contains('| SUCCESS'));
+
+    final startJson = jsonDecode(startLog) as Map<String, dynamic>;
+    final startDetails = startJson['details'] as Map<String, dynamic>;
+    expect(startDetails.containsKey('headers'), isFalse);
+    expect(startDetails['query'], {'page': '2'});
+
+    final successJson = jsonDecode(successLog) as Map<String, dynamic>;
+    final successDetails = successJson['details'] as Map<String, dynamic>;
+    expect(successDetails.containsKey('requestHeaders'), isFalse);
+    expect(successDetails.containsKey('responseHeaders'), isFalse);
+    expect(successDetails['response'], '{"ok":true}');
+    expect(successDetails['requestQuery'], {'page': '2'});
   });
 }
 

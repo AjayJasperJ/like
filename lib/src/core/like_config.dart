@@ -157,6 +157,19 @@ class LikeConfig {
   /// Set to `false` in trusted local debugging when you want unredacted API request/response logs.
   final bool enableRedaction;
 
+  /// Whether API console/stream logs include request and response headers.
+  ///
+  /// Defaults to `true`. Set to `false` to omit `headers` from `STARTED` logs
+  /// (keeping `query` parameters) and omit `requestHeaders`/`responseHeaders`
+  /// from `SUCCESS`/`FAILED` logs (keeping the response payload).
+  final bool enableApiHeaderLog;
+
+  /// Whether unsafe mutating requests (`POST`, `PUT`, `PATCH`, `DELETE`) without
+  /// an `Idempotency-Key` header may be replayed after a `401` token refresh or `429` retry.
+  ///
+  /// Defaults to `false` (requires `Idempotency-Key` or per-request `allowUnsafeReplay: true`).
+  final bool allowUnsafeReplay;
+
   /// The threshold size (in Kilobytes) above which JSON parsing is offloaded to a background thread.
   ///
   /// **Analogy:** If you have a small grocery bag (small JSON), you can carry it in your hand (UI thread).
@@ -444,6 +457,8 @@ class LikeConfig {
     this.verboseLogging = false,
     this.sensitiveHeaders = const ['Authorization', 'Cookie', 'Set-Cookie'],
     this.enableRedaction = true,
+    this.enableApiHeaderLog = true,
+    this.allowUnsafeReplay = false,
     this.computeThresholdKB = 100,
     bool? verifySSL,
     this.sslCertSha256 = '',
@@ -530,6 +545,8 @@ class LikeConfig {
     bool? verboseLogging,
     List<String>? sensitiveHeaders,
     bool? enableRedaction,
+    bool? enableApiHeaderLog,
+    bool? allowUnsafeReplay,
     int? computeThresholdKB,
     bool? verifySSL,
     String? sslCertSha256,
@@ -603,6 +620,8 @@ class LikeConfig {
       verboseLogging: verboseLogging ?? this.verboseLogging,
       sensitiveHeaders: sensitiveHeaders ?? this.sensitiveHeaders,
       enableRedaction: enableRedaction ?? this.enableRedaction,
+      enableApiHeaderLog: enableApiHeaderLog ?? this.enableApiHeaderLog,
+      allowUnsafeReplay: allowUnsafeReplay ?? this.allowUnsafeReplay,
       computeThresholdKB: computeThresholdKB ?? this.computeThresholdKB,
       verifySSL: verifySSL ?? this.verifySSL,
       sslCertSha256: sslCertSha256 ?? this.sslCertSha256,

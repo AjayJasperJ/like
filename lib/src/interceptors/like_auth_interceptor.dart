@@ -66,9 +66,12 @@ class LikeAuthInterceptor extends Interceptor {
     final hasIdempotencyHeader = options.headers.keys.any(
       (k) => k.toLowerCase() == 'idempotency-key',
     );
-    return hasIdempotencyHeader ||
-        options.extra['idempotencyKey'] != null ||
-        options.extra['allowUnsafeReplay'] == true;
+    if (hasIdempotencyHeader || options.extra['idempotencyKey'] != null) {
+      return true;
+    }
+    final perRequest = options.extra['allowUnsafeReplay'];
+    if (perRequest is bool) return perRequest;
+    return LikeConstants.allowUnsafeReplay;
   }
 
   LikeAuthInterceptor({required this.dio, this.authConfig, LikeRetryPolicy? retryPolicy})

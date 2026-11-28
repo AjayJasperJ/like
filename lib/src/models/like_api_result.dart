@@ -30,6 +30,11 @@ class LikeApiResult<T> {
   /// Whether the response was an HTTP 304 Not Modified.
   final bool isFrom304;
 
+  /// Optional background revalidation future populated during SWR
+  /// (Stale-While-Revalidate) requests so callers like [LikeChangeNotifier]
+  /// can update UI automatically when fresh network data arrives.
+  final Future<LikeApiResult<T>>? revalidation;
+
   /// Convenience getter for checking error state.
   bool get isError => !isSuccess;
 
@@ -39,6 +44,7 @@ class LikeApiResult<T> {
     this.isFromStaleWhileRevalidate = false,
     this.isResiliencyFallback = false,
     this.isFrom304 = false,
+    this.revalidation,
   }) : error = null,
        isSuccess = true;
 
@@ -48,6 +54,7 @@ class LikeApiResult<T> {
     this.isFromStaleWhileRevalidate = false,
     this.isResiliencyFallback = false,
     this.isFrom304 = false,
+    this.revalidation,
   }) : data = null,
        isSuccess = false;
 
@@ -81,6 +88,9 @@ class LikeApiResult<T> {
 
   /// Maps the success data to a new type.
   LikeApiResult<R> mapSuccess<R>(R Function(T data) mapper) {
+    final mappedRevalidation = revalidation?.then(
+      (next) => next.mapSuccess(mapper),
+    );
     if (isSuccess) {
       try {
         return LikeApiResult.success(
@@ -89,6 +99,7 @@ class LikeApiResult<T> {
           isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
           isResiliencyFallback: isResiliencyFallback,
           isFrom304: isFrom304,
+          revalidation: mappedRevalidation,
         );
       } catch (e) {
         // If mapping fails, consider it an error (parsing error)
@@ -101,6 +112,7 @@ class LikeApiResult<T> {
           isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
           isResiliencyFallback: isResiliencyFallback,
           isFrom304: isFrom304,
+          revalidation: mappedRevalidation,
         );
       }
     }
@@ -110,6 +122,7 @@ class LikeApiResult<T> {
       isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
       isResiliencyFallback: isResiliencyFallback,
       isFrom304: isFrom304,
+      revalidation: mappedRevalidation,
     );
   }
 
@@ -118,6 +131,9 @@ class LikeApiResult<T> {
   Future<LikeApiResult<R>> mapSuccessAsync<R>(
     LikeModelFactory<R> mapper,
   ) async {
+    final mappedRevalidation = revalidation?.then(
+      (next) => next.mapSuccessAsync(mapper),
+    );
     if (isSuccess) {
       try {
         final dynamic rawData = data is Response
@@ -135,6 +151,7 @@ class LikeApiResult<T> {
           isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
           isResiliencyFallback: isResiliencyFallback,
           isFrom304: isFrom304,
+          revalidation: mappedRevalidation,
         );
       } catch (e) {
         return LikeApiResult.error(
@@ -146,6 +163,7 @@ class LikeApiResult<T> {
           isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
           isResiliencyFallback: isResiliencyFallback,
           isFrom304: isFrom304,
+          revalidation: mappedRevalidation,
         );
       }
     }
@@ -155,16 +173,21 @@ class LikeApiResult<T> {
       isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
       isResiliencyFallback: isResiliencyFallback,
       isFrom304: isFrom304,
+      revalidation: mappedRevalidation,
     );
   }
 
   /// Converts this result to a [LikeStateResponse].
   LikeStateResponse<T> toStateResponse() {
+    final mappedRevalidation = revalidation?.then(
+      (next) => next.toStateResponse(),
+    );
     if (isSuccess) {
       if (isFromStaleWhileRevalidate) {
         return LikeStateResponse.staleWhileRevalidate(
           data as T,
           message: 'Serving from cache...',
+          revalidation: mappedRevalidation,
         );
       }
       return LikeStateResponse.success(
@@ -173,6 +196,7 @@ class LikeApiResult<T> {
         isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
         isResiliencyFallback: isResiliencyFallback,
         isFrom304: isFrom304,
+        revalidation: mappedRevalidation,
       );
     } else {
       final err =

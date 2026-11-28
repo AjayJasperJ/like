@@ -71,6 +71,9 @@ class LikeStateResponse<T> {
   /// Whether the response was a "304 Not Modified", using local data.
   final bool isFrom304;
 
+  /// Optional background revalidation future populated during SWR requests.
+  final Future<LikeStateResponse<T>>? revalidation;
+
   const LikeStateResponse({
     required this.state,
     required this.message,
@@ -82,6 +85,7 @@ class LikeStateResponse<T> {
     this.isFromStaleWhileRevalidate = false,
     this.isResiliencyFallback = false,
     this.isFrom304 = false,
+    this.revalidation,
   });
 
   factory LikeStateResponse.idle({String? message}) =>
@@ -99,6 +103,7 @@ class LikeStateResponse<T> {
     bool isFromStaleWhileRevalidate = false,
     bool isResiliencyFallback = false,
     bool isFrom304 = false,
+    Future<LikeStateResponse<T>>? revalidation,
   }) =>
       LikeStateResponse(
         state: LikeState.success,
@@ -108,15 +113,21 @@ class LikeStateResponse<T> {
         isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
         isResiliencyFallback: isResiliencyFallback,
         isFrom304: isFrom304,
+        revalidation: revalidation,
       );
 
-  factory LikeStateResponse.staleWhileRevalidate(T data, {String? message}) =>
+  factory LikeStateResponse.staleWhileRevalidate(
+    T data, {
+    String? message,
+    Future<LikeStateResponse<T>>? revalidation,
+  }) =>
       LikeStateResponse(
         state: LikeState.staleWhileRevalidate,
         message: message ?? 'Serving from cache...',
         data: data,
         isFromCache: true,
         isFromStaleWhileRevalidate: true,
+        revalidation: revalidation,
       );
 
   factory LikeStateResponse.refreshing(

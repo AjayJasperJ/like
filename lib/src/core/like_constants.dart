@@ -51,6 +51,13 @@ class LikeConstants {
   /// Whether diagnostic and API logs apply redaction (`LikeRedaction`).
   static bool get enableRedaction => _config.enableRedaction;
 
+  /// Whether API logs include request/response headers.
+  static bool get enableApiHeaderLog => _config.enableApiHeaderLog;
+
+  /// Whether unsafe mutating requests without `Idempotency-Key` can be replayed
+  /// after a `401` token refresh or `429` retry.
+  static bool get allowUnsafeReplay => _config.allowUnsafeReplay;
+
   // --- Feature Flags ---
 
   /// Enables advanced debugging features and highly verbose error reporting.

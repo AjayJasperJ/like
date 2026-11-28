@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.1] - 2026-11-29
+
+### Added
+- **`LikeConfig.allowUnsafeReplay`** (`bool`, default `false`): Allows global opt-in for replaying `POST`/`PUT`/`PATCH`/`DELETE` requests without an `Idempotency-Key` header after `401` token refresh or `429` retry (per-request `extra['allowUnsafeReplay']` can still override).
+- **`enableApiHeaderLog`** (`bool`, default `true` in `LikeConfig`, nullable override in `LikeClientConfig`): When `false`, omits `headers` from `STARTED` logs (keeping `query`) and omits `requestHeaders`/`responseHeaders` from `SUCCESS`/`FAILED` logs (keeping `response` and `requestQuery`).
+- **SWR `revalidation` propagation**: Added `revalidation` future support to `LikeApiResult`, `LikeStateResponse`, and `LikeClient` SWR responses so `LikeChangeNotifier` automatically updates UI when fresh network data arrives.
+
+### Fixed
+- **`LikeChangeNotifier` SWR & `A → B → C` stale races**: Fixed SWR responses staying stuck on cached data and suppressed stale background revalidations from superseded requests.
+- **`LikeChangeNotifier` disposal & key isolation**: Added `state.isDisposed` checks in `fetch`/`fetcher` `checkObsolete` and namespaced paginated response tokens (`(#paginated, key)`) to prevent cross-cancellation when `keyedResponses` and `keyedPaginatedResponses` share a key.
+
 ## [2.6.0] - 2026-11-28
 
 ### Added

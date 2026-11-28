@@ -29,11 +29,15 @@ class LikeLoggerInterceptor extends Interceptor {
         }
       }
 
+      final includeHeaders =
+          (options.extra['enableApiHeaderLog'] as bool?) ??
+          LikeConstants.enableApiHeaderLog;
+
       await LikeLogger.logApiRequest(
         options.path,
         requestId: requestId,
         method: options.method,
-        headers: options.headers,
+        headers: includeHeaders ? options.headers : null,
         body: options.data,
         fields: fields,
         query: options.queryParameters,
@@ -66,6 +70,9 @@ class LikeLoggerInterceptor extends Interceptor {
     final includeDetails =
         (!kReleaseMode || !LikeConstants.enableRedaction) &&
         (LikeConstants.debugMode || LikeConstants.logApiResponses);
+    final includeHeaders =
+        (response.requestOptions.extra['enableApiHeaderLog'] as bool?) ??
+        LikeConstants.enableApiHeaderLog;
 
     Map<String, String>? fields;
     if (includeDetails && response.requestOptions.data is FormData) {
@@ -84,8 +91,10 @@ class LikeLoggerInterceptor extends Interceptor {
       requestId: requestId,
       method: response.requestOptions.method,
       statusText: statusText,
-      requestHeaders: includeDetails ? response.requestOptions.headers : null,
-      responseHeaders: includeDetails ? response.headers.map : null,
+      requestHeaders:
+          (includeDetails && includeHeaders) ? response.requestOptions.headers : null,
+      responseHeaders:
+          (includeDetails && includeHeaders) ? response.headers.map : null,
       requestBody: includeDetails ? response.requestOptions.data : null,
       requestFields: fields,
       requestQuery:
@@ -110,6 +119,9 @@ class LikeLoggerInterceptor extends Interceptor {
     final includeDetails =
         (!kReleaseMode || !LikeConstants.enableRedaction) &&
         (LikeConstants.debugMode || LikeConstants.logApiResponses);
+    final includeHeaders =
+        (err.requestOptions.extra['enableApiHeaderLog'] as bool?) ??
+        LikeConstants.enableApiHeaderLog;
 
     Map<String, String>? fields;
     if (includeDetails && err.requestOptions.data is FormData) {
@@ -129,8 +141,10 @@ class LikeLoggerInterceptor extends Interceptor {
           : errorMessage,
       requestId: requestId,
       method: err.requestOptions.method,
-      requestHeaders: includeDetails ? err.requestOptions.headers : null,
-      responseHeaders: includeDetails ? err.response?.headers.map : null,
+      requestHeaders:
+          (includeDetails && includeHeaders) ? err.requestOptions.headers : null,
+      responseHeaders:
+          (includeDetails && includeHeaders) ? err.response?.headers.map : null,
       requestBody: includeDetails ? err.requestOptions.data : null,
       requestFields: fields,
       requestQuery: includeDetails ? err.requestOptions.queryParameters : null,

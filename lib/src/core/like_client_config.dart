@@ -85,6 +85,11 @@ class LikeClientConfig {
   /// Falls back to [LikeConstants.sslCertSha256] if `null` or empty.
   final String? sslCertSha256;
 
+  /// Whether API logs for this client include request and response headers.
+  ///
+  /// Falls back to [LikeConstants.enableApiHeaderLog] if `null`.
+  final bool? enableApiHeaderLog;
+
   /// Custom Dio interceptors to add to this scoped client's interceptor stack.
   ///
   /// These run on every request made through **this** client only and are added
@@ -105,6 +110,7 @@ class LikeClientConfig {
     this.unpacker,
     this.verifySSL,
     this.sslCertSha256,
+    this.enableApiHeaderLog,
     this.interceptors,
   });
 

@@ -164,6 +164,7 @@ mixin LikeChangeNotifier on ChangeNotifier {
         );
       }
       cancelTokenNow(_responseTokens.remove(key), message);
+      cancelTokenNow(_responseTokens.remove((#paginated, key)), message);
     } else {
       for (final state in _keyedStates.values) {
         if (!state.isDisposed) state.toInitState(message: message);
@@ -225,7 +226,7 @@ mixin LikeChangeNotifier on ChangeNotifier {
         onRotate: (next) => state.ct = next,
         onUpdate: (newState) => state.value = newState,
         disableRequestCancellation: disableRequestCancellation,
-        isObsolete: (next) => state.ct != next,
+        isObsolete: (next) => state.isDisposed || state.ct != next,
         previousState: state.value,
         action: action,
       ),
@@ -522,7 +523,7 @@ mixin LikeChangeNotifier on ChangeNotifier {
       return state;
     }
 
-    final tokenKey = key ?? LikePaginatedResponse<T>;
+    final tokenKey = key != null ? (#paginated, key) : LikePaginatedResponse<T>;
     final effectiveCt = ct ?? _responseTokens[tokenKey];
     final next = disableRequestCancellation
         ? (effectiveCt ?? CancelToken())
@@ -715,7 +716,9 @@ mixin LikeChangeNotifier on ChangeNotifier {
     bool checkObsolete() {
       if (_isDisposed) return true;
       if (isObsolete != null) return isObsolete(next);
-      if (activeState is LikeNotifierState) return activeState.ct != next;
+      if (activeState is LikeNotifierState) {
+        return activeState.isDisposed || activeState.ct != next;
+      }
       if (onRotate == null) return _responseTokens[tokenKey] != next;
       return false;
     }
@@ -763,6 +766,18 @@ mixin LikeChangeNotifier on ChangeNotifier {
       if (!checkObsolete()) {
         onUpdate(result);
         if (!_isDisposed) notifyListeners();
+        final revalidation = result.revalidation;
+        if (revalidation != null) {
+          unawaited(
+            revalidation.then((fresh) {
+              if (checkObsolete() || _isDisposed) return;
+              if (fresh.isSuccess) {
+                onUpdate(fresh);
+                notifyListeners();
+              }
+            }, onError: (_, _) {}),
+          );
+        }
       }
       return result;
     } catch (e) {

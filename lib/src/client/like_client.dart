@@ -83,6 +83,7 @@ class LikeClient implements LikeHttpClient {
 
   LikeSessionScope _sessionScope = const LikeSessionScope();
   LikeSessionScope get sessionScope => _sessionScope;
+  bool? _enableApiHeaderLog;
 
   /// Current API origin for query subscriptions; empty for relative-only test clients.
   String get origin {
@@ -210,6 +211,7 @@ class LikeClient implements LikeHttpClient {
   LikeClient._scoped(LikeClientConfig config) {
     _sessionScope = config.sessionScope;
     _authConfig = config.authConfig;
+    _enableApiHeaderLog = config.enableApiHeaderLog;
     _registry = LikeRequestRegistry();
     _watchInvalidations();
     _dio = LikeClientFactory.create(
@@ -629,7 +631,9 @@ class LikeClient implements LikeHttpClient {
       // so Dio doesn't blindly prepend the instance baseUrl
       extra: {
         ...extra,
-        'connectTimeout': ?effectiveConnectTimeout,
+        if (_enableApiHeaderLog != null)
+        'enableApiHeaderLog': _enableApiHeaderLog,
+      'connectTimeout': ?effectiveConnectTimeout,
         if (baseUrlOverridden) 'overrideBaseUrl': effectiveBaseUrl,
       },
     );
@@ -678,20 +682,46 @@ class LikeClient implements LikeHttpClient {
           cached.extra['isFromStaleWhileRevalidate'] = true;
           _registry.addSessionKey(absoluteUriKey, response: cached);
 
-          // Let the background future handle its own completion and emission.
-          // Use async callback and await _handleSuccess so its Future
-          // errors are not silently discarded. Cleanup is owner-checked because
-          // a newer take-latest request may already occupy the same key.
-          future
-              .then((resp) async {
-                await _handleSuccess(resp, requestKey);
+          // Let the background future handle its own completion and emission,
+          // and expose it via `revalidation` so callers like LikeChangeNotifier
+          // update UI when fresh network data arrives.
+          final revalidationFuture = future.then<LikeApiResult<Response>>(
+            (resp) async {
+              try {
+                return await _handleSuccess(resp, requestKey);
+              } finally {
                 _registry.removeInFlight(requestKey, future);
-              })
-              .catchError((e) {
-                _registry.removeInFlight(requestKey, future);
-              });
+              }
+            },
+            onError: (Object e, StackTrace _) async {
+              _registry.removeInFlight(requestKey, future);
+              if (e is DioException) {
+                return LikeApiResult<Response>.error(
+                  await LikeErrorHandler.handle(e),
+                );
+              }
+              return LikeApiResult<Response>.error(
+                LikeError(
+                  message: 'Unexpected error: $e',
+                  type: LikeApiErrorType.unknown,
+                ),
+              );
+            },
+          );
 
-          return await _handleSuccess(cached, requestKey);
+          final cachedResult = await _handleSuccess(cached, requestKey);
+          if (cachedResult.isSuccess) {
+            return LikeApiResult<Response>.success(
+              cachedResult.data!,
+              isFromCache: cachedResult.isFromCache,
+              isFromStaleWhileRevalidate:
+                  cachedResult.isFromStaleWhileRevalidate,
+              isResiliencyFallback: cachedResult.isResiliencyFallback,
+              isFrom304: cachedResult.isFrom304,
+              revalidation: revalidationFuture,
+            );
+          }
+          return cachedResult;
         }
       }
     }
