@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.7.0] - 2026-11-29
+## [2.6.2] - 2026-11-29
+
+### Removed
+- Removed `LikeEngine`, `LikeNotifierState`, `PaginatedNotifierState`, `LikeNotifierBuilder`, `LikeNotifierSliver`, `LikeResponseBuilder` (`LikeStateResponseBuilder`), and `LikeResponseSliver` (`LikeStateResponseBuilderSliver`) in favor of `LikeChangeNotifier`, `LikeStateMixin`, `LikeBuilder`, and `LikeSliverBuilder` operating directly on immutable `LikeStateResponse<T>` and `LikePaginatedResponse<T>` snapshots.
+- Removed `buildWhen` and `selector` from `LikeBuilder` and `LikeSliverBuilder`.
 
 ### Security
 - **TLS Certificate Pinning (`like_ssl_io.dart`)**:
