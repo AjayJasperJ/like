@@ -81,9 +81,10 @@ class LikeLogger {
     final timestampStr = DateTime.now().toIso8601String();
     final safeDetails = redact
         ? LikeRedaction.sanitize(
-              details,
-              sensitiveKeys: LikeConstants.current.sensitiveHeaders,
-            ) as Map<String, Object?>?
+                details,
+                sensitiveKeys: LikeConstants.current.sensitiveHeaders,
+              )
+              as Map<String, Object?>?
         : details;
     final entry = {
       'privacyVersion': 2,
@@ -138,8 +139,9 @@ class LikeLogger {
         'requestHeaders': ?requestHeaders,
         'responseHeaders': ?responseHeaders,
         if (requestBody != null)
-          'requestBody':
-              (redact && kReleaseMode) ? LikeRedaction.omitted : requestBody,
+          'requestBody': (redact && kReleaseMode)
+              ? LikeRedaction.omitted
+              : requestBody,
         'requestFields': ?requestFields,
         'requestQuery': ?requestQuery,
         if (response != null)
@@ -168,7 +170,8 @@ class LikeLogger {
     await log(
       level: LikeLogLevel.info,
       category: 'api',
-      message: '${redact ? LikeRedaction.endpoint(endpoint) : endpoint} | STARTED',
+      message:
+          '${redact ? LikeRedaction.endpoint(endpoint) : endpoint} | STARTED',
       details: {
         'requestId': requestId,
         'method': ?method,

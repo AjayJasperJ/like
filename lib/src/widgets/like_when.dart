@@ -86,7 +86,8 @@ Future<void> updateNotifier<T extends Object>({
       break;
 
     case LikeState.error:
-      final error = response.error ??
+      final error =
+          response.error ??
           LikeError(
             message: response.message,
             type: response.errorType ?? LikeApiErrorType.unknown,
@@ -146,7 +147,8 @@ Future<void> likeWhenNotifier<T extends Object>({
       break;
     case LikeState.error:
       if (onError != null) {
-        final error = response.error ??
+        final error =
+            response.error ??
             LikeError(
               message: response.message,
               type: response.errorType ?? LikeApiErrorType.unknown,
@@ -242,12 +244,14 @@ class LikeWhen<T> extends StatelessWidget {
         return onSuccess(casted);
 
       case LikeState.error:
-        return onError?.call(response.error ??
-                LikeError(
-                  message: response.message,
-                  type: response.errorType ?? LikeApiErrorType.unknown,
-                  code: response.code,
-                )) ??
+        return onError?.call(
+              response.error ??
+                  LikeError(
+                    message: response.message,
+                    type: response.errorType ?? LikeApiErrorType.unknown,
+                    code: response.code,
+                  ),
+            ) ??
             const SizedBox.shrink();
 
       case LikeState.exception:

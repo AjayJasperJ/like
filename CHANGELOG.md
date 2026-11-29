@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2026-11-29
+
+### Security
+- **TLS Certificate Pinning (`like_ssl_io.dart`)**:
+  - Enforced `SecurityContext(withTrustedRoots: false)` when `sslCertSha256` is configured so OS/CA-trusted certificates can no longer bypass SHA-256 pinning (`BUG-NET-0003`).
+  - Added X.509 DER SubjectAlternativeName (`2.5.29.17`) and `CN=` fallback hostname verification so a matching fingerprint never bypasses hostname checks.
+  - Added `startValidity` / `endValidity` expiration checks for pinned certificates.
+  - Added comma-separated active/backup pin support in `sslCertSha256` for zero-downtime certificate rotation.
+
+### Added
+- **`LikeScreenMixin.onRecoveryError(Object error, StackTrace stackTrace)`**: Overridable error-reporting hook invoked when any screen recovery callback throws (`BUG-NET-0006`).
+
+### Fixed
+- **`LikeWebSocketClient.connect()` Auth Deadlock (`BUG-NET-0002`)**: Invoked `onConnectedAuth` outside `_lock` so calling `client.send()` from `onConnectedAuth` no longer deadlocks; added post-handshake disposal/pause guard and `try/catch` around `onConnectedAuth`.
+- **`LikeScreenMixin._runRecovery` (`BUG-NET-0006`)**: Guarded each recovery callback and `onRecoveryError` independently so exceptions cannot leak unhandled async errors or leave `_isRecovering` stuck `true`.
+- **`LikeClient.multipart()` (`BUG-NET-0005`)**: Added `invalidateTags` call on successful multipart mutations, matching `post`/`put`/`patch`/`delete`.
+- **`LikeStringExtension.isEmail` (`BUG-NET-0008`)**: Updated TLD regex quantifier from `{2,4}` to `{2,}` to accept valid longer TLDs such as `.digital`.
+- **`LikeConfig.sessionStaleTTL` Docs (`BUG-NET-0004`)**: Aligned doc comment to seconds to match `LikeRequestRegistry.isFresh`.
+
+### Changed (Migration Notes)
+- **`LikeClient.reset()` (`BUG-NET-0007`)**: Now calls `dispose()` on the previous singleton instance before clearing `_instance`.
+- **`LikeStateMixin.loadOrFetch` (`BUG-NET-0009`)**: Now throws a typed `LikeError` instead of a raw `String` when data is null and fetch fails.
+- **`DefaultLikeUnpacker.unpack` (`BUG-NET-0010`)**: Now treats integer `2xx` `status` values (e.g. `{'status': 200}`) as `isSuccess: true`.
+
 ## [2.6.1] - 2026-11-29
 
 ### Added

@@ -24,8 +24,7 @@ class LikeOfflineSyncManager {
     _isInitialized = true;
 
     _connectivitySubscription?.cancel();
-    _connectivitySubscription = LikeConnectivityManager()
-        .originRestorations
+    _connectivitySubscription = LikeConnectivityManager().originRestorations
         .listen((event) => _triggerSync(event.origin));
 
     // Preserve the existing background-sync default for startup drains. Unlike
@@ -48,13 +47,15 @@ class LikeOfflineSyncManager {
 
     LikeClient().triggerReconnectionSync();
 
-    unawaited(LikeClient().syncOfflineData(origin: origin).catchError((error) {
-      LikeLogger.log(
-        level: LikeLogLevel.error,
-        category: 'sync',
-        message: 'Durable sync failed: $error',
-      );
-    }));
+    unawaited(
+      LikeClient().syncOfflineData(origin: origin).catchError((error) {
+        LikeLogger.log(
+          level: LikeLogLevel.error,
+          category: 'sync',
+          message: 'Durable sync failed: $error',
+        );
+      }),
+    );
   }
 
   void dispose() {

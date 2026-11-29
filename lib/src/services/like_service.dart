@@ -292,7 +292,8 @@ class LikeService {
   }
 
   /// Returns the current invalidation generation for [key] (0 if never invalidated).
-  static int generationForKey(String key) => _keyInvalidationGenerations[key] ?? 0;
+  static int generationForKey(String key) =>
+      _keyInvalidationGenerations[key] ?? 0;
 
   /// Records that [keys] were invalidated so older in-flight responses cannot
   /// promote stale data into L1 or L2 caches.
@@ -304,7 +305,9 @@ class LikeService {
       _keyInvalidationGenerations[key] = gen;
     }
     while (_keyInvalidationGenerations.length > 1000) {
-      _keyInvalidationGenerations.remove(_keyInvalidationGenerations.keys.first);
+      _keyInvalidationGenerations.remove(
+        _keyInvalidationGenerations.keys.first,
+      );
     }
   }
 

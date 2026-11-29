@@ -10,11 +10,12 @@ class LikeNetworkQualitySample {
   final double? estimatedBytesPerSecond;
   final LikeNetworkQuality quality;
 
-  const LikeNetworkQualitySample(
-      {required this.origin,
-      required this.elapsed,
-      required this.quality,
-      this.estimatedBytesPerSecond});
+  const LikeNetworkQualitySample({
+    required this.origin,
+    required this.elapsed,
+    required this.quality,
+    this.estimatedBytesPerSecond,
+  });
 }
 
 /// Instance-owned monitor; inject it for deterministic tests and scoped clients.
@@ -29,21 +30,22 @@ class LikeNetworkQualityMonitor {
   final Map<String, LikeNetworkQualitySample> _latest = {};
   bool _disposed = false;
 
-  LikeNetworkQualityMonitor(
-      {this.slowAfter = const Duration(seconds: 2),
-      this.minimumBytes = 32768,
-      this.slowBytesPerSecond = 32768,
-      this.samplesForSlow = 2})
-      : assert(samplesForSlow > 0);
+  LikeNetworkQualityMonitor({
+    this.slowAfter = const Duration(seconds: 2),
+    this.minimumBytes = 32768,
+    this.slowBytesPerSecond = 32768,
+    this.samplesForSlow = 2,
+  }) : assert(samplesForSlow > 0);
 
   Stream<LikeNetworkQualitySample> get stream => _events.stream;
   LikeNetworkQualitySample? latest(String origin) => _latest[origin];
 
-  void record(
-      {required Uri uri,
-      required Duration elapsed,
-      int? bytes,
-      bool timedOut = false}) {
+  void record({
+    required Uri uri,
+    required Duration elapsed,
+    int? bytes,
+    bool timedOut = false,
+  }) {
     if (_disposed ||
         elapsed <= Duration.zero ||
         !uri.hasAuthority ||
@@ -56,27 +58,29 @@ class LikeNetworkQualityMonitor {
       _slowCounts.remove(oldest);
     }
     final origin = Uri(
-            scheme: uri.scheme.toLowerCase(),
-            host: uri.host.toLowerCase(),
-            port: uri.hasPort ? uri.port : null)
-        .origin;
+      scheme: uri.scheme.toLowerCase(),
+      host: uri.host.toLowerCase(),
+      port: uri.hasPort ? uri.port : null,
+    ).origin;
     final rate = bytes != null && bytes >= minimumBytes
         ? bytes * Duration.microsecondsPerSecond / elapsed.inMicroseconds
         : null;
-    final isSlow = timedOut ||
+    final isSlow =
+        timedOut ||
         elapsed >= slowAfter ||
         (rate != null && rate < slowBytesPerSecond);
     final count = isSlow ? (_slowCounts[origin] ?? 0) + 1 : 0;
     _slowCounts[origin] = count;
     final sample = LikeNetworkQualitySample(
-        origin: origin,
-        elapsed: elapsed,
-        estimatedBytesPerSecond: rate,
-        quality: count >= samplesForSlow
-            ? LikeNetworkQuality.slow
-            : isSlow
-                ? LikeNetworkQuality.unknown
-                : LikeNetworkQuality.normal);
+      origin: origin,
+      elapsed: elapsed,
+      estimatedBytesPerSecond: rate,
+      quality: count >= samplesForSlow
+          ? LikeNetworkQuality.slow
+          : isSlow
+          ? LikeNetworkQuality.unknown
+          : LikeNetworkQuality.normal,
+    );
     _latest[origin] = sample;
     _events.add(sample);
   }
@@ -97,7 +101,7 @@ class LikeNetworkQualityInterceptor extends Interceptor {
   final LikeNetworkQualityMonitor monitor;
 
   LikeNetworkQualityInterceptor({LikeNetworkQualityMonitor? monitor})
-      : monitor = monitor ?? LikeNetworkQualityMonitor.shared;
+    : monitor = monitor ?? LikeNetworkQualityMonitor.shared;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -105,8 +109,11 @@ class LikeNetworkQualityInterceptor extends Interceptor {
     handler.next(options);
   }
 
-  void _record(RequestOptions options, Response? response,
-      {bool timeout = false}) {
+  void _record(
+    RequestOptions options,
+    Response? response, {
+    bool timeout = false,
+  }) {
     final clock = options.extra.remove(_clockKey);
     if (clock is! Stopwatch) return;
     clock.stop();
@@ -120,10 +127,11 @@ class LikeNetworkQualityInterceptor extends Interceptor {
         ? int.tryParse(lengths.first)
         : null;
     monitor.record(
-        uri: options.uri,
-        elapsed: clock.elapsed,
-        bytes: bytes,
-        timedOut: timeout);
+      uri: options.uri,
+      elapsed: clock.elapsed,
+      bytes: bytes,
+      timedOut: timeout,
+    );
   }
 
   @override
@@ -137,11 +145,14 @@ class LikeNetworkQualityInterceptor extends Interceptor {
     const timeouts = {
       DioExceptionType.connectionTimeout,
       DioExceptionType.sendTimeout,
-      DioExceptionType.receiveTimeout
+      DioExceptionType.receiveTimeout,
     };
     if (err.response != null || timeouts.contains(err.type)) {
-      _record(err.requestOptions, err.response,
-          timeout: timeouts.contains(err.type));
+      _record(
+        err.requestOptions,
+        err.response,
+        timeout: timeouts.contains(err.type),
+      );
     } else {
       err.requestOptions.extra.remove(_clockKey);
     }

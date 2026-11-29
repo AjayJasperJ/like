@@ -51,12 +51,12 @@ class LikeSyncManager {
   bool get hasRecoveryTask => _hasRecoveryTask;
 
   void _init() {
-    _connectivitySubscription =
-        LikeConnectivityManager().connectionChange.listen((hasConnection) {
-      if (hasConnection && _taskQueue.isNotEmpty && !_isProcessing) {
-        unawaited(processQueue());
-      }
-    });
+    _connectivitySubscription = LikeConnectivityManager().connectionChange
+        .listen((hasConnection) {
+          if (hasConnection && _taskQueue.isNotEmpty && !_isProcessing) {
+            unawaited(processQueue());
+          }
+        });
   }
 
   /// Registers a task in the synchronization queue.
@@ -169,9 +169,7 @@ class LikeSyncManager {
             );
             if (attempt < maximumAttempts &&
                 LikeConnectivityManager().hasConnection) {
-              await Future<void>.delayed(
-                Duration(milliseconds: 300 * attempt),
-              );
+              await Future<void>.delayed(Duration(milliseconds: 300 * attempt));
             }
           }
         }

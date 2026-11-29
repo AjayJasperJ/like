@@ -7,7 +7,7 @@ abstract class LikeBaseApiService {
   final LikeHttpClient _client;
 
   LikeBaseApiService({LikeHttpClient? client})
-      : _client = client ?? LikeClient();
+    : _client = client ?? LikeClient();
 
   Future<ApiResult<Response>> get(
     String path, {

@@ -31,7 +31,9 @@ JavaScript requires a WebView or browser engine.
 
 ## Latest updates
 
-The repository's **2.4.0** update adds:
+The repository's **2.7.0** update adds hardened leaf-certificate SHA-256 pinning (with SAN/hostname verification, expiration checks, and comma-separated rotation pins via `sslCertSha256`), WebSocket `onConnectedAuth` deadlock resolution, `LikeScreenMixin.onRecoveryError`, `LikeClient.multipart()` tag invalidation, and typed `LikeError` throws in `LikeStateMixin.loadOrFetch`.
+
+The **2.4.0** baseline includes:
 
 - Account/environment scopes for requests, caches and queued mutations.
 - Durable multipart replay, scheduled retries, stable operation IDs and queue controls.

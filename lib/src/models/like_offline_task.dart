@@ -9,6 +9,13 @@ class LikeOfflineTask {
   final LikeOfflineTaskStatus status;
   final String? failure;
   final DateTime? nextAttemptAt;
-  const LikeOfflineTask({required this.key, required this.id, required this.origin,
-    required this.attempts, required this.status, this.failure, this.nextAttemptAt});
+  const LikeOfflineTask({
+    required this.key,
+    required this.id,
+    required this.origin,
+    required this.attempts,
+    required this.status,
+    this.failure,
+    this.nextAttemptAt,
+  });
 }

@@ -24,12 +24,10 @@ class LikeAuthInterceptor extends Interceptor {
 
   /// Global synchronization lock for legacy static token refreshes.
 
-
   /// Global notifier indicating if a legacy token refresh is in progress.
   static final ValueNotifier<bool> isRefreshing = ValueNotifier<bool>(false);
 
   /// Instance-level synchronization lock for concurrent token refreshes on this client.
-
 
   /// Instance-level notifier indicating if a token refresh is in progress on this client.
   final ValueNotifier<bool> instanceIsRefreshing = ValueNotifier<bool>(false);
@@ -74,22 +72,31 @@ class LikeAuthInterceptor extends Interceptor {
     return LikeConstants.allowUnsafeReplay;
   }
 
-  LikeAuthInterceptor({required this.dio, this.authConfig, LikeRetryPolicy? retryPolicy})
-      : retryPolicy = retryPolicy ?? LikeRetryPolicy();
+  LikeAuthInterceptor({
+    required this.dio,
+    this.authConfig,
+    LikeRetryPolicy? retryPolicy,
+  }) : retryPolicy = retryPolicy ?? LikeRetryPolicy();
 
   Future<void> _safeLogout() {
     final active = _logoutFuture;
     if (active != null) return active;
     final future = Future<void>(() async {
-      try { await _resolveLogout(statusCode: 401, force: true); } catch (_) {}
+      try {
+        await _resolveLogout(statusCode: 401, force: true);
+      } catch (_) {}
     });
     _logoutFuture = future;
-    future.then((_) { if (identical(_logoutFuture, future)) _logoutFuture = null; });
+    future.then((_) {
+      if (identical(_logoutFuture, future)) _logoutFuture = null;
+    });
     return future;
   }
 
   Future<String?> _joinRefresh(RequestOptions options) {
-    final scoped = authConfig?.refreshToken != null || LikeConstants.current.authConfig?.refreshToken != null;
+    final scoped =
+        authConfig?.refreshToken != null ||
+        LikeConstants.current.authConfig?.refreshToken != null;
     final map = scoped ? _scopedRefreshes : _legacyRefreshes;
     final scope = options.extra[LikeSessionIdentity.scopeKey] as String? ?? '';
     final active = map[scope];
@@ -99,7 +106,10 @@ class LikeAuthInterceptor extends Interceptor {
         if (!LikeSessionIdentity.isCurrent(options)) return null;
         final token = await _resolveRefreshToken();
         if (!LikeSessionIdentity.isCurrent(options)) return null;
-        if (token == null || token.isEmpty) { await _safeLogout(); return null; }
+        if (token == null || token.isEmpty) {
+          await _safeLogout();
+          return null;
+        }
         return token;
       } catch (_) {
         if (LikeSessionIdentity.isCurrent(options)) await _safeLogout();
@@ -176,10 +186,12 @@ class LikeAuthInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // Rate-limit evidence is scoped to the outgoing request's origin.
-    final origin =
-        LikeConnectivityManager.canonicalOrigin(options.uri.toString());
-    final limitedUntil =
-        origin == null ? null : _rateLimitedUntilByOrigin[origin];
+    final origin = LikeConnectivityManager.canonicalOrigin(
+      options.uri.toString(),
+    );
+    final limitedUntil = origin == null
+        ? null
+        : _rateLimitedUntilByOrigin[origin];
     if (limitedUntil != null && DateTime.now().isBefore(limitedUntil)) {
       final waitTime = limitedUntil.difference(DateTime.now());
       try {
@@ -193,7 +205,9 @@ class LikeAuthInterceptor extends Interceptor {
     final idempotencyKey = options.extra['idempotencyKey'];
     if (idempotencyKey is String &&
         idempotencyKey.isNotEmpty &&
-        !options.headers.keys.any((k) => k.toLowerCase() == 'idempotency-key')) {
+        !options.headers.keys.any(
+          (k) => k.toLowerCase() == 'idempotency-key',
+        )) {
       options.headers['Idempotency-Key'] = idempotencyKey;
     }
 
@@ -226,8 +240,12 @@ class LikeAuthInterceptor extends Interceptor {
         err.requestOptions.extra['withAuth'] ?? LikeConstants.withAuthByDefault;
 
     if (!LikeSessionIdentity.isCurrent(err.requestOptions)) {
-      handler.next(DioException.requestCancelled(requestOptions: err.requestOptions,
-        reason: 'Session changed'));
+      handler.next(
+        DioException.requestCancelled(
+          requestOptions: err.requestOptions,
+          reason: 'Session changed',
+        ),
+      );
       return;
     }
     if (err.response?.statusCode == 401 && withAuth) {
@@ -239,11 +257,16 @@ class LikeAuthInterceptor extends Interceptor {
         handler.next(err);
         return;
       }
-      final hasRefresh = authConfig?.refreshToken != null ||
-          LikeConstants.current.authConfig?.refreshToken != null || refreshToken != null;
+      final hasRefresh =
+          authConfig?.refreshToken != null ||
+          LikeConstants.current.authConfig?.refreshToken != null ||
+          refreshToken != null;
       if (hasRefresh) {
         final token = await _joinRefresh(err.requestOptions);
-        if (token == null) { handler.next(err); return; }
+        if (token == null) {
+          handler.next(err);
+          return;
+        }
         await _retryRequest(err.requestOptions, token, handler);
         return;
       }
@@ -258,16 +281,24 @@ class LikeAuthInterceptor extends Interceptor {
             _isReplayEligible(err.requestOptions))) {
       final options = err.requestOptions;
       final retryCount = (options.extra[_retryCountKey] as int?) ?? 0;
-      final configuredMaximum = (options.extra['maxAutoRetries'] as int?) ??
+      final configuredMaximum =
+          (options.extra['maxAutoRetries'] as int?) ??
           LikeConstants.maxAutoRetries;
       final maximumRetries = configuredMaximum < 0 ? 0 : configuredMaximum;
 
       if (retryCount >= maximumRetries) return handler.next(err);
 
-      final waitDuration = retryPolicy.rateLimit(err.response?.headers.value('retry-after'), retryCount);
-      if (waitDuration == null) { handler.next(err); return; }
-      final origin =
-          LikeConnectivityManager.canonicalOrigin(options.uri.toString());
+      final waitDuration = retryPolicy.rateLimit(
+        err.response?.headers.value('retry-after'),
+        retryCount,
+      );
+      if (waitDuration == null) {
+        handler.next(err);
+        return;
+      }
+      final origin = LikeConnectivityManager.canonicalOrigin(
+        options.uri.toString(),
+      );
       if (origin != null) {
         _rateLimitedUntilByOrigin[origin] = DateTime.now().add(waitDuration);
       }
@@ -282,13 +313,17 @@ class LikeAuthInterceptor extends Interceptor {
             ),
           );
         }
-        if (!LikeConnectivityManager()
-            .isOriginAvailable(options.uri.toString())) {
+        if (!LikeConnectivityManager().isOriginAvailable(
+          options.uri.toString(),
+        )) {
           return handler.next(err);
         }
         options.extra[_retryCountKey] = retryCount + 1;
-        final retry = options.copyWith(data: options.data is FormData
-            ? (options.data as FormData).clone() : options.data);
+        final retry = options.copyWith(
+          data: options.data is FormData
+              ? (options.data as FormData).clone()
+              : options.data,
+        );
         final response = await dio.fetch(retry);
         return handler.resolve(response);
       } on DioException catch (error) {
@@ -334,19 +369,31 @@ class LikeAuthInterceptor extends Interceptor {
   ) async {
     try {
       if (!LikeSessionIdentity.isCurrent(options)) {
-        throw DioException.requestCancelled(requestOptions: options, reason: 'Session changed');
+        throw DioException.requestCancelled(
+          requestOptions: options,
+          reason: 'Session changed',
+        );
       }
       final apiKey = await _resolveApiKey();
       final retry = options.copyWith(
-        headers: {...options.headers, 'Authorization': 'Bearer $token',
-          if (apiKey != null && apiKey.isNotEmpty) 'x-api-key': apiKey},
+        headers: {
+          ...options.headers,
+          'Authorization': 'Bearer $token',
+          if (apiKey != null && apiKey.isNotEmpty) 'x-api-key': apiKey,
+        },
         extra: {...options.extra, 'isRetry': true},
-        data: options.data is FormData ? (options.data as FormData).clone() : options.data,
+        data: options.data is FormData
+            ? (options.data as FormData).clone()
+            : options.data,
       );
       final response = await dio.fetch(retry);
       handler.resolve(response);
     } catch (error) {
-      handler.next(error is DioException ? error : DioException(requestOptions: options, error: error));
+      handler.next(
+        error is DioException
+            ? error
+            : DioException(requestOptions: options, error: error),
+      );
     }
   }
 }

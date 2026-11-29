@@ -34,15 +34,21 @@ class LikeRedaction {
 
   static String message(String value) => value
       .replaceAllMapped(
-          RegExp(r'https?://[^\s]+'), (match) => endpoint(match.group(0)!))
-      .replaceAll(RegExp(r'Bearer\s+[^\s,;]+', caseSensitive: false),
-          'Bearer [REDACTED]');
+        RegExp(r'https?://[^\s]+'),
+        (match) => endpoint(match.group(0)!),
+      )
+      .replaceAll(
+        RegExp(r'Bearer\s+[^\s,;]+', caseSensitive: false),
+        'Bearer [REDACTED]',
+      );
 
   static String _normalize(String key) =>
       key.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
 
-  static Object? sanitize(Object? value,
-      {Iterable<String> sensitiveKeys = const []}) {
+  static Object? sanitize(
+    Object? value, {
+    Iterable<String> sensitiveKeys = const [],
+  }) {
     final keys = {..._keys, ...sensitiveKeys.map(_normalize)};
     return _sanitize(value, keys, 0);
   }
@@ -82,10 +88,10 @@ class LikeRedaction {
     final path = uri.path;
     if (!uri.hasScheme) return path;
     return Uri(
-            scheme: uri.scheme,
-            host: uri.host,
-            port: uri.hasPort ? uri.port : null,
-            path: path)
-        .toString();
+      scheme: uri.scheme,
+      host: uri.host,
+      port: uri.hasPort ? uri.port : null,
+      path: path,
+    ).toString();
   }
 }

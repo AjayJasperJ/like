@@ -62,8 +62,7 @@ class PaginationTool<T> {
       listData!.length >= resolvedPage * contentLimit!;
 
   /// Whether this pagination instance is operating in cursor mode.
-  bool get isCursorMode =>
-      cursorBased || cursor != null || nextCursor != null;
+  bool get isCursorMode => cursorBased || cursor != null || nextCursor != null;
 
   /// Uses cursor metadata when provided by the API.
   bool get hasMoreByCursor => nextCursor != null && nextCursor!.isNotEmpty;

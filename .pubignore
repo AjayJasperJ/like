@@ -20,3 +20,8 @@ docs/
 
 # Separate runnable applications are maintained in git, not shipped in the package archive.
 examples/
+
+# Testing reports, backup archives, and Python caches
+29-11-2026_testing/
+test_backup.zip
+**/__pycache__/

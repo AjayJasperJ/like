@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:like/src/engine/like_engine.dart';
 import 'package:like/src/models/like_connectivity_check_result.dart';
 import 'package:like/src/models/like_connectivity_transition.dart';
 import 'package:like/src/services/like_connectivity_manager.dart';
@@ -31,10 +30,6 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
 
   StreamSubscription<bool>? _connectionSubscription;
   StreamSubscription<LikeConnectivityTransition>? _transitionSubscription;
-
-  /// Optional [LikeEngine] instances bound to this screen's visibility and
-  /// focus refetch lifecycle.
-  List<LikeEngine> get likeEngines => const [];
 
   /// Whether this widget should call `setState` automatically when
   /// [LikeConnectivityManager.connectionChange] emits a new status.
@@ -107,6 +102,12 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
   /// restoration runs on screen return, [onVisibleRestored] fires instead of
   /// [onVisibilityChanged].
   FutureOr<void> onVisibleRestored(bool restored) {}
+
+  /// Called when a recovery callback ([onConnectivityRestored], [onRecover],
+  /// or [onVisibleRestored]) throws an error during recovery.
+  void onRecoveryError(Object error, StackTrace stackTrace) {
+    debugPrint('[LikeScreenMixin] Recovery callback error: $error');
+  }
 
   /// Explicit visibility signal for containers such as [IndexedStack] or
   /// [TabBarView] that do not emit [RouteAware] transitions.
@@ -203,9 +204,6 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
     _isVisible = visible;
     scheduleMicrotask(() {
       if (!mounted) return;
-      for (final engine in likeEngines) {
-        engine.setResyncActive(visible);
-      }
       if (visible) {
         _scheduleFocusRefetch();
         if (_pendingRestoration != null) {
@@ -224,14 +222,26 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
     });
   }
 
+  Future<void> _guardedRecover(FutureOr<void> Function() fn) async {
+    try {
+      await fn();
+    } catch (error, stackTrace) {
+      try {
+        onRecoveryError(error, stackTrace);
+      } catch (handlerError) {
+        debugPrint('[LikeScreenMixin] onRecoveryError threw: $handlerError');
+      }
+    }
+  }
+
   void _runRecovery(LikeConnectivityTransition transition) {
     if (_isRecovering || !mounted) return;
     _isRecovering = true;
     unawaited(
       Future.wait<void>([
-        Future<void>.sync(() => onConnectivityRestored(transition)),
-        Future<void>.sync(onRecover),
-        Future<void>.sync(() => onVisibleRestored(true)),
+        _guardedRecover(() => onConnectivityRestored(transition)),
+        _guardedRecover(onRecover),
+        _guardedRecover(() => onVisibleRestored(true)),
       ]).whenComplete(() {
         _isRecovering = false;
       }),
@@ -245,9 +255,6 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
     scheduleMicrotask(() {
       _focusRefetchScheduled = false;
       if (!mounted || !isCurrentlyVisible) return;
-      for (final engine in likeEngines) {
-        engine.triggerFocusRefetch();
-      }
     });
   }
 }

@@ -22,7 +22,7 @@ class LikeRetryInterceptor extends Interceptor {
   final LikeRetryPolicy policy;
 
   LikeRetryInterceptor({required this.dio, LikeRetryPolicy? policy})
-      : policy = policy ?? LikeRetryPolicy();
+    : policy = policy ?? LikeRetryPolicy();
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -94,7 +94,8 @@ class LikeRetryInterceptor extends Interceptor {
   }
 
   static bool _isRetryableTransportFailure(DioException error) {
-    if (error.type == DioExceptionType.unknown && error.error is! SocketException) {
+    if (error.type == DioExceptionType.unknown &&
+        error.error is! SocketException) {
       return false;
     }
     final method = error.requestOptions.method.toUpperCase();
@@ -124,8 +125,9 @@ class LikeRetryInterceptor extends Interceptor {
   static List<Duration> resolveDelays(RequestOptions options) {
     final raw = options.extra['retryDelays'];
     if (raw is List) {
-      final seconds =
-          raw.whereType<int>().map((value) => value < 0 ? 0 : value);
+      final seconds = raw.whereType<int>().map(
+        (value) => value < 0 ? 0 : value,
+      );
       final resolved = seconds
           .map((value) => Duration(seconds: value))
           .toList(growable: false);

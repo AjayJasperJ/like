@@ -26,19 +26,19 @@ class AppCacheManager extends CacheManager {
   }
 
   AppCacheManager._internal()
-      : super(
-          Config(
-            key,
-            stalePeriod: Duration(days: LikeConstants.imageStalePeriod),
-            maxNrOfCacheObjects: LikeConstants.maxImageCacheItems,
-            // JsonCacheInfoRepository uses sqflite, which has no web support.
-            // On web, images still load but are not persisted across sessions.
-            repo: kIsWeb
-                ? NonStoringObjectProvider()
-                : JsonCacheInfoRepository(databaseName: key),
-            fileService: HttpFileService(),
-          ),
-        );
+    : super(
+        Config(
+          key,
+          stalePeriod: Duration(days: LikeConstants.imageStalePeriod),
+          maxNrOfCacheObjects: LikeConstants.maxImageCacheItems,
+          // JsonCacheInfoRepository uses sqflite, which has no web support.
+          // On web, images still load but are not persisted across sessions.
+          repo: kIsWeb
+              ? NonStoringObjectProvider()
+              : JsonCacheInfoRepository(databaseName: key),
+          fileService: HttpFileService(),
+        ),
+      );
 
   @override
   Stream<FileResponse> getFileStream(
@@ -110,8 +110,8 @@ class AppCacheManager extends CacheManager {
             return aTime.compareTo(bTime);
           });
 
-          final bytesToDelete =
-              ((totalSizeMB - limitMin) * 1024 * 1024).toInt();
+          final bytesToDelete = ((totalSizeMB - limitMin) * 1024 * 1024)
+              .toInt();
           var deletedBytes = 0;
 
           for (final file in files) {
@@ -225,8 +225,9 @@ class AppCacheUtils {
 
       final filteredQuery = uri.queryParameters.isEmpty
           ? null
-          : (Map<String, String>.from(uri.queryParameters)
-            ..removeWhere((key, _) => !keysToKeep.contains(key.toLowerCase())));
+          : (Map<String, String>.from(uri.queryParameters)..removeWhere(
+              (key, _) => !keysToKeep.contains(key.toLowerCase()),
+            ));
 
       final resultUri = uri.replace(
         host: normalizedHost,

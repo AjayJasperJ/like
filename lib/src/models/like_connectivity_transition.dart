@@ -30,7 +30,8 @@ class LikeConnectivityTransition {
   bool get becameUnavailable => availability == false;
 
   @override
-  String toString() => 'LikeConnectivityTransition(origin: $origin, '
+  String toString() =>
+      'LikeConnectivityTransition(origin: $origin, '
       'previousAvailability: $previousAvailability, '
       'availability: $availability, timestamp: $timestamp)';
 }

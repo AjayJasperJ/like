@@ -22,7 +22,6 @@ export 'src/helpers/like_pagination.dart';
 // Models
 export 'src/models/like_state_response.dart';
 export 'src/models/like_paginated_response.dart';
-export 'src/models/like_notifier_state.dart';
 export 'src/models/like_error.dart';
 export 'src/models/like_api_result.dart';
 export 'src/models/like_sync_task.dart' show LikeSyncPriority;
@@ -39,7 +38,6 @@ export 'src/services/like_base_api_service.dart';
 export 'src/services/like_logger.dart';
 
 // Mixins
-export 'src/engine/like_engine.dart';
 export 'src/mixins/like_screen_mixin.dart';
 export 'src/mixins/like_state_mixin.dart';
 export 'src/mixins/like_change_notifier.dart';

@@ -10,8 +10,11 @@ class LikeSessionScope {
   final String? accountId;
   const LikeSessionScope({this.environment = 'default', this.accountId});
   bool get isAnonymous => accountId == null || accountId!.isEmpty;
-  String get key => isAnonymous && environment == 'default' ? ''
-      : sha256.convert(utf8.encode(jsonEncode([environment, accountId]))).toString();
+  String get key => isAnonymous && environment == 'default'
+      ? ''
+      : sha256
+            .convert(utf8.encode(jsonEncode([environment, accountId])))
+            .toString();
 }
 
 /// Shared cache identity used by L1, persistent cache and ETags.
@@ -22,6 +25,7 @@ class LikeSessionIdentity {
     final scope = options.extra[scopeKey] as String? ?? '';
     return scope.isEmpty ? options.uri.toString() : '$scope::${options.uri}';
   }
+
   static bool isCurrent(RequestOptions options) {
     final check = options.extra[currentKey];
     return check is bool Function() ? check() : true;
@@ -38,15 +42,21 @@ class LikeSessionInterceptor extends Interceptor {
     final captured = options.extra[LikeSessionIdentity.scopeKey] as String?;
     if ((captured != null && captured != scope.key) ||
         !LikeSessionIdentity.isCurrent(options)) {
-      handler.reject(DioException.requestCancelled(
-        requestOptions: options, reason: 'Session changed'));
+      handler.reject(
+        DioException.requestCancelled(
+          requestOptions: options,
+          reason: 'Session changed',
+        ),
+      );
       return;
     }
     options.extra[LikeSessionIdentity.scopeKey] = scope.key;
-    options.extra[LikeSessionIdentity.currentKey] ??= () => currentSession().key == scope.key;
+    options.extra[LikeSessionIdentity.currentKey] ??= () =>
+        currentSession().key == scope.key;
     // Authenticated persistence requires a stable application-owned identity.
     if (scope.isAnonymous &&
-        (options.extra['withAuth'] ?? LikeConstants.withAuthByDefault) == true) {
+        (options.extra['withAuth'] ?? LikeConstants.withAuthByDefault) ==
+            true) {
       options.extra['disableCache'] = true;
       options.extra['offlineSync'] = false;
     }

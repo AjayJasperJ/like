@@ -5,11 +5,14 @@ import 'package:http_parser/http_parser.dart';
 class LikeRetryPolicy {
   final Duration maximumDelay;
   final double Function() random;
-  LikeRetryPolicy({this.maximumDelay = const Duration(seconds: 60),
-    double Function()? random}) : random = random ?? Random().nextDouble;
+  LikeRetryPolicy({
+    this.maximumDelay = const Duration(seconds: 60),
+    double Function()? random,
+  }) : random = random ?? Random().nextDouble;
 
   Duration jitter(Duration base) {
-    final micros = (base.inMicroseconds * (1 + 0.2 * random().clamp(0.0, 1.0))).round();
+    final micros = (base.inMicroseconds * (1 + 0.2 * random().clamp(0.0, 1.0)))
+        .round();
     return Duration(microseconds: micros.clamp(0, maximumDelay.inMicroseconds));
   }
 
@@ -19,8 +22,9 @@ class LikeRetryPolicy {
     if (seconds != null) {
       requested = Duration(seconds: max(0, seconds));
     } else if (header != null) {
-      try { requested = parseHttpDate(header).difference(now ?? DateTime.now()); }
-      catch (_) {}
+      try {
+        requested = parseHttpDate(header).difference(now ?? DateTime.now());
+      } catch (_) {}
     }
     requested ??= Duration(seconds: 1 << attempt.clamp(0, 6));
     if (requested.isNegative) requested = Duration.zero;

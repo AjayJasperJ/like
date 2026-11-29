@@ -70,8 +70,7 @@ class LikeInfiniteScroll extends StatelessWidget {
 
         if (isForwardScroll) {
           final metrics = notification.metrics;
-          if (metrics.maxScrollExtent > 0 &&
-              metrics.extentAfter <= threshold) {
+          if (metrics.maxScrollExtent > 0 && metrics.extentAfter <= threshold) {
             onLoadMore();
           }
         }

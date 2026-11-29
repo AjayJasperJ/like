@@ -55,11 +55,7 @@ class HttpClient {
 }
 
 class Socket {
-  static Future<Socket> connect(
-    dynamic host,
-    int port, {
-    Duration? timeout,
-  }) {
+  static Future<Socket> connect(dynamic host, int port, {Duration? timeout}) {
     throw UnsupportedError('Socket.connect is not supported on Web.');
   }
 
@@ -98,8 +94,7 @@ class File extends FileSystemEntity {
     String contents, {
     FileMode mode = FileMode.write,
     bool flush = false,
-  }) async =>
-      this;
+  }) async => this;
 }
 
 class Directory extends FileSystemEntity {
@@ -131,11 +126,10 @@ class WebSocket {
     Function? onError,
     void Function()? onDone,
     bool? cancelOnError,
-  }) =>
-      const Stream<dynamic>.empty().listen(
-        onData,
-        onError: onError,
-        onDone: onDone,
-        cancelOnError: cancelOnError,
-      );
+  }) => const Stream<dynamic>.empty().listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
 }

@@ -1,0 +1,577 @@
+{
+  "totalLinesFound": 6078,
+  "totalLinesHit": 5278,
+  "lineCoveragePercent": 86.84,
+  "totalFunctionsFound": 0,
+  "totalFunctionsHit": 0,
+  "functionCoveragePercent": 0.0,
+  "files": {
+    "lib/src/services/like_pipeline.dart": {
+      "linesFound": 11,
+      "linesHit": 9,
+      "lineCoveragePercent": 81.82,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/engine/like_engine.dart": {
+      "linesFound": 361,
+      "linesHit": 288,
+      "lineCoveragePercent": 79.78,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_config.dart": {
+      "linesFound": 82,
+      "linesHit": 81,
+      "lineCoveragePercent": 98.78,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_auth_config.dart": {
+      "linesFound": 17,
+      "linesHit": 13,
+      "lineCoveragePercent": 76.47,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_ars.dart": {
+      "linesFound": 47,
+      "linesHit": 45,
+      "lineCoveragePercent": 95.74,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_constants.dart": {
+      "linesFound": 80,
+      "linesHit": 76,
+      "lineCoveragePercent": 95.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_data_unpacker.dart": {
+      "linesFound": 21,
+      "linesHit": 19,
+      "lineCoveragePercent": 90.48,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_request_config.dart": {
+      "linesFound": 27,
+      "linesHit": 27,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_client_config.dart": {
+      "linesFound": 12,
+      "linesHit": 12,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/extensions/json_parse.dart": {
+      "linesFound": 45,
+      "linesHit": 45,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/extensions/string_extensions.dart": {
+      "linesFound": 23,
+      "linesHit": 22,
+      "lineCoveragePercent": 95.65,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/extensions/number_extensions.dart": {
+      "linesFound": 10,
+      "linesHit": 9,
+      "lineCoveragePercent": 90.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/extensions/date_time_extensions.dart": {
+      "linesFound": 73,
+      "linesHit": 72,
+      "lineCoveragePercent": 98.63,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/helpers/like_pagination.dart": {
+      "linesFound": 88,
+      "linesHit": 87,
+      "lineCoveragePercent": 98.86,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_state_response.dart": {
+      "linesFound": 116,
+      "linesHit": 105,
+      "lineCoveragePercent": 90.52,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_paginated_response.dart": {
+      "linesFound": 153,
+      "linesHit": 152,
+      "lineCoveragePercent": 99.35,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_notifier_state.dart": {
+      "linesFound": 209,
+      "linesHit": 186,
+      "lineCoveragePercent": 89.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_error.dart": {
+      "linesFound": 10,
+      "linesHit": 8,
+      "lineCoveragePercent": 80.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_api_result.dart": {
+      "linesFound": 92,
+      "linesHit": 90,
+      "lineCoveragePercent": 97.83,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_sync_task.dart": {
+      "linesFound": 14,
+      "linesHit": 10,
+      "lineCoveragePercent": 71.43,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_client.dart": {
+      "linesFound": 490,
+      "linesHit": 465,
+      "lineCoveragePercent": 94.9,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_websocket_client.dart": {
+      "linesFound": 148,
+      "linesHit": 143,
+      "lineCoveragePercent": 96.62,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_error_handler.dart": {
+      "linesFound": 102,
+      "linesHit": 98,
+      "lineCoveragePercent": 96.08,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_service.dart": {
+      "linesFound": 162,
+      "linesHit": 140,
+      "lineCoveragePercent": 86.42,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_base_api_service.dart": {
+      "linesFound": 14,
+      "linesHit": 13,
+      "lineCoveragePercent": 92.86,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_logger.dart": {
+      "linesFound": 125,
+      "linesHit": 108,
+      "lineCoveragePercent": 86.4,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/mixins/like_screen_mixin.dart": {
+      "linesFound": 112,
+      "linesHit": 96,
+      "lineCoveragePercent": 85.71,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/mixins/like_state_mixin.dart": {
+      "linesFound": 248,
+      "linesHit": 173,
+      "lineCoveragePercent": 69.76,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/mixins/like_change_notifier.dart": {
+      "linesFound": 266,
+      "linesHit": 213,
+      "lineCoveragePercent": 80.08,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_connectivity_check_result.dart": {
+      "linesFound": 4,
+      "linesHit": 4,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_connectivity_transition.dart": {
+      "linesFound": 9,
+      "linesHit": 4,
+      "lineCoveragePercent": 44.44,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_mock_controller.dart": {
+      "linesFound": 131,
+      "linesHit": 122,
+      "lineCoveragePercent": 93.13,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/widgets/like_builder.dart": {
+      "linesFound": 163,
+      "linesHit": 140,
+      "lineCoveragePercent": 85.89,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/widgets/like_infinite_scroll.dart": {
+      "linesFound": 19,
+      "linesHit": 18,
+      "lineCoveragePercent": 94.74,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/widgets/like_root.dart": {
+      "linesFound": 68,
+      "linesHit": 46,
+      "lineCoveragePercent": 67.65,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/widgets/like_sliver_builder.dart": {
+      "linesFound": 164,
+      "linesHit": 139,
+      "lineCoveragePercent": 84.76,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/widgets/like_when.dart": {
+      "linesFound": 75,
+      "linesHit": 54,
+      "lineCoveragePercent": 72.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/widgets/like_cache_image.dart": {
+      "linesFound": 59,
+      "linesHit": 23,
+      "lineCoveragePercent": 38.98,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_mock_interceptor.dart": {
+      "linesFound": 77,
+      "linesHit": 64,
+      "lineCoveragePercent": 83.12,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_auth_interceptor.dart": {
+      "linesFound": 174,
+      "linesHit": 129,
+      "lineCoveragePercent": 74.14,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/diagnostics/like_redaction.dart": {
+      "linesFound": 36,
+      "linesHit": 36,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/diagnostics/like_network_quality.dart": {
+      "linesFound": 65,
+      "linesHit": 63,
+      "lineCoveragePercent": 96.92,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_session_scope.dart": {
+      "linesFound": 27,
+      "linesHit": 27,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_offline_task.dart": {
+      "linesFound": 1,
+      "linesHit": 1,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_replay_codec.dart": {
+      "linesFound": 46,
+      "linesHit": 44,
+      "lineCoveragePercent": 95.65,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_retry_policy.dart": {
+      "linesFound": 14,
+      "linesHit": 14,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_invalidation.dart": {
+      "linesFound": 18,
+      "linesHit": 18,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_query.dart": {
+      "linesFound": 75,
+      "linesHit": 73,
+      "lineCoveragePercent": 97.33,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_optimistic_store.dart": {
+      "linesFound": 48,
+      "linesHit": 47,
+      "lineCoveragePercent": 97.92,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_paged_query.dart": {
+      "linesFound": 68,
+      "linesHit": 65,
+      "lineCoveragePercent": 95.59,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/diagnostics/like_request_trace.dart": {
+      "linesFound": 33,
+      "linesHit": 32,
+      "lineCoveragePercent": 96.97,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_mock_scenario.dart": {
+      "linesFound": 41,
+      "linesHit": 40,
+      "lineCoveragePercent": 97.56,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/app_cache_manager.dart": {
+      "linesFound": 104,
+      "linesHit": 82,
+      "lineCoveragePercent": 78.85,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_multipart_file.dart": {
+      "linesFound": 1,
+      "linesHit": 1,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/core/like_helpers.dart": {
+      "linesFound": 26,
+      "linesHit": 20,
+      "lineCoveragePercent": 76.92,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_event.dart": {
+      "linesFound": 3,
+      "linesHit": 3,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_sync_event.dart": {
+      "linesFound": 3,
+      "linesHit": 1,
+      "lineCoveragePercent": 33.33,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_request_registry.dart": {
+      "linesFound": 39,
+      "linesHit": 39,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_client_factory.dart": {
+      "linesFound": 40,
+      "linesHit": 38,
+      "lineCoveragePercent": 95.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_offline_sync_interceptor.dart": {
+      "linesFound": 307,
+      "linesHit": 253,
+      "lineCoveragePercent": 82.41,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_connectivity_manager.dart": {
+      "linesFound": 219,
+      "linesHit": 179,
+      "lineCoveragePercent": 81.74,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_ssl_io.dart": {
+      "linesFound": 90,
+      "linesHit": 71,
+      "lineCoveragePercent": 78.89,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_etag_interceptor.dart": {
+      "linesFound": 45,
+      "linesHit": 43,
+      "lineCoveragePercent": 95.56,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_pipeline_interceptor.dart": {
+      "linesFound": 21,
+      "linesHit": 21,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_logger_interceptor.dart": {
+      "linesFound": 73,
+      "linesHit": 70,
+      "lineCoveragePercent": 95.89,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_cache_interceptor.dart": {
+      "linesFound": 27,
+      "linesHit": 24,
+      "lineCoveragePercent": 88.89,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_connectivity_interceptor.dart": {
+      "linesFound": 47,
+      "linesHit": 37,
+      "lineCoveragePercent": 78.72,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_retry_interceptor.dart": {
+      "linesFound": 76,
+      "linesHit": 60,
+      "lineCoveragePercent": 78.95,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/interceptors/like_perf_interceptors.dart": {
+      "linesFound": 29,
+      "linesHit": 27,
+      "lineCoveragePercent": 93.1,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/debug/like_suggestions.dart": {
+      "linesFound": 44,
+      "linesHit": 44,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/models/like_resync_state.dart": {
+      "linesFound": 10,
+      "linesHit": 6,
+      "lineCoveragePercent": 60.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_utils.dart": {
+      "linesFound": 25,
+      "linesHit": 10,
+      "lineCoveragePercent": 40.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_sync_manager.dart": {
+      "linesFound": 115,
+      "linesHit": 97,
+      "lineCoveragePercent": 84.35,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/internal/like_paths_io.dart": {
+      "linesFound": 3,
+      "linesHit": 3,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/like_offline_sync_manager.dart": {
+      "linesFound": 26,
+      "linesHit": 24,
+      "lineCoveragePercent": 92.31,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/internal/like_io_stub.dart": {
+      "linesFound": 42,
+      "linesHit": 27,
+      "lineCoveragePercent": 64.29,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/services/internal/like_paths_stub.dart": {
+      "linesFound": 2,
+      "linesHit": 2,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/internal/like_helpers.dart": {
+      "linesFound": 16,
+      "linesHit": 16,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/internal/like_mapper.dart": {
+      "linesFound": 33,
+      "linesHit": 33,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/internal/like_registry.dart": {
+      "linesFound": 38,
+      "linesHit": 38,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    },
+    "lib/src/client/like_ssl_stub.dart": {
+      "linesFound": 1,
+      "linesHit": 1,
+      "lineCoveragePercent": 100.0,
+      "functionsFound": 0,
+      "functionsHit": 0
+    }
+  }
+}

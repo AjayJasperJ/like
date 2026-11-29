@@ -25,11 +25,13 @@ class LikeHelpers {
     if (query == null || query.isEmpty) return '$method:$normalizedPath';
 
     final sortedKeys = query.keys.toList()..sort();
-    final queryString = sortedKeys.map((key) {
-      final name = Uri.encodeQueryComponent(key);
-      final value = Uri.encodeQueryComponent(jsonEncode(query[key]));
-      return '$name=$value';
-    }).join('&');
+    final queryString = sortedKeys
+        .map((key) {
+          final name = Uri.encodeQueryComponent(key);
+          final value = Uri.encodeQueryComponent(jsonEncode(query[key]));
+          return '$name=$value';
+        })
+        .join('&');
     return '$method:$normalizedPath?$queryString';
   }
 

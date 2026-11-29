@@ -29,7 +29,7 @@ extension LikeStringExtension on String? {
   /// Whether the string is a valid email address.
   bool get isEmail {
     if (isNullOrEmpty) return false;
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$');
     return emailRegex.hasMatch(this!.trim());
   }
 

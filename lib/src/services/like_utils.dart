@@ -42,11 +42,9 @@ class LikeUtils {
     }
 
     if (context != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(fullMessage),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(fullMessage)));
     }
   }
 
@@ -58,11 +56,7 @@ class LikeUtils {
       customCb(msg);
       return;
     }
-    showToast(
-      message: msg,
-      type: LikeToastStyle.info,
-      context: context,
-    );
+    showToast(message: msg, type: LikeToastStyle.info, context: context);
   }
 
   /// Displays a toast notification during SWR (Stale-While-Revalidate) background refreshes.
@@ -73,10 +67,6 @@ class LikeUtils {
       customCb(msg);
       return;
     }
-    showToast(
-      message: msg,
-      type: LikeToastStyle.info,
-      context: context,
-    );
+    showToast(message: msg, type: LikeToastStyle.info, context: context);
   }
 }

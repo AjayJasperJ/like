@@ -1,0 +1,1025 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":294583,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/portable/portable_smoke_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading /home/ja5p3r/Projects/packages/like/test/portable/portable_smoke_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":2}
+{"suite":{"id":2,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/pagination_test.dart"},"type":"suite","time":7}
+{"test":{"id":3,"name":"loading /home/ja5p3r/Projects/packages/like/test/pagination_test.dart","suiteID":2,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":7}
+{"suite":{"id":4,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"suite","time":8}
+{"test":{"id":5,"name":"loading /home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart","suiteID":4,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":8}
+{"suite":{"id":6,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/models/like_notifier_connectivity_models_test.dart"},"type":"suite","time":10}
+{"test":{"id":7,"name":"loading /home/ja5p3r/Projects/packages/like/test/models/like_notifier_connectivity_models_test.dart","suiteID":6,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":10}
+{"count":34,"time":13,"type":"allSuites"}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:40197/KLFJPQMSoRA=/"}}]
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2294}
+{"group":{"id":8,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":2304}
+{"group":{"id":9,"suiteID":0,"parentID":8,"name":"Portable Web/VM Smoke Tests","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":6,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/portable/portable_smoke_test.dart"},"type":"group","time":2314}
+{"test":{"id":10,"name":"Portable Web/VM Smoke Tests [TC-NET-0001] Portable LikeConfig and LikeARS work without dart:io","suiteID":0,"groupIDs":[8,9],"metadata":{"skip":false,"skipReason":null},"line":7,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/portable/portable_smoke_test.dart"},"type":"testStart","time":2314}
+{"testID":10,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":2378}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43087/B92t4Vjxrkw=/"}}]
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":2586}
+{"group":{"id":11,"suiteID":2,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":2586}
+{"group":{"id":12,"suiteID":2,"parentID":11,"name":"PaginationTool (MOD-NET-0034)","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":5,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/pagination_test.dart"},"type":"group","time":2586}
+{"test":{"id":13,"name":"PaginationTool (MOD-NET-0034) [TC-NET-0067] updatePage, updateCursor, and overwritePage","suiteID":2,"groupIDs":[11,12],"metadata":{"skip":false,"skipReason":null},"line":6,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/pagination_test.dart"},"type":"testStart","time":2586}
+{"testID":13,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":2627}
+{"test":{"id":14,"name":"PaginationTool (MOD-NET-0034) [TC-NET-0068] overwritePage throws RangeError when pageNumber < 1","suiteID":2,"groupIDs":[11,12],"metadata":{"skip":false,"skipReason":null},"line":41,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/pagination_test.dart"},"type":"testStart","time":2627}
+{"testID":14,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":2638}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43489/l6zb4Wh02Vo=/"}}]
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3110}
+{"group":{"id":15,"suiteID":4,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":null,"column":null,"url":null},"type":"group","time":3111}
+{"group":{"id":16,"suiteID":4,"parentID":15,"name":"Mixins (MOD-NET-0045..0047)","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":66,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"group","time":3111}
+{"test":{"id":17,"name":"Mixins (MOD-NET-0045..0047) [TC-NET-0090] LikeChangeNotifier getResponseByKey & fetchResponseResultByKey with SWR revalidation","suiteID":4,"groupIDs":[15,16],"metadata":{"skip":false,"skipReason":null},"line":67,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"testStart","time":3111}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:45219/gGb-lfY9508=/"}}]
+{"testID":17,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3212}
+{"test":{"id":18,"name":"Mixins (MOD-NET-0045..0047) [TC-NET-0091] LikeChangeNotifier.dispose clears keyed responses and paginated responses","suiteID":4,"groupIDs":[15,16],"metadata":{"skip":false,"skipReason":null},"line":96,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"testStart","time":3213}
+{"testID":18,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3221}
+{"test":{"id":19,"name":"Mixins (MOD-NET-0045..0047) [TC-NET-0092] LikeScreenMixin defers recovery until route is visible","suiteID":4,"groupIDs":[15,16],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":114,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"testStart","time":3221}
+{"testID":7,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3546}
+{"group":{"id":20,"suiteID":6,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":3546}
+{"group":{"id":21,"suiteID":6,"parentID":20,"name":"Connectivity, Notifier & Sync Models (MOD-NET-0049, 0050, 0053, 0062)","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":7,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_notifier_connectivity_models_test.dart"},"type":"group","time":3547}
+{"test":{"id":22,"name":"Connectivity, Notifier & Sync Models (MOD-NET-0049, 0050, 0053, 0062) [TC-NET-0097] LikeConnectivityCheckResult treats null isServerAvailable as true","suiteID":6,"groupIDs":[20,21],"metadata":{"skip":false,"skipReason":null},"line":10,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_notifier_connectivity_models_test.dart"},"type":"testStart","time":3547}
+{"testID":22,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3584}
+{"test":{"id":23,"name":"Connectivity, Notifier & Sync Models (MOD-NET-0049, 0050, 0053, 0062) [TC-NET-0098] LikeConnectivityTransition.isRestoration requires false -> true","suiteID":6,"groupIDs":[20,21],"metadata":{"skip":false,"skipReason":null},"line":35,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_notifier_connectivity_models_test.dart"},"type":"testStart","time":3584}
+{"testID":23,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3591}
+{"test":{"id":24,"name":"Connectivity, Notifier & Sync Models (MOD-NET-0049, 0050, 0053, 0062) [TC-NET-0110] LikeAdHocSyncTask equality compares runtimeType and id","suiteID":6,"groupIDs":[20,21],"metadata":{"skip":false,"skipReason":null},"line":69,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_notifier_connectivity_models_test.dart"},"type":"testStart","time":3592}
+{"testID":24,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3599}
+{"testID":19,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":4478}
+{"suite":{"id":25,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"suite","time":4485}
+{"test":{"id":26,"name":"loading /home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart","suiteID":25,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":4485}
+{"test":{"id":27,"name":"Mixins (MOD-NET-0045..0047) [TC-NET-0093] LikeScreenMixin resets _isRecovering when onRecover throws","suiteID":4,"groupIDs":[15,16],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":166,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"testStart","time":4491}
+{"suite":{"id":28,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"suite","time":4503}
+{"test":{"id":29,"name":"loading /home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart","suiteID":28,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":4503}
+{"testID":27,"messageType":"print","message":"[LikeScreenMixin] Recovery callback error: Bad state: recover_boom","type":"print","time":4536}
+{"testID":27,"messageType":"print","message":"[LikeScreenMixin] onRecoveryError threw: Bad state: error_handler_boom","type":"print","time":4537}
+{"testID":27,"messageType":"print","message":"[LikeScreenMixin] Recovery callback error: Bad state: recover_boom","type":"print","time":4544}
+{"testID":27,"messageType":"print","message":"[LikeScreenMixin] onRecoveryError threw: Bad state: error_handler_boom","type":"print","time":4545}
+{"testID":27,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":4559}
+{"test":{"id":30,"name":"Mixins (MOD-NET-0045..0047) [TC-NET-0094] LikeStateMixin.loadOrFetch throws LikeError when data is null","suiteID":4,"groupIDs":[15,16],"metadata":{"skip":false,"skipReason":null},"line":241,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/engine_mixins_test.dart"},"type":"testStart","time":4560}
+{"testID":30,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":4582}
+{"suite":{"id":31,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart"},"type":"suite","time":5034}
+{"test":{"id":32,"name":"loading /home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart","suiteID":31,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":5035}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:46733/DNeTdGISW0s=/"}}]
+{"testID":26,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":5604}
+{"group":{"id":33,"suiteID":25,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":null,"column":null,"url":null},"type":"group","time":5606}
+{"group":{"id":34,"suiteID":25,"parentID":33,"name":"LikeOptimisticStore, LikePagedQuery & LikeQuery (MOD-NET-0055, 0056, 0058)","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":8,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"group","time":5606}
+{"test":{"id":35,"name":"LikeOptimisticStore, LikePagedQuery & LikeQuery (MOD-NET-0055, 0056, 0058) [TC-NET-0103] LikeOptimisticStore out-of-order commit & rollback on error","suiteID":25,"groupIDs":[33,34],"metadata":{"skip":false,"skipReason":null},"line":9,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"testStart","time":5607}
+{"testID":35,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5693}
+{"test":{"id":36,"name":"LikeOptimisticStore, LikePagedQuery & LikeQuery (MOD-NET-0055, 0056, 0058) [TC-NET-0104] LikeOptimisticStore.dispose cancels tokens & begin throws StateError","suiteID":25,"groupIDs":[33,34],"metadata":{"skip":false,"skipReason":null},"line":39,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"testStart","time":5695}
+{"testID":36,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5718}
+{"test":{"id":37,"name":"LikeOptimisticStore, LikePagedQuery & LikeQuery (MOD-NET-0055, 0056, 0058) [TC-NET-0105] LikePagedQuery refresh, loadNext, retryFailedPage, & epoch guard","suiteID":25,"groupIDs":[33,34],"metadata":{"skip":false,"skipReason":null},"line":66,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"testStart","time":5718}
+{"testID":37,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5743}
+{"test":{"id":38,"name":"LikeOptimisticStore, LikePagedQuery & LikeQuery (MOD-NET-0055, 0056, 0058) [TC-NET-0106] LikePaginatedResponse transitions and == equality","suiteID":25,"groupIDs":[33,34],"metadata":{"skip":false,"skipReason":null},"line":105,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"testStart","time":5746}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:38821/nlrSxI_UBbw=/"}}]
+{"testID":38,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5764}
+{"test":{"id":39,"name":"LikeOptimisticStore, LikePagedQuery & LikeQuery (MOD-NET-0055, 0056, 0058) [TC-NET-0107] LikeQuery coalesces rapid invalidations and guards stale scope","suiteID":25,"groupIDs":[33,34],"metadata":{"skip":false,"skipReason":null},"line":131,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_query_optimistic_paged_test.dart"},"type":"testStart","time":5765}
+{"testID":39,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":5845}
+{"testID":29,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":6004}
+{"group":{"id":40,"suiteID":28,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":null,"column":null,"url":null},"type":"group","time":6005}
+{"group":{"id":41,"suiteID":28,"parentID":40,"name":"LikeApiResult, LikeError & LikeStateResponse (MOD-NET-0048, 0051, 0060)","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":5,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"group","time":6005}
+{"test":{"id":42,"name":"LikeApiResult, LikeError & LikeStateResponse (MOD-NET-0048, 0051, 0060) [TC-NET-0095] LikeApiResult when, maybeWhen, mapSuccess, and mapSuccessAsync","suiteID":28,"groupIDs":[40,41],"metadata":{"skip":false,"skipReason":null},"line":8,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"testStart","time":6006}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:44831/scuDyH9CmXY=/"}}]
+{"testID":42,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6079}
+{"test":{"id":43,"name":"LikeApiResult, LikeError & LikeStateResponse (MOD-NET-0048, 0051, 0060) [TC-NET-0096] LikeApiResult.toStateResponse preserves flags","suiteID":28,"groupIDs":[40,41],"metadata":{"skip":false,"skipReason":null},"line":31,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"testStart","time":6080}
+{"testID":43,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6094}
+{"test":{"id":44,"name":"LikeApiResult, LikeError & LikeStateResponse (MOD-NET-0048, 0051, 0060) [TC-NET-0099] LikeError.errors safely handles non-Map rawResponse","suiteID":28,"groupIDs":[40,41],"metadata":{"skip":false,"skipReason":null},"line":46,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"testStart","time":6095}
+{"testID":44,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6104}
+{"test":{"id":45,"name":"LikeApiResult, LikeError & LikeStateResponse (MOD-NET-0048, 0051, 0060) [TC-NET-0108] LikeStateResponse when, whenSliver, copyWith, and ==","suiteID":28,"groupIDs":[40,41],"metadata":{"skip":false,"skipReason":null},"line":69,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"testStart","time":6105}
+{"testID":45,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6118}
+{"test":{"id":46,"name":"LikeApiResult, LikeError & LikeStateResponse (MOD-NET-0048, 0051, 0060) [TC-NET-0109] LikeStateResponse.fromResult on error with null LikeError throws TypeError (known risk)","suiteID":28,"groupIDs":[40,41],"metadata":{"skip":false,"skipReason":null},"line":92,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_api_result_error_state_test.dart"},"type":"testStart","time":6160}
+{"testID":46,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6165}
+{"suite":{"id":47,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/engine_and_models_extra_test.dart"},"type":"suite","time":6202}
+{"test":{"id":48,"name":"loading /home/ja5p3r/Projects/packages/like/test/engine_and_models_extra_test.dart","suiteID":47,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":6202}
+{"testID":32,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":6327}
+{"group":{"id":49,"suiteID":31,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":6327}
+{"group":{"id":50,"suiteID":31,"parentID":49,"name":"Models Coverage (Batch)","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":15,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart"},"type":"group","time":6327}
+{"test":{"id":51,"name":"Models Coverage (Batch) LikeStateResponse factories, getters, resolvedMessage, equality, when, whenSliver","suiteID":31,"groupIDs":[49,50],"metadata":{"skip":false,"skipReason":null},"line":16,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart"},"type":"testStart","time":6328}
+{"testID":51,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6380}
+{"test":{"id":52,"name":"Models Coverage (Batch) LikeApiResult when, maybeWhen, mapSuccess, mapSuccessAsync, ApiResultFutureX, toStateResponse","suiteID":31,"groupIDs":[49,50],"metadata":{"skip":false,"skipReason":null},"line":156,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart"},"type":"testStart","time":6380}
+{"testID":52,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6442}
+{"test":{"id":53,"name":"Models Coverage (Batch) LikePaginatedResponse lifecycle, cursor, overwrite, errors, equality","suiteID":31,"groupIDs":[49,50],"metadata":{"skip":false,"skipReason":null},"line":222,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart"},"type":"testStart","time":6443}
+{"testID":53,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6469}
+{"test":{"id":54,"name":"Models Coverage (Batch) LikeQuery, LikeQueryNotifier, LikePagedQuery, LikeOptimisticStore","suiteID":31,"groupIDs":[49,50],"metadata":{"skip":false,"skipReason":null},"line":319,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/models/like_models_coverage_test.dart"},"type":"testStart","time":6470}
+{"testID":54,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6535}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:36241/kvuQVJSNug4=/"}}]
+{"testID":48,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":7314}
+{"group":{"id":55,"suiteID":47,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":7314}
+{"group":{"id":56,"suiteID":47,"parentID":55,"name":"LikePaginatedResponse Expanded Coverage","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":23,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/engine_and_models_extra_test.dart"},"type":"group","time":7315}
+{"test":{"id":57,"name":"LikePaginatedResponse Expanded Coverage [TC-NET-0106] LikePaginatedResponse applyCursorPayload, applyError, applyException, copyWith, toInitState","suiteID":47,"groupIDs":[55,56],"metadata":{"skip":false,"skipReason":null},"line":24,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/engine_and_models_extra_test.dart"},"type":"testStart","time":7315}
+{"suite":{"id":58,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart"},"type":"suite","time":7651}
+{"test":{"id":59,"name":"loading /home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart","suiteID":58,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":7651}
+{"suite":{"id":60,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"suite","time":7666}
+{"test":{"id":61,"name":"loading /home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart","suiteID":60,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":7666}
+{"testID":57,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":7974}
+{"suite":{"id":62,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart"},"type":"suite","time":8310}
+{"test":{"id":63,"name":"loading /home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart","suiteID":62,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":8311}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:40205/O2gmXiBxRmE=/"}}]
+{"testID":59,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":9259}
+{"group":{"id":64,"suiteID":58,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":9260}
+{"group":{"id":65,"suiteID":58,"parentID":64,"name":"Logger, Connectivity onError & OfflineSync Extra (TC-NET-0076, 0079, 0084, 0085)","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":36,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart"},"type":"group","time":9261}
+{"test":{"id":66,"name":"Logger, Connectivity onError & OfflineSync Extra (TC-NET-0076, 0079, 0084, 0085) [TC-NET-0076] LikeConnectivityInterceptor.onError triggers probe on real socket error and skips synthetic","suiteID":58,"groupIDs":[64,65],"metadata":{"skip":false,"skipReason":null},"line":39,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart"},"type":"testStart","time":9261}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:40643/9xpzc6Bqg_A=/"}}]
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:35799/6uGdXaBpHm8=/"}}]
+{"testID":61,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":9845}
+{"group":{"id":67,"suiteID":60,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":null,"column":null,"url":null},"type":"group","time":9845}
+{"group":{"id":68,"suiteID":60,"parentID":67,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044)","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":22,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"group","time":9846}
+{"test":{"id":69,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044) [TC-NET-0069] LikeAuthInterceptor injects Bearer, x-api-key, and Idempotency-Key","suiteID":60,"groupIDs":[67,68],"metadata":{"skip":false,"skipReason":null},"line":23,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"testStart","time":9846}
+{"testID":69,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10013}
+{"test":{"id":70,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044) [TC-NET-0070] LikeAuthInterceptor coalesces 401 refresh and guards unsafe POST replay","suiteID":60,"groupIDs":[67,68],"metadata":{"skip":false,"skipReason":null},"line":47,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"testStart","time":10014}
+{"testID":66,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10046}
+{"test":{"id":71,"name":"Logger, Connectivity onError & OfflineSync Extra (TC-NET-0076, 0079, 0084, 0085) [TC-NET-0079] LikeLoggerInterceptor logs request, response, FormData, error, and respects disableLogger","suiteID":58,"groupIDs":[64,65],"metadata":{"skip":false,"skipReason":null},"line":81,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart"},"type":"testStart","time":10047}
+{"testID":63,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":10063}
+{"group":{"id":72,"suiteID":62,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":10064}
+{"group":{"id":73,"suiteID":62,"parentID":72,"name":"Interceptors Coverage (Mock, Logger, Connectivity, Retry, OfflineSync)","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":69,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart"},"type":"group","time":10064}
+{"test":{"id":74,"name":"Interceptors Coverage (Mock, Logger, Connectivity, Retry, OfflineSync) LikeMockInterceptor matching rules: regex baseUrl, query, headers, body, failure, cancel","suiteID":62,"groupIDs":[72,73],"metadata":{"skip":false,"skipReason":null},"line":70,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart"},"type":"testStart","time":10064}
+{"testID":70,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10160}
+{"test":{"id":75,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044) [TC-NET-0071] LikeAuthInterceptor retries 429 using Retry-After","suiteID":60,"groupIDs":[67,68],"metadata":{"skip":false,"skipReason":null},"line":112,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"testStart","time":10161}
+{"testID":75,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10203}
+{"test":{"id":76,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044) [TC-NET-0072] LikeAuthInterceptor calls onLogout when refresh returns null","suiteID":60,"groupIDs":[67,68],"metadata":{"skip":false,"skipReason":null},"line":149,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"testStart","time":10204}
+{"testID":76,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10241}
+{"test":{"id":77,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044) [TC-NET-0088] LikeRetryInterceptor retries idempotent GET up to maxAutoRetries, skips POST","suiteID":60,"groupIDs":[67,68],"metadata":{"skip":false,"skipReason":null},"line":185,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"testStart","time":10241}
+{"suite":{"id":78,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"suite","time":10277}
+{"test":{"id":79,"name":"loading /home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart","suiteID":78,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":10277}
+{"testID":71,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10279}
+{"test":{"id":80,"name":"Logger, Connectivity onError & OfflineSync Extra (TC-NET-0076, 0079, 0084, 0085) [TC-NET-0084] LikeOfflineSyncInterceptor.syncQueue coalesces concurrent per-origin drains","suiteID":58,"groupIDs":[64,65],"metadata":{"skip":false,"skipReason":null},"line":125,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart"},"type":"testStart","time":10294}
+{"testID":77,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10300}
+{"test":{"id":81,"name":"LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044) [TC-NET-0089] LikeRetryInterceptor aborts backoff when CancelToken cancels","suiteID":60,"groupIDs":[67,68],"metadata":{"skip":false,"skipReason":null},"line":236,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_auth_retry_interceptor_test.dart"},"type":"testStart","time":10301}
+{"testID":81,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10368}
+{"testID":74,"messageType":"print","message":"[MockController] Initialized with 0 rules, engineEnabled: true","type":"print","time":10563}
+{"testID":74,"messageType":"print","message":"[MockController] Imported 0 rules","type":"print","time":10607}
+{"testID":80,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10620}
+{"test":{"id":82,"name":"Logger, Connectivity onError & OfflineSync Extra (TC-NET-0076, 0079, 0084, 0085) [TC-NET-0085] LikeOfflineSyncInterceptor retryTask/cancelTask throw StateError on session mismatch","suiteID":58,"groupIDs":[64,65],"metadata":{"skip":false,"skipReason":null},"line":178,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_logger_connectivity_offline_extra_test.dart"},"type":"testStart","time":10621}
+{"testID":82,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10697}
+{"testID":74,"messageType":"print","message":"[MockController] Imported 0 rules","type":"print","time":10710}
+{"testID":74,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10746}
+{"test":{"id":83,"name":"Interceptors Coverage (Mock, Logger, Connectivity, Retry, OfflineSync) LikeLoggerInterceptor onRequest, onResponse (SWR/cache/resiliency), onError","suiteID":62,"groupIDs":[72,73],"metadata":{"skip":false,"skipReason":null},"line":143,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart"},"type":"testStart","time":10747}
+{"testID":83,"messageType":"print","message":"\u001b[32m[23:44:35][api] /log-test | STARTED\u001b[0m","type":"print","time":10799}
+{"testID":83,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {},\n  \"body\": \"[PAYLOAD OMITTED]\",\n  \"fields\": {\n    \"field1\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {\n    \"q\": \"[PAYLOAD OMITTED]\"\n  }\n}\u001b[0m","type":"print","time":10810}
+{"testID":83,"messageType":"print","message":"\u001b[32m[23:44:35][api] /log-test | SWR HIT\u001b[0m","type":"print","time":10817}
+{"testID":83,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {},\n  \"responseHeaders\": {},\n  \"requestBody\": \"[PAYLOAD OMITTED]\",\n  \"requestFields\": {\n    \"field1\": \"[PAYLOAD OMITTED]\"\n  },\n  \"requestQuery\": {\n    \"q\": \"[PAYLOAD OMITTED]\"\n  },\n  \"response\": {\n    \"ok\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":10828}
+{"testID":83,"messageType":"print","message":"\u001b[32m[23:44:35][api] /log-test | RESILIENCY FALLBACK\u001b[0m","type":"print","time":10835}
+{"testID":83,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {},\n  \"responseHeaders\": {},\n  \"requestBody\": \"[PAYLOAD OMITTED]\",\n  \"requestFields\": {\n    \"field1\": \"[PAYLOAD OMITTED]\"\n  },\n  \"requestQuery\": {\n    \"q\": \"[PAYLOAD OMITTED]\"\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":10836}
+{"testID":83,"messageType":"print","message":"\u001b[31m[23:44:35][api] /log-test | FAILED\u001b[0m","type":"print","time":10856}
+{"testID":83,"messageType":"print","message":"\u001b[31m{\n  \"success\": false,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {},\n  \"requestBody\": \"[PAYLOAD OMITTED]\",\n  \"requestFields\": {\n    \"field1\": \"[PAYLOAD OMITTED]\"\n  },\n  \"requestQuery\": {\n    \"q\": \"[PAYLOAD OMITTED]\"\n  },\n  \"response\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":10859}
+{"testID":83,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":10867}
+{"test":{"id":84,"name":"Interceptors Coverage (Mock, Logger, Connectivity, Retry, OfflineSync) LikeOfflineSyncInterceptor idempotency, queue onError, retryTask, cancelTask, resume, dispose","suiteID":62,"groupIDs":[72,73],"metadata":{"skip":false,"skipReason":null},"line":192,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart"},"type":"testStart","time":10870}
+{"testID":84,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":11088}
+{"test":{"id":85,"name":"Interceptors Coverage (Mock, Logger, Connectivity, Retry, OfflineSync) LikeConnectivityInterceptor and LikeRetryInterceptor basic paths","suiteID":62,"groupIDs":[72,73],"metadata":{"skip":false,"skipReason":null},"line":264,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_interceptors_coverage_test.dart"},"type":"testStart","time":11091}
+{"testID":85,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":11218}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43081/AqDeymCLQeQ=/"}}]
+{"testID":79,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":12033}
+{"group":{"id":86,"suiteID":78,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":11,"line":null,"column":null,"url":null},"type":"group","time":12033}
+{"group":{"id":87,"suiteID":78,"parentID":86,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors","metadata":{"skip":false,"skipReason":null},"testCount":11,"line":29,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"group","time":12033}
+{"test":{"id":88,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0073] LikeCacheInterceptor caches 200 GET and skips isMocked","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":30,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":12033}
+{"suite":{"id":89,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"suite","time":12362}
+{"test":{"id":90,"name":"loading /home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart","suiteID":89,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":12362}
+{"testID":88,"messageType":"print","message":"[MockController] Initialized with 0 rules, engineEnabled: true","type":"print","time":12649}
+{"testID":88,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":12728}
+{"test":{"id":91,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0074] LikeCacheInterceptor.pruneCache removes expired and corrupt entries","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":61,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":12729}
+{"testID":91,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":12852}
+{"test":{"id":92,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0075] LikeConnectivityInterceptor rejects offline preflight & allows isSyncRequest","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":86,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":12852}
+{"testID":92,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13056}
+{"test":{"id":93,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0077] LikeEtagInterceptor sends If-None-Match and resolves 304 from cache","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":121,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13059}
+{"suite":{"id":94,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/widgets/like_builder_test.dart"},"type":"suite","time":13160}
+{"test":{"id":95,"name":"loading /home/ja5p3r/Projects/packages/like/test/widgets/like_builder_test.dart","suiteID":94,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":13160}
+{"suite":{"id":96,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/widgets/like_when_test.dart"},"type":"suite","time":13211}
+{"test":{"id":97,"name":"loading /home/ja5p3r/Projects/packages/like/test/widgets/like_when_test.dart","suiteID":96,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":13211}
+{"testID":93,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13218}
+{"test":{"id":98,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0078] LikeEtagInterceptor retries once on 304 cache miss","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":155,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13219}
+{"testID":98,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13345}
+{"test":{"id":99,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0080] LikeMockInterceptor enforces maxUses and CancelToken during delayMs","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":198,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13346}
+{"testID":99,"messageType":"print","message":"[MockController] Initialized with 0 rules, engineEnabled: true","type":"print","time":13367}
+{"testID":99,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13415}
+{"test":{"id":100,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0081] LikeMockInterceptor handles invalid regex safely","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":244,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13416}
+{"testID":100,"messageType":"print","message":"[MockController] Initialized with 0 rules, engineEnabled: true","type":"print","time":13443}
+{"testID":100,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13471}
+{"test":{"id":101,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0082] LikeOfflineSyncInterceptor validates idempotency key & strips auth headers","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":276,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13472}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:45751/uSVrSNrvb9I=/"}}]
+{"testID":101,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13575}
+{"test":{"id":102,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0083] LikeOfflineSyncInterceptor head-of-line blocks origin on 4xx failure","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":322,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13576}
+{"testID":102,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13728}
+{"test":{"id":103,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0086] LikePerformanceInterceptor & LikeThrottlingInterceptor record durationMs","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":381,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13729}
+{"testID":103,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13803}
+{"test":{"id":104,"name":"Cache, Connectivity, ETag, Mock, OfflineSync, Perf & Pipeline Interceptors [TC-NET-0087] LikePipelineInterceptor emits current-session GET and skips POST","suiteID":78,"groupIDs":[86,87],"metadata":{"skip":false,"skipReason":null},"line":396,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/interceptors/like_cache_etag_offline_mock_test.dart"},"type":"testStart","time":13803}
+{"testID":104,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13842}
+{"testID":90,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":13875}
+{"group":{"id":105,"suiteID":89,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":null,"column":null,"url":null},"type":"group","time":13876}
+{"group":{"id":106,"suiteID":89,"parentID":105,"name":"Debug & Diagnostics (MOD-NET-0025..0028)","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":8,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"group","time":13876}
+{"test":{"id":107,"name":"Debug & Diagnostics (MOD-NET-0025..0028) [TC-NET-0054] printRandomSuggestion prints once and printAllSuggestions prints all","suiteID":89,"groupIDs":[105,106],"metadata":{"skip":false,"skipReason":null},"line":9,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"testStart","time":13876}
+{"testID":107,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13918}
+{"test":{"id":108,"name":"Debug & Diagnostics (MOD-NET-0025..0028) [TC-NET-0055] LikeNetworkQualityMonitor transitions to slow after samplesForSlow","suiteID":89,"groupIDs":[105,106],"metadata":{"skip":false,"skipReason":null},"line":22,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"testStart","time":13918}
+{"testID":108,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13930}
+{"test":{"id":109,"name":"Debug & Diagnostics (MOD-NET-0025..0028) [TC-NET-0056] LikeNetworkQualityMonitor asserts samplesForSlow > 0 and caps origins","suiteID":89,"groupIDs":[105,106],"metadata":{"skip":false,"skipReason":null},"line":65,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"testStart","time":13930}
+{"testID":109,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13941}
+{"test":{"id":110,"name":"Debug & Diagnostics (MOD-NET-0025..0028) [TC-NET-0057] LikeRedaction masks sensitive keys and query tokens","suiteID":89,"groupIDs":[105,106],"metadata":{"skip":false,"skipReason":null},"line":87,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"testStart","time":13942}
+{"testID":110,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13953}
+{"test":{"id":111,"name":"Debug & Diagnostics (MOD-NET-0025..0028) [TC-NET-0058] LikeRedaction omits payloads in release mode and caps depth at 20","suiteID":89,"groupIDs":[105,106],"metadata":{"skip":false,"skipReason":null},"line":111,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"testStart","time":13953}
+{"testID":111,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13958}
+{"test":{"id":112,"name":"Debug & Diagnostics (MOD-NET-0025..0028) [TC-NET-0059] LikeDiagnostics caps history at maxHistory (400)","suiteID":89,"groupIDs":[105,106],"metadata":{"skip":false,"skipReason":null},"line":128,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/diagnostics_debug_test.dart"},"type":"testStart","time":13959}
+{"testID":112,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":13967}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:38129/iAZcVok8qYs=/"}}]
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:45447/EoUbTE8oFBw=/"}}]
+{"testID":95,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":14580}
+{"group":{"id":113,"suiteID":94,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":14580}
+{"group":{"id":114,"suiteID":94,"parentID":113,"name":"LikeBuilder (MOD-NET-0079)","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":6,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_builder_test.dart"},"type":"group","time":14581}
+{"test":{"id":115,"name":"LikeBuilder (MOD-NET-0079) [TC-NET-0133] LikeBuilder selector skips rebuilds while listener fires post-frame","suiteID":94,"groupIDs":[113,114],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":7,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_builder_test.dart"},"type":"testStart","time":14581}
+{"testID":97,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":14583}
+{"group":{"id":116,"suiteID":96,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":14584}
+{"group":{"id":117,"suiteID":96,"parentID":116,"name":"LikeWhen & updateNotifier (MOD-NET-0084)","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":8,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_when_test.dart"},"type":"group","time":14584}
+{"test":{"id":118,"name":"LikeWhen & updateNotifier (MOD-NET-0084) [TC-NET-0139] updateNotifier checks context.mounted and routes states","suiteID":96,"groupIDs":[116,117],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":9,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_when_test.dart"},"type":"testStart","time":14584}
+{"suite":{"id":119,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_integration_test.dart"},"type":"suite","time":14977}
+{"test":{"id":120,"name":"loading /home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_integration_test.dart","suiteID":119,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":14978}
+{"suite":{"id":121,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"suite","time":15353}
+{"test":{"id":122,"name":"loading /home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart","suiteID":121,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":15354}
+{"testID":118,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":15689}
+{"test":{"id":123,"name":"LikeWhen & updateNotifier (MOD-NET-0084) [TC-NET-0140] LikeWhen routes all 7 LikeState values","suiteID":96,"groupIDs":[116,117],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":45,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_when_test.dart"},"type":"testStart","time":15690}
+{"testID":115,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":15735}
+{"test":{"id":124,"name":"LikeBuilder (MOD-NET-0079) [TC-NET-0134] LikeBuilder throws StateError on null success data","suiteID":94,"groupIDs":[113,114],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":49,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_builder_test.dart"},"type":"testStart","time":15736}
+{"testID":124,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":15818}
+{"testID":123,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":15876}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:40889/8HkicghDYCQ=/"}}]
+{"testID":120,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":16137}
+{"group":{"id":125,"suiteID":119,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":16137}
+{"group":{"id":126,"suiteID":119,"parentID":125,"name":"LikeCacheImage, LikeInfiniteScroll & Like Root (MOD-NET-0080..0082)","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":16,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_integration_test.dart"},"type":"group","time":16137}
+{"test":{"id":127,"name":"LikeCacheImage, LikeInfiniteScroll & Like Root (MOD-NET-0080..0082) [TC-NET-0135] LikeCacheImage renders error widget on blank URL","suiteID":119,"groupIDs":[125,126],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":19,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_integration_test.dart"},"type":"testStart","time":16138}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:37131/zVMiGKazZbE=/"}}]
+{"testID":122,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":16504}
+{"group":{"id":128,"suiteID":121,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":null,"column":null,"url":null},"type":"group","time":16505}
+{"group":{"id":129,"suiteID":121,"parentID":128,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot)","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":7,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"group","time":16505}
+{"test":{"id":130,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot) LikeBuilder with buildWhen, selector, error, exception, idle, loading, SWR","suiteID":121,"groupIDs":[128,129],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":10,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"testStart","time":16505}
+{"suite":{"id":131,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/widgets/like_sliver_builder_test.dart"},"type":"suite","time":17037}
+{"test":{"id":132,"name":"loading /home/ja5p3r/Projects/packages/like/test/widgets/like_sliver_builder_test.dart","suiteID":131,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":17038}
+{"suite":{"id":133,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart"},"type":"suite","time":17060}
+{"test":{"id":134,"name":"loading /home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart","suiteID":133,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":17060}
+{"testID":130,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":17542}
+{"test":{"id":135,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot) LikeSliverBuilder idle, loading, success, error, exception","suiteID":121,"groupIDs":[128,129],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":74,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"testStart","time":17542}
+{"testID":135,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":17665}
+{"test":{"id":136,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot) LikeWhen, updateNotifier, likeWhenNotifier","suiteID":121,"groupIDs":[128,129],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":143,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"testStart","time":17666}
+{"testID":127,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":17721}
+{"test":{"id":137,"name":"LikeCacheImage, LikeInfiniteScroll & Like Root (MOD-NET-0080..0082) [TC-NET-0136] LikeInfiniteScroll triggers onLoadMore near bottom when hasMore","suiteID":119,"groupIDs":[125,126],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":31,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_integration_test.dart"},"type":"testStart","time":17722}
+{"testID":136,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":17790}
+{"test":{"id":138,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot) Like root widget with devTool, toastConfig, slow quality","suiteID":121,"groupIDs":[128,129],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":222,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"testStart","time":17791}
+{"testID":138,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":17868}
+{"test":{"id":139,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot) LikeCacheImage empty URL, IO path with borderRadius, LikeBuilder selector & didUpdateWidget, LikeUtils toasts","suiteID":121,"groupIDs":[128,129],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":252,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"testStart","time":17869}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17886}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[32m🚀 [LIKE] Link Intelligent Kernel Engine Help & Quickstart Guide\u001b[0m","type":"print","time":17887}
+{"testID":139,"messageType":"print","message":"\u001b[90mRun `Like.help()` anytime in development to print this guide.\u001b[0m","type":"print","time":17888}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17888}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[35m💎 Category: Widgets (9)\u001b[0m","type":"print","time":17888}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17888}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 Like\u001b[0m","type":"print","time":17889}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m App Core Initialization","type":"print","time":17889}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m The root-level wrapper widget that configures base URLs, JWT token callbacks, offline synchronization, automated haptic alerts, and developer devtool overlays.","type":"print","time":17889}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17890}
+{"testID":139,"messageType":"print","message":"    Like(","type":"print","time":17890}
+{"testID":139,"messageType":"print","message":"      getToken: () => storage.read('jwt_token'),","type":"print","time":17890}
+{"testID":139,"messageType":"print","message":"      refreshToken: () => auth.refreshSession(),","type":"print","time":17890}
+{"testID":139,"messageType":"print","message":"      devTool: (child) => LikeDevTool(child: child),","type":"print","time":17890}
+{"testID":139,"messageType":"print","message":"      child: const MyApp(),","type":"print","time":17891}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17891}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17891}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeBuilder<T>\u001b[0m","type":"print","time":17892}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Reactive State Binding","type":"print","time":17892}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Binds dynamic network and cache states seamlessly to Flutter widgets. Automatically manages transitions between loading, SWR cache, success, and error states without manually handling booleans.","type":"print","time":17892}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17892}
+{"testID":139,"messageType":"print","message":"    LikeBuilder<List<Meal>>(","type":"print","time":17893}
+{"testID":139,"messageType":"print","message":"      observe: () => mealProvider.mealsResponse,","type":"print","time":17893}
+{"testID":139,"messageType":"print","message":"      onSuccess: (meals, isRefreshing, isFromSWR) => MealList(meals),","type":"print","time":17893}
+{"testID":139,"messageType":"print","message":"      onLoading: () => const LoadingIndicator(),","type":"print","time":17893}
+{"testID":139,"messageType":"print","message":"      onError: (err) => Text('Error: ${err.message}'),","type":"print","time":17894}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17894}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17894}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeSliverBuilder<T>\u001b[0m","type":"print","time":17895}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Sliver Layout Pattern Matching","type":"print","time":17895}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m The sliver variant of LikeBuilder. Resolves asynchronous state changes and renders matching lists or grids of sliver widgets inside CustomScrollViews.","type":"print","time":17895}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17895}
+{"testID":139,"messageType":"print","message":"    LikeSliverBuilder<List<Meal>>(","type":"print","time":17896}
+{"testID":139,"messageType":"print","message":"      observe: () => mealProvider.mealsResponse,","type":"print","time":17896}
+{"testID":139,"messageType":"print","message":"      onSuccess: (meals, isRefreshing, isFromSWR) => [","type":"print","time":17896}
+{"testID":139,"messageType":"print","message":"        SliverList(","type":"print","time":17896}
+{"testID":139,"messageType":"print","message":"          delegate: SliverChildBuilderDelegate(","type":"print","time":17896}
+{"testID":139,"messageType":"print","message":"            (context, index) => MealCard(meals[index]),","type":"print","time":17897}
+{"testID":139,"messageType":"print","message":"            childCount: meals.length,","type":"print","time":17897}
+{"testID":139,"messageType":"print","message":"          ),","type":"print","time":17897}
+{"testID":139,"messageType":"print","message":"        ),","type":"print","time":17897}
+{"testID":139,"messageType":"print","message":"      ],","type":"print","time":17897}
+{"testID":139,"messageType":"print","message":"      onLoading: () => [","type":"print","time":17898}
+{"testID":139,"messageType":"print","message":"        const SliverToBoxAdapter(child: Spinner()),","type":"print","time":17898}
+{"testID":139,"messageType":"print","message":"      ],","type":"print","time":17898}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17898}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17899}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeSelector<N, T>\u001b[0m","type":"print","time":17899}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Fine-Grained Performance Optimization","type":"print","time":17900}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Filters state mutations to optimize performance. Rebuilds only when the specific property or slice you select from the model changes, avoiding full-screen redraws.","type":"print","time":17900}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17901}
+{"testID":139,"messageType":"print","message":"    LikeSelector<MealProvider, UserModel>(","type":"print","time":17902}
+{"testID":139,"messageType":"print","message":"      selector: (context, provider) => provider.userDetailResponse,","type":"print","time":17902}
+{"testID":139,"messageType":"print","message":"      onSuccess: (user, isRefreshing, isFromSWR) => UserAvatar(user.avatarUrl),","type":"print","time":17902}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17903}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17903}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeSelectorSliver<N, T>\u001b[0m","type":"print","time":17903}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Performance Optimized Sliver Rebuilding","type":"print","time":17904}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m The sliver version of LikeSelector. Redraws list segments inside a CustomScrollView only when the observed property transitions.","type":"print","time":17904}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17905}
+{"testID":139,"messageType":"print","message":"    LikeSelectorSliver<MealProvider, List<Meal>>(","type":"print","time":17905}
+{"testID":139,"messageType":"print","message":"      selector: (provider) => provider.mealsResponse,","type":"print","time":17905}
+{"testID":139,"messageType":"print","message":"      onSuccess: (meals, isRefreshing, isFromSWR) => [","type":"print","time":17905}
+{"testID":139,"messageType":"print","message":"        SliverList(","type":"print","time":17905}
+{"testID":139,"messageType":"print","message":"          delegate: SliverChildBuilderDelegate(","type":"print","time":17905}
+{"testID":139,"messageType":"print","message":"            (context, index) => MealCard(meals[index]),","type":"print","time":17906}
+{"testID":139,"messageType":"print","message":"            childCount: meals.length,","type":"print","time":17906}
+{"testID":139,"messageType":"print","message":"          ),","type":"print","time":17906}
+{"testID":139,"messageType":"print","message":"        ),","type":"print","time":17906}
+{"testID":139,"messageType":"print","message":"      ],","type":"print","time":17906}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17906}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17907}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeMultiBuilder\u001b[0m","type":"print","time":17907}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Multiple Requests Coordinator","type":"print","time":17907}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Unifies multiple concurrent network requests (e.g. Profile + Feed + Settings) into a single cohesive UI flow. Listens and rebuilds on any combined notifier updates.","type":"print","time":17907}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17908}
+{"testID":139,"messageType":"print","message":"    LikeMultiBuilder(","type":"print","time":17908}
+{"testID":139,"messageType":"print","message":"      observes: [","type":"print","time":17908}
+{"testID":139,"messageType":"print","message":"        () => mealProvider.mealsResponse,","type":"print","time":17908}
+{"testID":139,"messageType":"print","message":"        () => mealProvider.userDetailResponse,","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"      ],","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"      onSuccess: (results, isRefreshing, isFromSWR) {","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"        final meals = results[0] as List<Meal>;","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"        final user = results[1] as User;","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"        return Dashboard(meals: meals, user: user);","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"      },","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17909}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17910}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeMultiSliverBuilder\u001b[0m","type":"print","time":17910}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Coordinate Multiple Sliver States","type":"print","time":17910}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Coordinates and renders multiple concurrent network state models inside a CustomScrollView, triggering a rebuild on any update.","type":"print","time":17910}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"    LikeMultiSliverBuilder(","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"      observes: [","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"        () => mealProvider.featuredMealsResponse,","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"        () => mealProvider.recommendedMealsResponse,","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"      ],","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"      onSuccess: (results, isRefreshing, isFromSWR) {","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"        final featured = results[0] as List<Meal>;","type":"print","time":17911}
+{"testID":139,"messageType":"print","message":"        final recommended = results[1] as List<Meal>;","type":"print","time":17912}
+{"testID":139,"messageType":"print","message":"        return [","type":"print","time":17912}
+{"testID":139,"messageType":"print","message":"          FeaturedSliverList(meals: featured),","type":"print","time":17912}
+{"testID":139,"messageType":"print","message":"          RecommendedSliverGrid(meals: recommended),","type":"print","time":17912}
+{"testID":139,"messageType":"print","message":"        ];","type":"print","time":17913}
+{"testID":139,"messageType":"print","message":"      },","type":"print","time":17913}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17913}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17913}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeWhen<T>\u001b[0m","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Pattern Matching UI","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Enables quick, zero-boilerplate pattern matching for any LikeStateResponse<T> state snapshot. Extremely useful for clean, inline build returns in nested widgets.","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"    LikeWhen(","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"      response: mealProvider.mealsResponse,","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"      onSuccess: (meals) => MealList(meals),","type":"print","time":17914}
+{"testID":139,"messageType":"print","message":"      onLoading: () => const Spinner(),","type":"print","time":17915}
+{"testID":139,"messageType":"print","message":"      onError: (error) => Text(error.message),","type":"print","time":17915}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17915}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17915}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeCacheImage\u001b[0m","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Offline Image Rendering","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Transparently caches remote images on disk and normalizes URLs to avoid duplicate entries caused by tracking query parameters.","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"    LikeCacheImage(","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"      imageUrl: 'https://api.com/image.jpg?auth=xyz',","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"      width: 120,","type":"print","time":17916}
+{"testID":139,"messageType":"print","message":"      height: 120,","type":"print","time":17917}
+{"testID":139,"messageType":"print","message":"      fit: BoxFit.cover,","type":"print","time":17917}
+{"testID":139,"messageType":"print","message":"    )","type":"print","time":17917}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17917}
+{"testID":139,"messageType":"print","message":"","type":"print","time":17918}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[35m💎 Category: Classs (10)\u001b[0m","type":"print","time":17920}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17921}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeClient\u001b[0m","type":"print","time":17921}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Custom API Requests execution","type":"print","time":17921}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m The core HTTP networking engine. Combines custom retry logic, offline syncing, SWR cache checks, and automatic request registries.","type":"print","time":17921}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17921}
+{"testID":139,"messageType":"print","message":"    final client = LikeClient();","type":"print","time":17922}
+{"testID":139,"messageType":"print","message":"    final result = await client.get<Meal>(","type":"print","time":17922}
+{"testID":139,"messageType":"print","message":"      '/random.php',","type":"print","time":17922}
+{"testID":139,"messageType":"print","message":"      unpack: (json) => Meal.fromJson(json),","type":"print","time":17922}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17923}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17923}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeService\u001b[0m","type":"print","time":17923}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Central Cache & Pipeline management","type":"print","time":17923}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Provides programmatic controls for manual offline outbox synchronization, database wipes, or diagnostic telemetry logs.","type":"print","time":17923}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17923}
+{"testID":139,"messageType":"print","message":"    // Wipes all Hive persistent states cleanly","type":"print","time":17924}
+{"testID":139,"messageType":"print","message":"    await LikeService.clearCache();","type":"print","time":17924}
+{"testID":139,"messageType":"print","message":"    ","type":"print","time":17925}
+{"testID":139,"messageType":"print","message":"    // Force immediate syncing process","type":"print","time":17925}
+{"testID":139,"messageType":"print","message":"    await LikeService.triggerManualSync();","type":"print","time":17926}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17926}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikePipeline\u001b[0m","type":"print","time":17926}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Cross-Viewport Stream Synchronization","type":"print","time":17926}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m A global reactive stream bus that dispatches data mutations to automatically refresh identical API models rendered in detached viewports.","type":"print","time":17926}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17926}
+{"testID":139,"messageType":"print","message":"    // Instantly synchronizes all viewports listening to /meals","type":"print","time":17928}
+{"testID":139,"messageType":"print","message":"    LikePipeline.dispatch(","type":"print","time":17928}
+{"testID":139,"messageType":"print","message":"      LikeEvent.success('/meals', updatedMealsList),","type":"print","time":17928}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17928}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17928}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeConnectivityManager\u001b[0m","type":"print","time":17928}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Real-time Connection & Server Pings","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Monitors physical network states and actively pings the target API server to determine true, resilient availability.","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"    final manager = LikeConnectivityManager();","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"    bool isOnline = manager.hasConnection;","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"    ","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"    manager.connectionChange.listen((online) {","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"      debugPrint('Resilient online status: $online');","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"    });","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeOfflineSyncManager\u001b[0m","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Inspect Offline Sync Outbox","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Queries and controls the offline-buffered POST/PUT request queues. Tasks automatically execute sequentially upon connection recovery.","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17929}
+{"testID":139,"messageType":"print","message":"    final manager = LikeOfflineSyncManager();","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"    List<LikeSyncTask> pending = manager.getPendingTasks();","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"    debugPrint('Pending offline syncs: ${pending.length}');","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeLogger\u001b[0m","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Debugging Network Operations","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m A high-fidelity console logger that records detailed HTTP states, timing metrics, and offline outbox synchronizations to memory or local text files.","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"    LikeLogger.info('Manual database flush executed.');","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"    LikeLogger.error('API responded with non-JSON format.');","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 AppCacheManager\u001b[0m","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Persistent Disk Storage Optimization","type":"print","time":17930}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Manages image-cache disk usage with access-time updates, LRU pruning, and explicit cache clearing.","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"    // Wipes specific cached URL results","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"    await AppCacheManager.remove('/meals');","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"    // Cleans all image cache binaries","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"    await AppCacheManager.clear();","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 MockController\u001b[0m","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Local Mock Staging & Testing","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Intercepts real outgoing network traffic to immediately serve pre-registered mock JSON files, bypassing server calls completely.","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17931}
+{"testID":139,"messageType":"print","message":"    final mocks = MockController();","type":"print","time":17932}
+{"testID":139,"messageType":"print","message":"    mocks.registerMock(","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"      path: '/meals',","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"      method: 'GET',","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"      response: {'meals': []},","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 ARS\u001b[0m","type":"print","time":17933}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m API Endpoint Cache Configurations","type":"print","time":17934}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Defines request strategies (Auto-Revalidate-Sync) governing cache expiry, offline storage bypass, or immediate revalidation.","type":"print","time":17934}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"    final option = ARS(","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"      strategy: CacheStrategy.swr,","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"      cacheExpiry: const Duration(days: 7),","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"      forceRefresh: true,","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeConfig\u001b[0m","type":"print","time":17936}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m API Client Configuration Setup","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Wraps fundamental options for the client factory covering timeouts, base URLs, retry timings, and outbox behaviors.","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"    final config = LikeConfig(","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"      connectTimeout: const Duration(seconds: 15),","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"      maxRetries: 3,","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"      enableOfflineQueue: true,","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17939}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[35m💎 Category: Methods (2)\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 updateNotifier\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Automated POST/PUT Mutation Side Effects","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Executes mutations. Automatically triggers floating animated alerts, schedules system haptics, updates caches, and handles callback states.","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"    await updateNotifier<Meal>(","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"      action: () => api.postMeal(newMeal),","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"      successMessage: 'Meal successfully posted!',","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"      onSuccess: (meal) => navigateBack(),","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 likeWhenNotifier\u001b[0m","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Silent Mutation execution","type":"print","time":17940}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m Runs backend POST/PUT operations silently in the background, suppressing automatic UI notifications and vibration triggers.","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"    await likeWhenNotifier<void>(","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"      action: () => api.logTelemetry(event),","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"      onSuccess: (_) => debugPrint('Telemetry reported successfully.'),","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"    );","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"","type":"print","time":17941}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[35m💎 Category: Mixins (1)\u001b[0m","type":"print","time":17942}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m👉 LikeEngine\u001b[0m","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"\u001b[32m  Use Case:\u001b[0m Automatic Page Revalidation","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"\u001b[34m  Description:\u001b[0m A convenient State mixin for pages that need to automatically trigger data re-validation or refresh fetches when internet goes back online.","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"\u001b[33m  Snippet:\u001b[0m","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"    class _FeedState extends State<Feed> {","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"      final LikeEngine engine = LikeEngine();","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"      @override","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"      void onReconnect() {","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"        mealProvider.fetchMeals(); // Fetches new meals!","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"      }","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"    ","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"      @override","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"      Widget build(BuildContext context) => const Text('Connected List');","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"    }","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"\u001b[90m  ............................................................\u001b[0m","type":"print","time":17943}
+{"testID":139,"messageType":"print","message":"","type":"print","time":17944}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17944}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17944}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[32m🚀 [LIKE] Initialization successful!\u001b[0m","type":"print","time":17944}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17944}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[33m💡 Suggestion of the Debug:\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[36m🚀 updateNotifier\u001b[0m  \u001b[90m(Method)\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[32m💡 Use Case:\u001b[0m \u001b[32mAutomated POST/PUT Mutation Side Effects\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[34m📝 What it does:\u001b[0m Executes mutations. Automatically triggers floating animated alerts, schedules system haptics, updates caches, and handles callback states.","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[1m\u001b[35m💻 How to Use:\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m  await updateNotifier<Meal>(\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m    action: () => api.postMeal(newMeal),\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m    successMessage: 'Meal successfully posted!',\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m    onSuccess: (meal) => navigateBack(),\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m  );\u001b[0m","type":"print","time":17945}
+{"testID":139,"messageType":"print","message":"\u001b[90m──────────────────────────────────────────────────────────────────────\u001b[0m","type":"print","time":17945}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:42251/foSLuiH6Dzc=/"}}]
+{"testID":137,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":18379}
+{"test":{"id":140,"name":"LikeCacheImage, LikeInfiniteScroll & Like Root (MOD-NET-0080..0082) [TC-NET-0137] Like root widget wraps child and devTool","suiteID":119,"groupIDs":[125,126],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":68,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_integration_test.dart"},"type":"testStart","time":18380}
+{"testID":139,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":18486}
+{"test":{"id":141,"name":"Widgets Coverage (LikeBuilder, LikeSliverBuilder, LikeWhen, updateNotifier, LikeRoot) LikeBuilder, LikeSliverBuilder & Like(authConfig)","suiteID":121,"groupIDs":[128,129],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":360,"root_column":7,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_coverage_test.dart"},"type":"testStart","time":18488}
+{"testID":141,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":18634}
+{"testID":132,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":18696}
+{"group":{"id":142,"suiteID":131,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":18696}
+{"group":{"id":143,"suiteID":131,"parentID":142,"name":"LikeSliverBuilder (MOD-NET-0083)","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":6,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_sliver_builder_test.dart"},"type":"group","time":18697}
+{"test":{"id":144,"name":"LikeSliverBuilder (MOD-NET-0083) [TC-NET-0138] LikeSliverBuilder renders SliverMainAxisGroup across states","suiteID":131,"groupIDs":[142,143],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":7,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_sliver_builder_test.dart"},"type":"testStart","time":18697}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:46341/MgboKHavRjM=/"}}]
+{"testID":140,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":18862}
+{"testID":134,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":19070}
+{"group":{"id":145,"suiteID":133,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":19070}
+{"group":{"id":146,"suiteID":133,"parentID":145,"name":"Widgets, DateTime & Pagination Secondary Branches","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":6,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart"},"type":"group","time":19071}
+{"test":{"id":147,"name":"Widgets, DateTime & Pagination Secondary Branches [TC-NET-0138] LikeSliverBuilder selector, buildWhen & listener","suiteID":133,"groupIDs":[145,146],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":7,"root_column":5,"root_url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart"},"type":"testStart","time":19071}
+{"suite":{"id":148,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart"},"type":"suite","time":19669}
+{"test":{"id":149,"name":"loading /home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart","suiteID":148,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":19669}
+{"testID":144,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":19829}
+{"suite":{"id":150,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/services/like_connectivity_real_network_test.dart"},"type":"suite","time":20098}
+{"test":{"id":151,"name":"loading /home/ja5p3r/Projects/packages/like/test/services/like_connectivity_real_network_test.dart","suiteID":150,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":20098}
+{"testID":147,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20663}
+{"test":{"id":152,"name":"Widgets, DateTime & Pagination Secondary Branches [TC-NET-0139] likeWhenNotifier routes success, error, and exception","suiteID":133,"groupIDs":[145,146],"metadata":{"skip":false,"skipReason":null},"line":73,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart"},"type":"testStart","time":20664}
+{"testID":152,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20679}
+{"test":{"id":153,"name":"Widgets, DateTime & Pagination Secondary Branches [TC-NET-0063] DateTime extension calendar helpers and timeAgo ranges","suiteID":133,"groupIDs":[145,146],"metadata":{"skip":false,"skipReason":null},"line":99,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart"},"type":"testStart","time":20679}
+{"testID":153,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20706}
+{"test":{"id":154,"name":"Widgets, DateTime & Pagination Secondary Branches [TC-NET-0067] PaginationTool progress, remaining, toMap, toJson, reset, copyWith","suiteID":133,"groupIDs":[145,146],"metadata":{"skip":false,"skipReason":null},"line":133,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/widgets/like_widgets_extra_test.dart"},"type":"testStart","time":20707}
+{"testID":154,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20715}
+{"suite":{"id":155,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"suite","time":20812}
+{"test":{"id":156,"name":"loading /home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart","suiteID":155,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":20812}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43907/1M342lncJg8=/"}}]
+{"testID":149,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":21800}
+{"group":{"id":157,"suiteID":148,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":21800}
+{"group":{"id":158,"suiteID":148,"parentID":157,"name":"Logger Rotation, AppCacheManager Pruning, BaseApiService & OfflineSyncManager","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":36,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart"},"type":"group","time":21800}
+{"test":{"id":159,"name":"Logger Rotation, AppCacheManager Pruning, BaseApiService & OfflineSyncManager [TC-NET-0122] LikeLogger truncates log file when exceeding 5 MB and clears logs","suiteID":148,"groupIDs":[157,158],"metadata":{"skip":false,"skipReason":null},"line":39,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart"},"type":"testStart","time":21800}
+{"suite":{"id":160,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart"},"type":"suite","time":22120}
+{"test":{"id":161,"name":"loading /home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart","suiteID":160,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":22120}
+{"testID":159,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":23928}
+{"test":{"id":162,"name":"Logger Rotation, AppCacheManager Pruning, BaseApiService & OfflineSyncManager [TC-NET-0112] AppCacheManager.pruneCacheIfExceedsSize deletes oldest files down to minMB","suiteID":148,"groupIDs":[157,158],"metadata":{"skip":false,"skipReason":null},"line":65,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart"},"type":"testStart","time":23928}
+{"testID":162,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":23959}
+{"test":{"id":163,"name":"Logger Rotation, AppCacheManager Pruning, BaseApiService & OfflineSyncManager [TC-NET-0116] LikeBaseApiService delegates all 6 HTTP methods to LikeHttpClient","suiteID":148,"groupIDs":[157,158],"metadata":{"skip":false,"skipReason":null},"line":94,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart"},"type":"testStart","time":23959}
+{"testID":163,"messageType":"print","message":"[LikeLogger] Disk log error: PathNotFoundException: Cannot retrieve length of file, path = '/tmp/like_test_ISVASP/like_test_app__api_log.txt' (OS Error: No such file or directory, errno = 2)","type":"print","time":24031}
+{"testID":163,"messageType":"print","message":"[LikeLogger] Disk log error: PathNotFoundException: Cannot retrieve length of file, path = '/tmp/like_test_ISVASP/like_test_app__api_log.txt' (OS Error: No such file or directory, errno = 2)","type":"print","time":24053}
+{"testID":163,"messageType":"print","message":"[LikeLogger] Disk log error: PathNotFoundException: Cannot retrieve length of file, path = '/tmp/like_test_ISVASP/like_test_app__api_log.txt' (OS Error: No such file or directory, errno = 2)","type":"print","time":24063}
+{"testID":163,"messageType":"print","message":"[LikeLogger] Disk log error: PathNotFoundException: Cannot retrieve length of file, path = '/tmp/like_test_ISVASP/like_test_app__api_log.txt' (OS Error: No such file or directory, errno = 2)","type":"print","time":24076}
+{"testID":163,"messageType":"print","message":"[LikeLogger] Disk log error: PathNotFoundException: Cannot retrieve length of file, path = '/tmp/like_test_ISVASP/like_test_app__api_log.txt' (OS Error: No such file or directory, errno = 2)","type":"print","time":24086}
+{"testID":163,"messageType":"print","message":"[LikeLogger] Disk log error: PathNotFoundException: Cannot retrieve length of file, path = '/tmp/like_test_ISVASP/like_test_app__api_log.txt' (OS Error: No such file or directory, errno = 2)","type":"print","time":24104}
+{"testID":163,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":24112}
+{"test":{"id":164,"name":"Logger Rotation, AppCacheManager Pruning, BaseApiService & OfflineSyncManager [TC-NET-0125] LikeOfflineSyncManager reacts to originRestorations transitions","suiteID":148,"groupIDs":[157,158],"metadata":{"skip":false,"skipReason":null},"line":135,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_logger_rotation_test.dart"},"type":"testStart","time":24112}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43941/KGOhvXomzjk=/"}}]
+{"testID":164,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":24166}
+{"testID":151,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":24227}
+{"group":{"id":165,"suiteID":150,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":24227}
+{"group":{"id":166,"suiteID":150,"parentID":165,"name":"LikeConnectivityManager Real Local Socket & HTTP Probes (MOD-NET-0068, 0064)","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":16,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_real_network_test.dart"},"type":"group","time":24227}
+{"test":{"id":167,"name":"LikeConnectivityManager Real Local Socket & HTTP Probes (MOD-NET-0068, 0064) [TC-NET-0117] LikeConnectivityManager probes real loopback HttpServer HEAD and closed port","suiteID":150,"groupIDs":[165,166],"metadata":{"skip":false,"skipReason":null},"line":19,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_real_network_test.dart"},"type":"testStart","time":24227}
+{"testID":167,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":24339}
+{"test":{"id":168,"name":"LikeConnectivityManager Real Local Socket & HTTP Probes (MOD-NET-0068, 0064) [TC-NET-0113] like_io_stub full surface behaves safely","suiteID":150,"groupIDs":[165,166],"metadata":{"skip":false,"skipReason":null},"line":55,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_real_network_test.dart"},"type":"testStart","time":24339}
+{"testID":168,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":24357}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:33929/z8tacOUyl_8=/"}}]
+{"suite":{"id":169,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"suite","time":25275}
+{"test":{"id":170,"name":"loading /home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart","suiteID":169,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":25275}
+{"testID":156,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":25279}
+{"group":{"id":171,"suiteID":155,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":null,"column":null,"url":null},"type":"group","time":25279}
+{"group":{"id":172,"suiteID":155,"parentID":171,"name":"Connectivity, Sync, Invalidation & Pipeline Services","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":21,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"group","time":25279}
+{"test":{"id":173,"name":"Connectivity, Sync, Invalidation & Pipeline Services [TC-NET-0100] LikePipeline emits LikeEvent and guards closed stream","suiteID":155,"groupIDs":[171,172],"metadata":{"skip":false,"skipReason":null},"line":22,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"testStart","time":25279}
+{"suite":{"id":174,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/extensions_test.dart"},"type":"suite","time":26336}
+{"test":{"id":175,"name":"loading /home/ja5p3r/Projects/packages/like/test/extensions_test.dart","suiteID":174,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":26336}
+{"testID":173,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":26337}
+{"test":{"id":176,"name":"Connectivity, Sync, Invalidation & Pipeline Services [TC-NET-0117] LikeConnectivityManager epoch guard prevents stale probe overwrite","suiteID":155,"groupIDs":[171,172],"metadata":{"skip":false,"skipReason":null},"line":46,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"testStart","time":26359}
+{"testID":176,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":26446}
+{"test":{"id":177,"name":"Connectivity, Sync, Invalidation & Pipeline Services [TC-NET-0118] LikeConnectivityManager.checkAfterApiFailure enforces cooldown","suiteID":155,"groupIDs":[171,172],"metadata":{"skip":false,"skipReason":null},"line":77,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"testStart","time":26447}
+{"testID":177,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":26539}
+{"test":{"id":178,"name":"Connectivity, Sync, Invalidation & Pipeline Services [TC-NET-0119] LikeConnectivityManager on Web returns null isServerAvailable","suiteID":155,"groupIDs":[171,172],"metadata":{"skip":false,"skipReason":null},"line":107,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"testStart","time":26540}
+{"testID":178,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":26576}
+{"test":{"id":179,"name":"Connectivity, Sync, Invalidation & Pipeline Services [TC-NET-0120] LikeResourceIndex caps at 500 and matches origin/scope/tags","suiteID":155,"groupIDs":[171,172],"metadata":{"skip":false,"skipReason":null},"line":130,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"testStart","time":26577}
+{"testID":179,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":26612}
+{"test":{"id":180,"name":"Connectivity, Sync, Invalidation & Pipeline Services [TC-NET-0131] LikeSyncManager executes critical -> normal -> background and retries 3x","suiteID":155,"groupIDs":[171,172],"metadata":{"skip":false,"skipReason":null},"line":150,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_connectivity_sync_invalidation_test.dart"},"type":"testStart","time":26612}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:41617/sqoUTC8tZPA=/"}}]
+{"testID":161,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":27500}
+{"group":{"id":181,"suiteID":160,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":27500}
+{"group":{"id":182,"suiteID":160,"parentID":181,"name":"Services Coverage (LikeMockScenario, LikeSyncManager, LikeLogger)","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":29,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart"},"type":"group","time":27500}
+{"test":{"id":183,"name":"Services Coverage (LikeMockScenario, LikeSyncManager, LikeLogger) LikeMockScenario exportSafe, fromJson, failureThenSuccess, install","suiteID":160,"groupIDs":[181,182],"metadata":{"skip":false,"skipReason":null},"line":30,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart"},"type":"testStart","time":27500}
+{"testID":183,"messageType":"print","message":"[MockController] Initialized with 0 rules, engineEnabled: true","type":"print","time":27678}
+{"testID":183,"messageType":"print","message":"[MockController] Imported 2 rules","type":"print","time":27690}
+{"testID":183,"messageType":"print","message":"[MockController] Imported 0 rules","type":"print","time":27694}
+{"testID":180,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":28143}
+{"testID":183,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":28282}
+{"test":{"id":184,"name":"Services Coverage (LikeMockScenario, LikeSyncManager, LikeLogger) LikeSyncManager priority upgrade, progress, statusStream, reset","suiteID":160,"groupIDs":[181,182],"metadata":{"skip":false,"skipReason":null},"line":70,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart"},"type":"testStart","time":28283}
+{"testID":184,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Registered sync task: task_1 (Priority: background, Total: 1)\u001b[0m","type":"print","time":28294}
+{"testID":184,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Executing sync task: task_1 (attempt 1/3)\u001b[0m","type":"print","time":28294}
+{"testID":184,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Upgrading task task_1 priority: background -> critical\u001b[0m","type":"print","time":28295}
+{"testID":184,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Executing sync task: task_1 (attempt 1/3)\u001b[0m","type":"print","time":28597}
+{"testID":184,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":28599}
+{"test":{"id":185,"name":"Services Coverage (LikeMockScenario, LikeSyncManager, LikeLogger) LikeLogger logApiRequest, logApi with redaction & details","suiteID":160,"groupIDs":[181,182],"metadata":{"skip":false,"skipReason":null},"line":111,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart"},"type":"testStart","time":28600}
+{"testID":185,"messageType":"print","message":"\u001b[32m[23:44:53][api] /v1/users | STARTED\u001b[0m","type":"print","time":28607}
+{"testID":185,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Authorization\": \"[REDACTED]\"\n  },\n  \"body\": {\n    \"password\": \"[REDACTED]\",\n    \"name\": \"[PAYLOAD OMITTED]\"\n  },\n  \"fields\": {\n    \"f\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {\n    \"q\": \"[PAYLOAD OMITTED]\"\n  }\n}\u001b[0m","type":"print","time":28610}
+{"testID":185,"messageType":"print","message":"\u001b[32m[23:44:53][api] /v1/users | SUCCESS\u001b[0m","type":"print","time":28612}
+{"testID":185,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Authorization\": \"[REDACTED]\"\n  },\n  \"requestBody\": {\n    \"password\": \"[REDACTED]\"\n  },\n  \"requestFields\": {\n    \"f\": \"[PAYLOAD OMITTED]\"\n  },\n  \"requestQuery\": {\n    \"q\": \"[PAYLOAD OMITTED]\"\n  },\n  \"response\": {\n    \"ok\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":28615}
+{"testID":185,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":28659}
+{"test":{"id":186,"name":"Services Coverage (LikeMockScenario, LikeSyncManager, LikeLogger) LikeSyncManager failing task retry & error status","suiteID":160,"groupIDs":[181,182],"metadata":{"skip":false,"skipReason":null},"line":161,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_services_coverage_test.dart"},"type":"testStart","time":28661}
+{"testID":186,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Registered sync task: failing_task (Priority: critical, Total: 1)\u001b[0m","type":"print","time":28696}
+{"testID":186,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Executing sync task: failing_task (attempt 1/3)\u001b[0m","type":"print","time":28696}
+{"testID":186,"messageType":"print","message":"\u001b[31m[23:44:53][sync] Error executing task failing_task (attempt 1/3): Bad state: sync_boom\u001b[0m","type":"print","time":28697}
+{"testID":186,"messageType":"print","message":"\u001b[32m[23:44:53][sync] Executing sync task: failing_task (attempt 2/3)\u001b[0m","type":"print","time":28976}
+{"testID":186,"messageType":"print","message":"\u001b[31m[23:44:53][sync] Error executing task failing_task (attempt 2/3): Bad state: sync_boom\u001b[0m","type":"print","time":28976}
+{"suite":{"id":187,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/mixins/like_state_and_change_notifier_extra_test.dart"},"type":"suite","time":29001}
+{"test":{"id":188,"name":"loading /home/ja5p3r/Projects/packages/like/test/mixins/like_state_and_change_notifier_extra_test.dart","suiteID":187,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":29001}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:34779/kz52_7RO79Y=/"}}]
+{"testID":170,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":29187}
+{"group":{"id":189,"suiteID":169,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":13,"line":null,"column":null,"url":null},"type":"group","time":29187}
+{"group":{"id":190,"suiteID":169,"parentID":189,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs","metadata":{"skip":false,"skipReason":null},"testCount":13,"line":26,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"group","time":29187}
+{"test":{"id":191,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0111] AppCacheUtils.normalizeUrl strips tracking params & keeps auth tokens","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":27,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29187}
+{"testID":191,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29358}
+{"test":{"id":192,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0113] like_io_stub throws UnsupportedError on network and no-ops File","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":39,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29358}
+{"testID":192,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29377}
+{"test":{"id":193,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0114] like_paths_io resolves temp and docs paths","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":54,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29377}
+{"testID":193,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29392}
+{"test":{"id":194,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0115] like_paths_stub returns null","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":59,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29392}
+{"testID":194,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29405}
+{"test":{"id":195,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0121] LikeLogger emits redacted logs on logStream","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":64,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29406}
+{"testID":195,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29425}
+{"test":{"id":196,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0123] MockController CRUD & MockRule.fromMap clamping","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":90,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29425}
+{"testID":196,"messageType":"print","message":"[MockController] Initialized with 0 rules, engineEnabled: true","type":"print","time":29440}
+{"testID":196,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29455}
+{"test":{"id":197,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0124] LikeMockScenario exportSafe redacts & fromJson rejects >100 rules","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":114,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29455}
+{"testID":197,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29480}
+{"test":{"id":198,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0126] DefaultLikeReplayCodec round-trips FormData and primitives","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":150,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29481}
+{"testID":198,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29546}
+{"test":{"id":199,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0127] DefaultLikeReplayCodec throws StateError >10 MB & ArgumentError on unsupported type","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":166,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29547}
+{"testID":199,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29578}
+{"testID":186,"messageType":"print","message":"\u001b[32m[23:44:54][sync] Executing sync task: failing_task (attempt 3/3)\u001b[0m","type":"print","time":29579}
+{"testID":186,"messageType":"print","message":"\u001b[31m[23:44:54][sync] Error executing task failing_task (attempt 3/3): Bad state: sync_boom\u001b[0m","type":"print","time":29579}
+{"testID":186,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29579}
+{"test":{"id":200,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0128] LikeService.init degrades gracefully when storage times out","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":181,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29580}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43967/knqy-anoBno=/"}}]
+{"testID":200,"messageType":"print","message":"LIKE persistent storage timed out after 0:00:00.000000; using network-only mode: TimeoutException after 0:00:00.000000: Future not completed","type":"print","time":29611}
+{"testID":200,"messageType":"print","message":"<asynchronous suspension>\n#1      LikeService._configureStorage (package:like/src/services/like_service.dart:175:7)\n<asynchronous suspension>\n#2      LikeService.init (package:like/src/services/like_service.dart:118:5)\n<asynchronous suspension>\n#3      main.<anonymous closure>.<anonymous closure> (file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart:185:9)\n<asynchronous suspension>\n#4      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)\n<asynchronous suspension>\n#5      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)\n<asynchronous suspension>\n#6      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)\n<asynchronous suspension>\n(elided one frame from dart:async)","type":"print","time":29620}
+{"testID":200,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29681}
+{"test":{"id":201,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0129] LikeService.markKeysInvalidated blocks stale cache save","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":193,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29682}
+{"testID":201,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29721}
+{"test":{"id":202,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0130] LikeService.invalidateTags removes matching cacheBox and etagBox entries","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":211,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29722}
+{"testID":175,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":29737}
+{"group":{"id":203,"suiteID":174,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":29738}
+{"group":{"id":204,"suiteID":174,"parentID":203,"name":"Extensions (MOD-NET-0030..0033)","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":6,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/extensions_test.dart"},"type":"group","time":29739}
+{"test":{"id":205,"name":"Extensions (MOD-NET-0030..0033) [TC-NET-0063] LikeDateTimeExtension calendar boundaries & timeAgo","suiteID":174,"groupIDs":[203,204],"metadata":{"skip":false,"skipReason":null},"line":7,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/extensions_test.dart"},"type":"testStart","time":29739}
+{"testID":202,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29770}
+{"test":{"id":206,"name":"LikeService, Logger, ReplayCodec, MockScenario, AppCacheManager & Stubs [TC-NET-0132] LikeUtils.castToMapStringDynamic casts nested Maps and Lists","suiteID":169,"groupIDs":[189,190],"metadata":{"skip":false,"skipReason":null},"line":254,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/services/like_service_logger_codec_cache_test.dart"},"type":"testStart","time":29771}
+{"testID":205,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29779}
+{"test":{"id":207,"name":"Extensions (MOD-NET-0030..0033) [TC-NET-0064] JsonParse safe coercion and malformed inputs","suiteID":174,"groupIDs":[203,204],"metadata":{"skip":false,"skipReason":null},"line":25,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/extensions_test.dart"},"type":"testStart","time":29779}
+{"testID":207,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29795}
+{"test":{"id":208,"name":"Extensions (MOD-NET-0030..0033) [TC-NET-0065] LikeNumExtension null fallbacks and non-finite clean","suiteID":174,"groupIDs":[203,204],"metadata":{"skip":false,"skipReason":null},"line":44,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/extensions_test.dart"},"type":"testStart","time":29796}
+{"testID":206,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29801}
+{"testID":208,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29807}
+{"test":{"id":209,"name":"Extensions (MOD-NET-0030..0033) [TC-NET-0066] LikeStringExtension validation and casing edge cases","suiteID":174,"groupIDs":[203,204],"metadata":{"skip":false,"skipReason":null},"line":59,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/extensions_test.dart"},"type":"testStart","time":29808}
+{"testID":209,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29817}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:42589/wGu7dV10TeY=/"}}]
+{"testID":188,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":30274}
+{"group":{"id":210,"suiteID":187,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":null,"column":null,"url":null},"type":"group","time":30274}
+{"group":{"id":211,"suiteID":187,"parentID":210,"name":"LikeStateMixin Expanded Coverage (MOD-NET-0047)","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":45,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_state_and_change_notifier_extra_test.dart"},"type":"group","time":30274}
+{"test":{"id":212,"name":"LikeStateMixin Expanded Coverage (MOD-NET-0047) [TC-NET-0094] LikeStateMixin fetch, pipeline binding, syncWith, and dispose","suiteID":187,"groupIDs":[210,211],"metadata":{"skip":false,"skipReason":null},"line":46,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_state_and_change_notifier_extra_test.dart"},"type":"testStart","time":30274}
+{"testID":212,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":30772}
+{"group":{"id":213,"suiteID":187,"parentID":210,"name":"LikeChangeNotifier Expanded Coverage (MOD-NET-0045)","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":109,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_state_and_change_notifier_extra_test.dart"},"type":"group","time":30772}
+{"test":{"id":214,"name":"LikeChangeNotifier Expanded Coverage (MOD-NET-0045) [TC-NET-0090] LikeChangeNotifier keyed responses, paginated responses, cursor, and fetcher","suiteID":187,"groupIDs":[210,213],"metadata":{"skip":false,"skipReason":null},"line":110,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_state_and_change_notifier_extra_test.dart"},"type":"testStart","time":30772}
+{"testID":214,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":30826}
+{"suite":{"id":215,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/mixins/like_mixins_coverage_test.dart"},"type":"suite","time":30868}
+{"test":{"id":216,"name":"loading /home/ja5p3r/Projects/packages/like/test/mixins/like_mixins_coverage_test.dart","suiteID":215,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":30869}
+{"suite":{"id":217,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"suite","time":30916}
+{"test":{"id":218,"name":"loading /home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart","suiteID":217,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":30917}
+{"suite":{"id":219,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"suite","time":31067}
+{"test":{"id":220,"name":"loading /home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart","suiteID":219,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":31067}
+{"suite":{"id":221,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"suite","time":31912}
+{"test":{"id":222,"name":"loading /home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart","suiteID":221,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":31912}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:46347/18EfYGfX_tI=/"}}]
+{"testID":216,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":32152}
+{"group":{"id":223,"suiteID":215,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":32153}
+{"group":{"id":224,"suiteID":215,"parentID":223,"name":"Mixins Coverage (LikeStateMixin & LikeChangeNotifier)","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":33,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_mixins_coverage_test.dart"},"type":"group","time":32153}
+{"test":{"id":225,"name":"Mixins Coverage (LikeStateMixin & LikeChangeNotifier) LikeStateMixin syncWith, pipeline, fetch, cancel, loadOrFetch","suiteID":215,"groupIDs":[223,224],"metadata":{"skip":false,"skipReason":null},"line":34,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_mixins_coverage_test.dart"},"type":"testStart","time":32153}
+{"testID":225,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Registered sync task: sync_/items (Priority: normal, Total: 1)\u001b[0m","type":"print","time":32351}
+{"testID":225,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Executing sync task: sync_/items (attempt 1/3)\u001b[0m","type":"print","time":32359}
+{"testID":225,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Registered sync task: sync_/items (Priority: normal, Total: 1)\u001b[0m","type":"print","time":32360}
+{"testID":225,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Executing sync task: sync_/items (attempt 1/3)\u001b[0m","type":"print","time":32360}
+{"testID":225,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32378}
+{"test":{"id":226,"name":"Mixins Coverage (LikeStateMixin & LikeChangeNotifier) LikeChangeNotifier keyedResponses, keyedPaginatedResponses, toInitState","suiteID":215,"groupIDs":[223,224],"metadata":{"skip":false,"skipReason":null},"line":143,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_mixins_coverage_test.dart"},"type":"testStart","time":32380}
+{"testID":226,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32457}
+{"test":{"id":227,"name":"Mixins Coverage (LikeStateMixin & LikeChangeNotifier) LikeStateMixin & LikeChangeNotifier extra branches (plain mixin, HTTP/colon cleanPath, paginated errors/overwrite, fetchResponseResult)","suiteID":215,"groupIDs":[223,224],"metadata":{"skip":false,"skipReason":null},"line":239,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/mixins/like_mixins_coverage_test.dart"},"type":"testStart","time":32460}
+{"testID":227,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Registered sync task: state_sync_1037738955 (Priority: normal, Total: 1)\u001b[0m","type":"print","time":32502}
+{"testID":227,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Executing sync task: state_sync_1037738955 (attempt 1/3)\u001b[0m","type":"print","time":32504}
+{"testID":227,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Registered sync task: state_sync_1037738955 (Priority: normal, Total: 1)\u001b[0m","type":"print","time":32507}
+{"testID":227,"messageType":"print","message":"\u001b[32m[23:44:57][sync] Executing sync task: state_sync_1037738955 (attempt 1/3)\u001b[0m","type":"print","time":32510}
+{"testID":227,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32556}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:46027/BPUH4Q5MQYw=/"}}]
+{"testID":218,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":32933}
+{"group":{"id":228,"suiteID":217,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":12,"line":null,"column":null,"url":null},"type":"group","time":32934}
+{"group":{"id":229,"suiteID":217,"parentID":228,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020)","metadata":{"skip":false,"skipReason":null},"testCount":12,"line":34,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"group","time":32934}
+{"test":{"id":230,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0028] LikeClient get/post/put/patch/delete execute and decode JSON","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":35,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":32934}
+{"testID":230,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33333}
+{"test":{"id":231,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0029] LikeClient.scoped isolates sessionScope, origin, and registry","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":78,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33334}
+{"testID":231,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33489}
+{"test":{"id":232,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0030] LikeClient.get staleWhileRevalidate returns cached data and revalidates","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":112,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33490}
+{"testID":232,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33542}
+{"test":{"id":233,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0031] LikeClient.get take-latest deduplication cancels earlier in-flight GET","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":144,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33543}
+{"testID":233,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33604}
+{"test":{"id":234,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0032] LikeClient.get resolves namedBaseUrl and decodes >100 KB payload","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":176,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33605}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:43749/BGn-yosCBi0=/"}}]
+{"testID":234,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33725}
+{"test":{"id":235,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0033] LikeClient._handleSuccess maps malformed 200 JSON to LikeApiResult.error","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":197,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33726}
+{"testID":235,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33762}
+{"test":{"id":236,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0034] LikeClient.multipart uploads MultipartBytesFile cleanly","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":215,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33774}
+{"testID":220,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":33796}
+{"group":{"id":237,"suiteID":219,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":11,"line":null,"column":null,"url":null},"type":"group","time":33797}
+{"group":{"id":238,"suiteID":219,"parentID":237,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry","metadata":{"skip":false,"skipReason":null},"testCount":11,"line":18,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"group","time":33797}
+{"test":{"id":239,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0024] internal/LikeHelpers.generateRequestKey builds sorted key","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":19,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":33797}
+{"suite":{"id":240,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"suite","time":33804}
+{"test":{"id":241,"name":"loading /home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart","suiteID":240,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":33805}
+{"testID":239,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33899}
+{"testID":236,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33900}
+{"test":{"id":242,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0025] LikeMapper.map handles large and deep payloads","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":33,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":33902}
+{"test":{"id":243,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0035] LikeClient.post invalidates tagged L2 cache entries","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":232,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":33903}
+{"testID":242,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33938}
+{"test":{"id":244,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0026] LikeMapper.map falls back to main thread on unsendable closure","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":58,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":33938}
+{"testID":244,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33957}
+{"test":{"id":245,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0027] LikeRegistry.dispose cancels in-flight tokens and disables L1","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":75,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":33957}
+{"testID":245,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33976}
+{"test":{"id":246,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0040] LikeClientFactory.create attaches interceptors in exact order","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":95,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":33976}
+{"testID":246,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34008}
+{"test":{"id":247,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0041] LikeClientFactory.create skips LikeOfflineSyncInterceptor when box closed","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":128,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":34009}
+{"testID":243,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34014}
+{"test":{"id":248,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0036] LikeClient notifySync and notifyRefresh emit on streams","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":278,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":34015}
+{"testID":247,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34016}
+{"test":{"id":249,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0042] LikeErrorHandler.parseResponse maps HTTP 300..511 codes","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":144,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":34019}
+{"testID":249,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34034}
+{"test":{"id":250,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0043] LikeErrorHandler.handle maps DioExceptionTypes & OFFLINE_QUEUED","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":177,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":34034}
+{"testID":250,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34047}
+{"test":{"id":251,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0044] LikeErrorHandler.handle maps non-Dio Dart exceptions","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":216,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":34049}
+{"testID":248,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34057}
+{"testID":251,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34058}
+{"test":{"id":252,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0037] LikeClient.get resiliency fallback returns L2 cache on network error","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":302,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":34059}
+{"test":{"id":253,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0045] LikeRequestRegistry evicts oldest L1 entries at maxL1CacheItems","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":234,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":34062}
+{"testID":253,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34091}
+{"test":{"id":254,"name":"Internal Client Helpers, Factory, ErrorHandler & Registry [TC-NET-0046] LikeRequestRegistry.removeInFlight identity guard & invalidateKeys","suiteID":219,"groupIDs":[237,238],"metadata":{"skip":false,"skipReason":null},"line":254,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_factory_registry_error_test.dart"},"type":"testStart","time":34092}
+{"testID":254,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34102}
+{"testID":252,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34140}
+{"test":{"id":255,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0038] LikeClient.copyWith updates baseUrl without mutating original","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":349,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":34140}
+{"testID":255,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34181}
+{"test":{"id":256,"name":"LikeClient HTTP, Cache, Dedup & Lifecycle (MOD-NET-0017, 0020) [TC-NET-0039] LikeClient.dispose closes streams and clears registry","suiteID":217,"groupIDs":[228,229],"metadata":{"skip":false,"skipReason":null},"line":363,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_http_test.dart"},"type":"testStart","time":34182}
+{"testID":256,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":34213}
+{"suite":{"id":257,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"suite","time":35327}
+{"test":{"id":258,"name":"loading /home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart","suiteID":257,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":35327}
+{"suite":{"id":259,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"suite","time":35355}
+{"test":{"id":260,"name":"loading /home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart","suiteID":259,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":35355}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:40647/3ap--hJHyEA=/"}}]
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:34235/JZIrFxzvynE=/"}}]
+{"testID":241,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":35508}
+{"group":{"id":261,"suiteID":240,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":null,"column":null,"url":null},"type":"group","time":35508}
+{"group":{"id":262,"suiteID":240,"parentID":261,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024)","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":15,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"group","time":35508}
+{"test":{"id":263,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024) [TC-NET-0047] setupSSL (IO) pins self-signed cert SHA-256 and rejects mismatch","suiteID":240,"groupIDs":[261,262],"metadata":{"skip":false,"skipReason":null},"line":16,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"testStart","time":35508}
+{"testID":222,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":35601}
+{"group":{"id":264,"suiteID":221,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":11,"line":null,"column":null,"url":null},"type":"group","time":35601}
+{"group":{"id":265,"suiteID":221,"parentID":264,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient)","metadata":{"skip":false,"skipReason":null},"testCount":11,"line":27,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"group","time":35601}
+{"test":{"id":266,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeRegistry in-flight, L1 LRU eviction, stale management, dispose","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":30,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":35601}
+{"testID":266,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35638}
+{"test":{"id":267,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeErrorHandler SocketException, HttpException, TypeError, AssertionError, DioException variants","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":69,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":35639}
+{"testID":267,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35662}
+{"test":{"id":268,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeWebSocketClient pause, resume, lifecycle, pipeline emit on message, send & disconnect","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":125,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":35662}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:42763/ws...","type":"print","time":35687}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":35705}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Closing connection...","type":"print","time":35791}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Cannot send message: client is offline.","type":"print","time":35800}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":35804}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:40813/ws...","type":"print","time":35808}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":35817}
+{"testID":268,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":35819}
+{"testID":268,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35820}
+{"test":{"id":269,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeClient sessionScope, origin, invalidateTags","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":201,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":35821}
+{"testID":269,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35860}
+{"test":{"id":270,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeClient put, patch, delete, multipart, namedBaseUrl, notifyRefresh","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":220,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":35861}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] /items/1 | STARTED\u001b[0m","type":"print","time":35904}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\"\n  },\n  \"body\": {\n    \"a\": 1\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":35905}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] /items/1 | SUCCESS\u001b[0m","type":"print","time":35930}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\",\n    \"content-length\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestBody\": {\n    \"a\": 1\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"ok\": true,\n    \"method\": \"[PAYLOAD OMITTED]\",\n    \"baseUrl\": \"[PAYLOAD OMITTED]\"\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":35932}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] https://alt.example.test/items/1 | STARTED\u001b[0m","type":"print","time":35943}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\"\n  },\n  \"body\": {\n    \"a\": 2\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":35944}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] https://alt.example.test/items/1 | SUCCESS\u001b[0m","type":"print","time":35951}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\",\n    \"content-length\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestBody\": {\n    \"a\": 2\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"ok\": true,\n    \"method\": \"[PAYLOAD OMITTED]\",\n    \"baseUrl\": \"[PAYLOAD OMITTED]\"\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":35951}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] https://override.example.test/items/1 | STARTED\u001b[0m","type":"print","time":35956}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":35956}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] https://override.example.test/items/1 | SUCCESS\u001b[0m","type":"print","time":35960}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"ok\": true,\n    \"method\": \"[PAYLOAD OMITTED]\",\n    \"baseUrl\": \"[PAYLOAD OMITTED]\"\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":35961}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] /upload | STARTED\u001b[0m","type":"print","time":35974}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\"\n  },\n  \"body\": \"[PAYLOAD OMITTED]\",\n  \"fields\": {\n    \"name\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":35974}
+{"testID":270,"messageType":"print","message":"\u001b[32m[23:45:00][api] /upload | SUCCESS\u001b[0m","type":"print","time":35986}
+{"testID":270,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\",\n    \"content-length\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestBody\": \"[PAYLOAD OMITTED]\",\n  \"requestFields\": {\n    \"name\": \"[PAYLOAD OMITTED]\"\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"ok\": true,\n    \"method\": \"[PAYLOAD OMITTED]\",\n    \"baseUrl\": \"[PAYLOAD OMITTED]\"\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":35987}
+{"testID":270,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35991}
+{"test":{"id":271,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeHelpers, LikeMapper, LikeRequestRegistry, LikeWebSocketClient disconnect-by-server & connectionStatus","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":284,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":35991}
+{"testID":271,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:42941/ws...","type":"print","time":36006}
+{"testID":271,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":36010}
+{"testID":271,"messageType":"print","message":"[LIKE WebSocket] Socket closed by remote host.","type":"print","time":36013}
+{"testID":271,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":36066}
+{"testID":271,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36067}
+{"test":{"id":272,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeClient utilities, sessionStale L1, withAuth, zone activeState, multipart filePaths","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":360,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":36067}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /anon-auth | STARTED\u001b[0m","type":"print","time":36086}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":36087}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /anon-auth | SUCCESS\u001b[0m","type":"print","time":36092}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36093}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /relative-path | STARTED\u001b[0m","type":"print","time":36104}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":36105}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /relative-path | SUCCESS\u001b[0m","type":"print","time":36110}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Idempotency-Key\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36110}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /zoned | STARTED\u001b[0m","type":"print","time":36122}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":36122}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /zoned | SUCCESS\u001b[0m","type":"print","time":36134}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36135}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /zoned | STARTED\u001b[0m","type":"print","time":36151}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {}\n}\u001b[0m","type":"print","time":36151}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /zoned | SUCCESS\u001b[0m","type":"print","time":36157}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestQuery\": {},\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36158}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /up1 | STARTED\u001b[0m","type":"print","time":36182}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\"\n  },\n  \"body\": \"[PAYLOAD OMITTED]\",\n  \"fields\": {},\n  \"query\": {}\n}\u001b[0m","type":"print","time":36183}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /up1 | SUCCESS\u001b[0m","type":"print","time":36199}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\",\n    \"content-length\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestBody\": \"[PAYLOAD OMITTED]\",\n  \"requestFields\": {},\n  \"requestQuery\": {},\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36200}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /up2 | STARTED\u001b[0m","type":"print","time":36207}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\"\n  },\n  \"body\": \"[PAYLOAD OMITTED]\",\n  \"fields\": {},\n  \"query\": {}\n}\u001b[0m","type":"print","time":36208}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /up2 | SUCCESS\u001b[0m","type":"print","time":36218}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\",\n    \"Content-Type\": \"[PAYLOAD OMITTED]\",\n    \"content-length\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestBody\": \"[PAYLOAD OMITTED]\",\n  \"requestFields\": {},\n  \"requestQuery\": {},\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36219}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /q | STARTED\u001b[0m","type":"print","time":36232}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"headers\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"query\": {\n    \"k\": \"[PAYLOAD OMITTED]\"\n  }\n}\u001b[0m","type":"print","time":36232}
+{"testID":272,"messageType":"print","message":"\u001b[32m[23:45:00][api] /q | SUCCESS\u001b[0m","type":"print","time":36240}
+{"testID":272,"messageType":"print","message":"\u001b[32m{\n  \"success\": true,\n  \"requestId\": \"[PAYLOAD OMITTED]\",\n  \"statusCode\": 200,\n  \"method\": \"[PAYLOAD OMITTED]\",\n  \"requestHeaders\": {\n    \"Accept\": \"[PAYLOAD OMITTED]\"\n  },\n  \"responseHeaders\": {\n    \"content-type\": [\n      \"[PAYLOAD OMITTED]\"\n    ]\n  },\n  \"requestQuery\": {\n    \"k\": \"[PAYLOAD OMITTED]\"\n  },\n  \"response\": {\n    \"data\": {\n      \"ok\": true\n    },\n    \"message\": \"[PAYLOAD OMITTED]\",\n    \"status\": true\n  },\n  \"status\": \"[PAYLOAD OMITTED]\"\n}\u001b[0m","type":"print","time":36241}
+{"testID":272,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36248}
+{"test":{"id":273,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) like_ssl_io CN fallback without SAN & verifySSL false","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":449,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":36249}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:45193/X4NdlsiXqiI=/"}}]
+{"testID":258,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":37402}
+{"group":{"id":274,"suiteID":257,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":13,"line":null,"column":null,"url":null},"type":"group","time":37402}
+{"group":{"id":275,"suiteID":257,"parentID":274,"name":"Entrypoints & Core Config (MOD-NET-0001..0008)","metadata":{"skip":false,"skipReason":null},"testCount":13,"line":11,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"group","time":37402}
+{"test":{"id":276,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0001] like.dart exports primary public symbols","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":12,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37402}
+{"testID":276,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37425}
+{"test":{"id":277,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0002] testing.dart exports internal testing surface","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":24,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37426}
+{"testID":277,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37433}
+{"test":{"id":278,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0003] LikeARS defaults and copyWith immutability","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":32,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37433}
+{"testID":278,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37437}
+{"test":{"id":279,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0004] LikeARS toJson and fromJson round-trip","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":47,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37437}
+{"testID":279,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37439}
+{"test":{"id":280,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0005] LikeARS.fromJson throws TypeError on non-bool values","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":60,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37439}
+{"testID":280,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37444}
+{"test":{"id":281,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0006] LikeAuthConfig capability getters and copyWith","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":70,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37444}
+{"testID":281,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37450}
+{"test":{"id":282,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0007] LikeClientConfig defaults and toString safety","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":93,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37450}
+{"testID":282,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37459}
+{"test":{"id":283,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0008] LikeConfig copyWith recomputes box names on projectName change","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":103,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37459}
+{"testID":283,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37467}
+{"test":{"id":284,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0009] LikeConfig.sessionStaleTTL boundary (seconds in LikeRequestRegistry)","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":118,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":37468}
+{"testID":273,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37805}
+{"test":{"id":285,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) LikeClient dio/registry getters, L2 sessionStale/singleFetch disk cache, SWR revalidation error, LikeErrorHandler TypeError & response","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":529,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":37806}
+{"testID":284,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":38528}
+{"test":{"id":286,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0010] LikeConstants apply and reset restore defaults","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":152,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":38528}
+{"testID":286,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":38530}
+{"test":{"id":287,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0011] LikeConstants.computeThreshold converts KB to bytes","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":161,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":38530}
+{"testID":287,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":38532}
+{"test":{"id":288,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0012] DefaultLikeUnpacker unpacks success, ok, and integer status","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":169,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":38533}
+{"testID":288,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":38535}
+{"test":{"id":289,"name":"Entrypoints & Core Config (MOD-NET-0001..0008) [TC-NET-0013] DefaultLikeUnpacker handles error envelopes and non-Map inputs","suiteID":257,"groupIDs":[274,275],"metadata":{"skip":false,"skipReason":null},"line":202,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_ars_config_test.dart"},"type":"testStart","time":38536}
+{"testID":289,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":38538}
+{"suite":{"id":290,"platform":"vm","path":"/home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"suite","time":39188}
+{"test":{"id":291,"name":"loading /home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart","suiteID":290,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":39188}
+{"testID":263,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40337}
+{"test":{"id":292,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024) [TC-NET-0048] setupSSL (IO) throws TypeError when adapter is not IOHttpClientAdapter","suiteID":240,"groupIDs":[261,262],"metadata":{"skip":false,"skipReason":null},"line":276,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"testStart","time":40338}
+{"testID":292,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40342}
+{"test":{"id":293,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024) [TC-NET-0049] setupSSL (stub) is a safe no-op","suiteID":240,"groupIDs":[261,262],"metadata":{"skip":false,"skipReason":null},"line":287,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"testStart","time":40342}
+{"testID":293,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40345}
+{"test":{"id":294,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024) [TC-NET-0050] LikeWebSocketClient connects with token, sends JSON, and emits to LikePipeline","suiteID":240,"groupIDs":[261,262],"metadata":{"skip":false,"skipReason":null},"line":293,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"testStart","time":40346}
+{"testID":294,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:38717/ws...","type":"print","time":40364}
+{"testID":294,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":40373}
+{"testID":294,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":40435}
+{"testID":294,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40440}
+{"test":{"id":295,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024) [TC-NET-0051] LikeWebSocketClient stops after maxReconnectAttempts","suiteID":240,"groupIDs":[261,262],"metadata":{"skip":false,"skipReason":null},"line":330,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"testStart","time":40440}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:35275/ws...","type":"print","time":40448}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Connection failed.","type":"print","time":40451}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:35275/ws...","type":"print","time":40476}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Connection failed.","type":"print","time":40478}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:35275/ws...","type":"print","time":40574}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Connection failed.","type":"print","time":40575}
+{"testID":295,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":40576}
+{"testID":295,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40576}
+{"test":{"id":296,"name":"LikeWebSocketClient & SSL (MOD-NET-0022..0024) [TC-NET-0052] LikeWebSocketClient onConnectedAuth runs on handshake and delivers send() frame without deadlocking","suiteID":240,"groupIDs":[261,262],"metadata":{"skip":false,"skipReason":null},"line":354,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_websocket_ssl_test.dart"},"type":"testStart","time":40576}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:41803/ws...","type":"print","time":40580}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":40584}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:41803/ws...","type":"print","time":40636}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":40640}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] onConnectedAuth failed: Bad state: auth_cb_boom","type":"print","time":40640}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:41803/ws...","type":"print","time":40641}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Connected successfully.","type":"print","time":40645}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Closing connection...","type":"print","time":40646}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":40647}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":40649}
+{"testID":296,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":40650}
+{"testID":296,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":40652}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:35699/d1B_7bIoyMI=/"}}]
+{"testID":260,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":41042}
+{"group":{"id":297,"suiteID":259,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":10,"line":null,"column":null,"url":null},"type":"group","time":41042}
+{"group":{"id":298,"suiteID":259,"parentID":297,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013)","metadata":{"skip":false,"skipReason":null},"testCount":10,"line":11,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"group","time":41043}
+{"test":{"id":299,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0014] LikeHelpers deterministic request key & URL normalization","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":12,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41043}
+{"testID":299,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41068}
+{"test":{"id":300,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0015] LikeHelpers throws on non-encodable query and invalid JSON","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":32,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41068}
+{"testID":300,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41073}
+{"test":{"id":301,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0016] MultipartBytesFile retains field, bytes, filename, contentType","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":45,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41074}
+{"testID":301,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41080}
+{"test":{"id":302,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0017] LikeRequestConfig capability getters reflect overrides","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":56,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41080}
+{"testID":302,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41084}
+{"test":{"id":303,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0018] LikeRetryPolicy.rateLimit parses seconds, HTTP-date, and caps at 60s","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":73,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41085}
+{"testID":303,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41096}
+{"test":{"id":304,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0019] LikeRetryPolicy.jitter stays deterministic and <= maximumDelay","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":94,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41096}
+{"testID":304,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41100}
+{"test":{"id":305,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0020] LikeRetryPolicy.rateLimit handles malformed Retry-After without throwing","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":107,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41100}
+{"testID":305,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41104}
+{"test":{"id":306,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0021] LikeSessionIdentity produces distinct SHA-256 keys per scope","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":117,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41105}
+{"testID":306,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41121}
+{"test":{"id":307,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0022] LikeSessionInterceptor rejects mid-flight session change","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":150,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41121}
+{"testID":307,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41127}
+{"test":{"id":308,"name":"Helpers, Multipart, RetryPolicy & SessionScope (MOD-NET-0009..0013) [TC-NET-0023] LikeSessionInterceptor disables cache & offlineSync for anonymous auth","suiteID":259,"groupIDs":[297,298],"metadata":{"skip":false,"skipReason":null},"line":172,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/like_session_retry_helpers_test.dart"},"type":"testStart","time":41127}
+{"testID":308,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":41131}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":"http://127.0.0.1:41577/vt5OGxzm9nM=/"}}]
+{"testID":291,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":42195}
+{"group":{"id":309,"suiteID":290,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":null,"column":null,"url":null},"type":"group","time":42196}
+{"group":{"id":310,"suiteID":290,"parentID":309,"name":"Core, Extensions & Pagination Coverage (Batch 1)","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":8,"column":3,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"group","time":42196}
+{"test":{"id":311,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0006] LikeAuthConfig copyWith and toString","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":9,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42196}
+{"testID":311,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42218}
+{"test":{"id":312,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0017] LikeRequestConfig getters and redacted toString","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":24,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42218}
+{"testID":312,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42222}
+{"test":{"id":313,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0010] LikeConstants default flag and timeout getters","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":38,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42222}
+{"testID":313,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42227}
+{"test":{"id":314,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0064] JsonParse string, number, boolean, dateTime, list, color","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":58,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42227}
+{"testID":314,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42236}
+{"test":{"id":315,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0063] DateTime startOfWeek, endOfWeek, differenceFrom, timeAgo","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":91,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42237}
+{"testID":315,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42241}
+{"test":{"id":316,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0066] String isNullOrEmpty and capitalizeOr","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":104,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42241}
+{"testID":316,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42244}
+{"test":{"id":317,"name":"Core, Extensions & Pagination Coverage (Batch 1) [TC-NET-0067] PaginationTool limit, total, overwritePage append, copyWith","suiteID":290,"groupIDs":[309,310],"metadata":{"skip":false,"skipReason":null},"line":115,"column":5,"url":"file:///home/ja5p3r/Projects/packages/like/test/core/core_extensions_pagination_extra_test.dart"},"type":"testStart","time":42245}
+{"testID":317,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42249}
+{"testID":285,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":45647}
+{"test":{"id":318,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) Push client/ to max coverage: SSL DNS/wildcard/critical/long-ASN1, factory, error 418/offline, dedup, SWR non-Dio, put invalidates, ws pause-during-connect","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":627,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":45648}
+{"testID":318,"messageType":"print","message":"[LIKE WebSocket] Connecting to ws://127.0.0.1:34921/ws...","type":"print","time":46152}
+{"testID":318,"messageType":"print","message":"[LIKE WebSocket] Disposed client.","type":"print","time":46159}
+{"testID":318,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":46161}
+{"test":{"id":319,"name":"Client Coverage (LikeRegistry, LikeErrorHandler, LikeWebSocketClient, LikeClient) 100% pass: like_ssl_io CN-DNS + wildcard *.localhost, like_client_factory 102/152, like_client timeouts/enableApiHeaderLog/offlineTasks/clearSession","suiteID":221,"groupIDs":[264,265],"metadata":{"skip":false,"skipReason":null},"line":863,"column":7,"url":"file:///home/ja5p3r/Projects/packages/like/test/client/like_client_coverage_test.dart"},"type":"testStart","time":46161}
+{"testID":319,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":46797}
+{"success":true,"type":"done","time":47636}

@@ -145,9 +145,7 @@ class LikePaginatedResponse<T> {
         loadMoreResponse: LikeStateResponse<List<T>>.idle(),
       );
     }
-    return copyWith(
-      loadMoreResponse: LikeStateResponse<List<T>>.loading(),
-    );
+    return copyWith(loadMoreResponse: LikeStateResponse<List<T>>.loading());
   }
 
   /// Applies a page-based [payload] (`PaginationTool<T>`, `List<T>`, `List`, or
@@ -243,9 +241,7 @@ class LikePaginatedResponse<T> {
     if (page == 1) {
       return copyWith(response: LikeStateResponse<List<T>>.error(error));
     }
-    return copyWith(
-      loadMoreResponse: LikeStateResponse<List<T>>.error(error),
-    );
+    return copyWith(loadMoreResponse: LikeStateResponse<List<T>>.error(error));
   }
 
   /// Transitions either [response] or [loadMoreResponse] into an exception state.
@@ -295,7 +291,8 @@ class LikePaginatedResponse<T> {
     }
 
     if (payload is Map<String, dynamic>) {
-      final rawItems = payload['items'] ?? payload['data'] ?? payload['results'];
+      final rawItems =
+          payload['items'] ?? payload['data'] ?? payload['results'];
       final extractedItems = itemExtractor != null
           ? itemExtractor(rawItems ?? payload)
           : (rawItems is List ? rawItems.cast<T>() : <T>[]);
@@ -311,7 +308,8 @@ class LikePaginatedResponse<T> {
             (payload['contentLimit'] ?? payload['limit'] ?? payload['per_page'])
                 as int?,
         cursor: (payload['currentCursor'] ?? payload['cursor']) as String?,
-        nextCursor: (payload['nextCursor'] ?? payload['next_cursor']) as String?,
+        nextCursor:
+            (payload['nextCursor'] ?? payload['next_cursor']) as String?,
         hasNext: (payload['hasNext'] ?? payload['has_next']) as bool?,
         hasPrevious:
             (payload['hasPrevious'] ?? payload['has_previous']) as bool?,

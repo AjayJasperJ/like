@@ -48,7 +48,9 @@ class DefaultLikeUnpacker extends LikeDataUnpacker {
       }
     } else if (json.containsKey('status')) {
       final statusVal = json['status'];
-      if (statusVal != null) {
+      if (statusVal is num) {
+        isSuccess = statusVal >= 200 && statusVal < 300;
+      } else if (statusVal != null) {
         final lower = statusVal.toString().toLowerCase();
         isSuccess = lower == 'success' || lower == 'ok' || lower == 'true';
       }

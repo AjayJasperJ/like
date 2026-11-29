@@ -121,7 +121,8 @@ class LikeErrorHandler {
         // On native platforms, network errors surface as SocketException.
         // On web, Dio wraps browser network failures differently —
         // SocketException is never thrown. We check both to stay safe.
-        final isSocketLike = error.error is SocketException ||
+        final isSocketLike =
+            error.error is SocketException ||
             // Web fallback: treat any non-HTTP unknown error as a network error
             (kIsWeb &&
                 error.response == null &&
@@ -143,7 +144,10 @@ class LikeErrorHandler {
           type = LikeApiErrorType.parsing;
         } else {
           transportReason = error.error?.runtimeType.toString();
-          defaultMsg = 'Unknown error: ${error.message}';
+          final msg = error.message;
+          defaultMsg = msg != null && msg.isNotEmpty
+              ? 'Something went wrong! $msg'
+              : 'Something went wrong! please try again';
           type = LikeApiErrorType.unknown;
         }
         break;

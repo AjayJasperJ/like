@@ -31,11 +31,14 @@ void printRandomSuggestion() {
   debugPrint('\x1B[1m\x1B[33m💡 Suggestion of the Debug:\x1B[0m');
   debugPrint(separator);
   debugPrint(
-      '\x1B[1m\x1B[36m🚀 ${suggestion.name}\x1B[0m  \x1B[90m(${suggestion.type})\x1B[0m');
+    '\x1B[1m\x1B[36m🚀 ${suggestion.name}\x1B[0m  \x1B[90m(${suggestion.type})\x1B[0m',
+  );
   debugPrint(
-      '\x1B[1m\x1B[32m💡 Use Case:\x1B[0m \x1B[32m${suggestion.useCase}\x1B[0m');
+    '\x1B[1m\x1B[32m💡 Use Case:\x1B[0m \x1B[32m${suggestion.useCase}\x1B[0m',
+  );
   debugPrint(
-      '\x1B[1m\x1B[34m📝 What it does:\x1B[0m ${suggestion.description}');
+    '\x1B[1m\x1B[34m📝 What it does:\x1B[0m ${suggestion.description}',
+  );
   debugPrint(separator);
   debugPrint('\x1B[1m\x1B[35m💻 How to Use:\x1B[0m');
   for (final line in suggestion.code.split('\n')) {
@@ -48,9 +51,11 @@ void printAllSuggestions() {
   final separator = '\x1B[90m${'─' * 70}\x1B[0m';
   debugPrint(separator);
   debugPrint(
-      '\x1B[1m\x1B[32m🚀 [LIKE] Link Intelligent Kernel Engine Help & Quickstart Guide\x1B[0m');
+    '\x1B[1m\x1B[32m🚀 [LIKE] Link Intelligent Kernel Engine Help & Quickstart Guide\x1B[0m',
+  );
   debugPrint(
-      '\x1B[90mRun `Like.help()` anytime in development to print this guide.\x1B[0m');
+    '\x1B[90mRun `Like.help()` anytime in development to print this guide.\x1B[0m',
+  );
   debugPrint(separator);
 
   final types = ['Widget', 'Class', 'Method', 'Mixin'];

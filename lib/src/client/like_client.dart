@@ -21,7 +21,6 @@ import 'package:like/src/models/like_connectivity_check_result.dart';
 import 'package:like/src/models/like_error.dart';
 import 'package:like/src/models/like_event.dart';
 import 'package:like/src/models/like_sync_event.dart';
-import 'package:like/src/models/like_notifier_state.dart';
 import 'package:like/src/client/like_error_handler.dart';
 import 'package:like/src/client/like_request_registry.dart';
 import 'package:like/src/client/like_client_factory.dart';
@@ -44,7 +43,11 @@ class LikeClient implements LikeHttpClient {
 
   /// Resets the singleton instance. Primarily used for testing.
   @visibleForTesting
-  static void reset() => _instance = null;
+  static void reset() {
+    final old = _instance;
+    _instance = null;
+    old?.dispose();
+  }
 
   final _resourceIndex = LikeResourceIndex();
   final _sessionChanges = StreamController<LikeSessionScope>.broadcast();
@@ -414,11 +417,8 @@ class LikeClient implements LikeHttpClient {
       extra['disableCache'] = true;
     }
     final bool isGet = method == 'GET';
-    final activeState = Zone.current[#likeActiveState];
-    CancelToken? zoneCancelToken;
-    if (activeState is LikeNotifierState) {
-      zoneCancelToken = activeState.ct;
-    }
+    final zoneCancelToken =
+        Zone.current[#likeActiveCancelToken] as CancelToken?;
     final effectiveCancelToken =
         cancelToken ?? zoneCancelToken ?? CancelToken();
     final effectivePath = path.startsWith('http') || path.startsWith('/')
@@ -490,22 +490,6 @@ class LikeClient implements LikeHttpClient {
     }
     if (requestConfig?.retryDelays != null) {
       extra['retryDelays'] = requestConfig!.retryDelays;
-    }
-
-    if (isGet) {
-      final activeState = Zone.current[#likeActiveState];
-      if (activeState is LikeNotifierState) {
-        final effectiveUri = RequestOptions(
-          baseUrl: effectiveBaseUrl,
-          path: effectivePath,
-          queryParameters: queryParameters,
-        ).uri;
-        activeState.endpointPath = effectivePath;
-        activeState.activeQuery = queryParameters ?? const {};
-        activeState.canonicalOrigin = LikeConnectivityManager.canonicalOrigin(
-          effectiveUri.toString(),
-        );
-      }
     }
 
     // Absolute URI for box key matching
@@ -632,8 +616,8 @@ class LikeClient implements LikeHttpClient {
       extra: {
         ...extra,
         if (_enableApiHeaderLog != null)
-        'enableApiHeaderLog': _enableApiHeaderLog,
-      'connectTimeout': ?effectiveConnectTimeout,
+          'enableApiHeaderLog': _enableApiHeaderLog,
+        'connectTimeout': ?effectiveConnectTimeout,
         if (baseUrlOverridden) 'overrideBaseUrl': effectiveBaseUrl,
       },
     );
@@ -1221,7 +1205,13 @@ class LikeClient implements LikeHttpClient {
         },
       ),
     );
-    if (result.isSuccess) notifySync(path, fields ?? const {});
+    if (result.isSuccess) {
+      notifySync(path, fields ?? const {});
+      await invalidateTags(
+        requestConfig?.invalidates ?? const [],
+        origin: _requestOrigin(path, requestConfig),
+      );
+    }
     return result;
   }
 

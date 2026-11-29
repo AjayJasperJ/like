@@ -91,14 +91,17 @@ class LikeLoggerInterceptor extends Interceptor {
       requestId: requestId,
       method: response.requestOptions.method,
       statusText: statusText,
-      requestHeaders:
-          (includeDetails && includeHeaders) ? response.requestOptions.headers : null,
-      responseHeaders:
-          (includeDetails && includeHeaders) ? response.headers.map : null,
+      requestHeaders: (includeDetails && includeHeaders)
+          ? response.requestOptions.headers
+          : null,
+      responseHeaders: (includeDetails && includeHeaders)
+          ? response.headers.map
+          : null,
       requestBody: includeDetails ? response.requestOptions.data : null,
       requestFields: fields,
-      requestQuery:
-          includeDetails ? response.requestOptions.queryParameters : null,
+      requestQuery: includeDetails
+          ? response.requestOptions.queryParameters
+          : null,
       shrinkEndpointOnly: LikeConstants.compactApiLogs,
     );
     handler.next(response);
@@ -141,10 +144,12 @@ class LikeLoggerInterceptor extends Interceptor {
           : errorMessage,
       requestId: requestId,
       method: err.requestOptions.method,
-      requestHeaders:
-          (includeDetails && includeHeaders) ? err.requestOptions.headers : null,
-      responseHeaders:
-          (includeDetails && includeHeaders) ? err.response?.headers.map : null,
+      requestHeaders: (includeDetails && includeHeaders)
+          ? err.requestOptions.headers
+          : null,
+      responseHeaders: (includeDetails && includeHeaders)
+          ? err.response?.headers.map
+          : null,
       requestBody: includeDetails ? err.requestOptions.data : null,
       requestFields: fields,
       requestQuery: includeDetails ? err.requestOptions.queryParameters : null,

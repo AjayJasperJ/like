@@ -110,18 +110,20 @@ class LikeCacheImage extends StatelessWidget {
     // 2. Handle Web Platform Safety (Dual-runtime fallback)
     if (kIsWeb && LikeConstants.supportWeb) {
       final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
-      final resolvedCacheWidth = memCacheWidth ??
+      final resolvedCacheWidth =
+          memCacheWidth ??
           (width != null && width!.isFinite ? (width! * dpr).round() : null);
-      final resolvedCacheHeight = memCacheHeight ??
+      final resolvedCacheHeight =
+          memCacheHeight ??
           (height != null && height!.isFinite ? (height! * dpr).round() : null);
       final validCacheWidth =
           resolvedCacheWidth != null && resolvedCacheWidth > 0
-              ? resolvedCacheWidth
-              : null;
+          ? resolvedCacheWidth
+          : null;
       final validCacheHeight =
           resolvedCacheHeight != null && resolvedCacheHeight > 0
-              ? resolvedCacheHeight
-              : null;
+          ? resolvedCacheHeight
+          : null;
 
       if (imageBuilder != null) {
         final provider = ResizeImage.resizeIfNeeded(
@@ -145,7 +147,7 @@ class LikeCacheImage extends StatelessWidget {
             },
             errorBuilder: errorWidget != null
                 ? (context, error, stackTrace) =>
-                    errorWidget!(context, imageUrl, error)
+                      errorWidget!(context, imageUrl, error)
                 : null,
           ),
         );
@@ -162,7 +164,7 @@ class LikeCacheImage extends StatelessWidget {
           color: color,
           errorBuilder: errorWidget != null
               ? (context, error, stackTrace) =>
-                  errorWidget!(context, imageUrl, error)
+                    errorWidget!(context, imageUrl, error)
               : null,
           loadingBuilder: placeholder != null
               ? (context, child, loadingProgress) {

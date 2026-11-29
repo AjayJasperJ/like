@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:like/src/core/like_ars.dart';
 import 'package:like/src/models/like_error.dart';
 import 'package:like/src/models/like_state_response.dart';
-import 'package:like/src/models/like_notifier_state.dart';
 import 'package:like/src/models/like_sync_event.dart';
 import 'package:like/src/client/like_client.dart';
 import 'package:like/src/services/like_sync_manager.dart';
@@ -12,8 +11,28 @@ import 'package:like/src/models/like_sync_task.dart';
 import 'package:like/src/models/like_event.dart';
 import 'package:like/src/services/like_pipeline.dart';
 
+class _LikeTrackedState<T> {
+  final Object key;
+  LikeStateResponse<T> value;
+  CancelToken? ct;
+  bool autoResync;
+  LikeSyncPriority syncPriority;
+  String? endpointPath;
+  Map<String, dynamic>? activeQuery;
+  Future<void> Function()? refreshAction;
+
+  _LikeTrackedState({
+    required this.key,
+    required this.value,
+    this.autoResync = false,
+    this.syncPriority = LikeSyncPriority.normal,
+    this.endpointPath,
+    this.activeQuery,
+  });
+}
+
 class _LikePipelineStateBinding {
-  final LikeNotifierState<dynamic> state;
+  final Object key;
   final String? Function() getEndpointPath;
   final String? Function() getCleanEndpointPath;
   final Map<String, dynamic> Function() getActiveQuery;
@@ -21,7 +40,7 @@ class _LikePipelineStateBinding {
   final void Function(dynamic rawData) processAndAssign;
 
   _LikePipelineStateBinding({
-    required this.state,
+    required this.key,
     required this.getEndpointPath,
     required this.getCleanEndpointPath,
     required this.getActiveQuery,
@@ -31,10 +50,10 @@ class _LikePipelineStateBinding {
 
   @override
   bool operator ==(Object other) =>
-      other is _LikePipelineStateBinding && other.state == state;
+      other is _LikePipelineStateBinding && other.key == key;
 
   @override
-  int get hashCode => state.hashCode;
+  int get hashCode => key.hashCode;
 }
 
 /// A mixin that provides automatic reconnection, data pipeline binding, and state management for Notifiers.
@@ -43,7 +62,7 @@ mixin LikeStateMixin on ChangeNotifier {
   StreamSubscription<LikeSyncEvent>? _syncSubscription;
   StreamSubscription<LikeEvent>? _pipelineSubscription;
   final Set<_LikeGranularSyncTask> _granularTasks = {};
-  final Set<LikeNotifierState<dynamic>> _registeredStates = {};
+  final Map<Object, _LikeTrackedState<dynamic>> _registeredStates = {};
   final Set<_LikePipelineStateBinding> _pipelineBindings = {};
   bool _isDisposed = false;
 
@@ -115,30 +134,29 @@ mixin LikeStateMixin on ChangeNotifier {
 
     _syncSubscription = LikeClient().syncStream.listen((event) {
       if (_isDisposed || _registeredStates.isEmpty) return;
-      _registeredStates.removeWhere((s) => s.isDisposed);
-      if (_registeredStates.isEmpty) return;
 
       final cleanPath = _cleanPath(event.path);
-      for (final state in _registeredStates) {
-        if (state.autoResync &&
-            state.endpointPath != null &&
-            state.refreshAction != null) {
-          final statePath = state.cleanEndpointPath ?? _cleanPath(state.endpointPath!);
+      for (final tracked in _registeredStates.values) {
+        if (tracked.autoResync &&
+            tracked.endpointPath != null &&
+            tracked.refreshAction != null) {
+          final statePath = _cleanPath(tracked.endpointPath!);
 
           if (cleanPath == statePath ||
               (cleanPath.startsWith(statePath) &&
                   cleanPath.length > statePath.length &&
                   cleanPath[statePath.length] == '/')) {
             final overlap = _checkQueryOverlap(
-              state.activeQuery ?? const {},
+              tracked.activeQuery ?? const {},
               event.payload,
             );
             if (overlap) {
-              final isSuccess = state.value.isSuccess ||
-                  state.value.isRefreshing ||
-                  state.value.isStaleWhileRevalidate;
+              final isSuccess =
+                  tracked.value.isSuccess ||
+                  tracked.value.isRefreshing ||
+                  tracked.value.isStaleWhileRevalidate;
               if (isSuccess) {
-                LikeSyncManager().registerTask(_LikeStateSyncTask(state));
+                LikeSyncManager().registerTask(_LikeStateSyncTask(tracked));
               }
             }
           }
@@ -148,16 +166,14 @@ mixin LikeStateMixin on ChangeNotifier {
 
     _pipelineSubscription = LikePipeline().stream.listen((event) {
       if (_isDisposed || _pipelineBindings.isEmpty) return;
-      _pipelineBindings.removeWhere((b) => b.state.isDisposed);
-      if (_pipelineBindings.isEmpty) return;
 
       final cleanIncomingPath = _cleanPath(event.key);
       final eventQuery = event.response.requestOptions.queryParameters;
       bool handled = false;
 
       for (final binding in _pipelineBindings) {
-        final rawStatePath = binding.getCleanEndpointPath() ??
-            binding.getEndpointPath();
+        final rawStatePath =
+            binding.getCleanEndpointPath() ?? binding.getEndpointPath();
         if (rawStatePath == null) continue;
         final statePath = _cleanPath(rawStatePath);
 
@@ -213,22 +229,6 @@ mixin LikeStateMixin on ChangeNotifier {
     }
   }
 
-  /// Declarative synchronization using [LikeNotifierState].
-  void syncWithState<T>({
-    required String endpoint,
-    required Future<void> Function() action,
-    required LikeNotifierState<T> state,
-    LikeSyncPriority priority = LikeSyncPriority.normal,
-  }) {
-    syncWith<T>(
-      endpoint: endpoint,
-      action: action,
-      state: () => state.value,
-      cancelToken: () => state.ct,
-      priority: priority,
-    );
-  }
-
   /// Helper to determine if a state requires a refresh (error, exception, or resiliency fallback).
   bool _regularRetry(LikeStateResponse? state, CancelToken? cancelToken) {
     if (state == null || state.isIdle) return false;
@@ -253,16 +253,21 @@ mixin LikeStateMixin on ChangeNotifier {
     return CancelToken();
   }
 
-  /// State execution wrapper managing the lifecycle of a [LikeNotifierState].
+  /// State execution wrapper managing the lifecycle of a [LikeStateResponse<T>] field on the provider.
   Future<LikeStateResponse<T>> fetch<T>({
-    required LikeNotifierState<T> state,
+    required LikeStateResponse<T> state,
+    required void Function(LikeStateResponse<T> next) onUpdate,
+    Object? key,
     LikeARS? ars,
     bool autoResync = false,
     LikeSyncPriority priority = LikeSyncPriority.normal,
     bool disableRequestCancellation = false,
     bool exactQueryMatch = false,
+    String? endpointPath,
+    Map<String, dynamic>? activeQuery,
+    T Function(dynamic json)? mapper,
     required Future<LikeStateResponse<T>> Function(CancelToken ct, LikeARS ars)
-        action,
+    action,
   }) async {
     if (_refreshSubscription == null &&
         _syncSubscription == null &&
@@ -270,51 +275,70 @@ mixin LikeStateMixin on ChangeNotifier {
       _initAutoReconnect();
     }
 
-    _registeredStates.removeWhere((s) => s.isDisposed);
-    _registeredStates.add(state);
+    final stateKey = key ?? T;
+    final tracked =
+        (_registeredStates[stateKey] as _LikeTrackedState<T>?) ??
+        _LikeTrackedState<T>(key: stateKey, value: state);
+    tracked.value = state;
+    _registeredStates[stateKey] = tracked;
+    if (endpointPath != null) tracked.endpointPath = endpointPath;
+    if (activeQuery != null) tracked.activeQuery = activeQuery;
 
-    if (state.mapper != null) {
-      _pipelineBindings.removeWhere((b) => b.state == state);
-      _pipelineBindings.add(_LikePipelineStateBinding(
-        state: state,
-        getEndpointPath: () => state.endpointPath,
-        getCleanEndpointPath: () => state.cleanEndpointPath,
-        getActiveQuery: () => state.activeQuery ?? const {},
-        exactQueryMatch: exactQueryMatch,
-        processAndAssign: (rawData) {
-          if (state.value.isLoading || state.value.isRefreshing) return;
-          final mappedData = state.mapper!(rawData);
-          state.value = LikeStateResponse<T>.success(
-            mappedData,
-            isFromCache: false,
-          );
-        },
-      ));
+    if (mapper != null) {
+      _pipelineBindings.removeWhere((b) => b.key == stateKey);
+      _pipelineBindings.add(
+        _LikePipelineStateBinding(
+          key: stateKey,
+          getEndpointPath: () => tracked.endpointPath,
+          getCleanEndpointPath: () => tracked.endpointPath != null
+              ? _cleanPath(tracked.endpointPath!)
+              : null,
+          getActiveQuery: () => tracked.activeQuery ?? const {},
+          exactQueryMatch: exactQueryMatch,
+          processAndAssign: (rawData) {
+            if (tracked.value.isLoading || tracked.value.isRefreshing) return;
+            final mappedData = mapper(rawData);
+            final next = LikeStateResponse<T>.success(
+              mappedData,
+              isFromCache: false,
+            );
+            tracked.value = next;
+            onUpdate(next);
+          },
+        ),
+      );
     }
 
-    state.autoResync = autoResync;
-    state.syncPriority = priority;
-    state.refreshAction = () => fetch<T>(
-          state: state,
-          ars: const LikeARS(refresh: true),
-          autoResync: autoResync,
-          priority: priority,
-          disableRequestCancellation: disableRequestCancellation,
-          action: action,
-        );
+    tracked.autoResync = autoResync;
+    tracked.syncPriority = priority;
+    tracked.refreshAction = () => fetch<T>(
+      state: tracked.value,
+      onUpdate: onUpdate,
+      key: stateKey,
+      ars: const LikeARS(refresh: true),
+      autoResync: autoResync,
+      priority: priority,
+      disableRequestCancellation: disableRequestCancellation,
+      exactQueryMatch: exactQueryMatch,
+      endpointPath: endpointPath,
+      activeQuery: activeQuery,
+      mapper: mapper,
+      action: action,
+    );
 
-    return runZoned(() async {
-      return await _fetcher<T>(
-        ars: ars,
-        ct: state.ct,
-        onRotate: (next) => state.ct = next,
-        onUpdate: (newState) => state.value = newState,
-        disableRequestCancellation: disableRequestCancellation,
-        isObsolete: (next) => state.ct != next,
-        action: action,
-        previousState: state.value,
-      );
-    }, zoneValues: {#likeActiveState: state});
+    return await _fetcher<T>(
+      ars: ars,
+      ct: tracked.ct,
+      onRotate: (next) => tracked.ct = next,
+      onUpdate: (newState) {
+        tracked.value = newState;
+        onUpdate(newState);
+      },
+      disableRequestCancellation: disableRequestCancellation,
+      isObsolete: (next) => _isDisposed || tracked.ct != next,
+      action: action,
+      previousState: state,
+    );
   }
 
   /// Primary orchestration method handling the fetch lifecycle.
@@ -323,7 +347,7 @@ mixin LikeStateMixin on ChangeNotifier {
     required CancelToken? ct,
     required void Function(CancelToken next) onRotate,
     required Future<LikeStateResponse<T>> Function(CancelToken ct, LikeARS ars)
-        action,
+    action,
     required void Function(LikeStateResponse<T> state) onUpdate,
     bool disableRequestCancellation = false,
     bool Function(CancelToken next)? isObsolete,
@@ -331,15 +355,8 @@ mixin LikeStateMixin on ChangeNotifier {
   }) async {
     ars ??= const LikeARS();
 
-    final activeState = Zone.current[#likeActiveState];
-    T? currentData;
-    LikeStateResponse<T>? resolvedPreviousState = previousState;
-    if (activeState is LikeNotifierState) {
-      try {
-        resolvedPreviousState ??= activeState.value as LikeStateResponse<T>?;
-        currentData = activeState.data as T?;
-      } catch (_) {}
-    }
+    final LikeStateResponse<T>? resolvedPreviousState = previousState;
+    final T? currentData = resolvedPreviousState?.data;
 
     if (ars.skip &&
         resolvedPreviousState != null &&
@@ -348,16 +365,15 @@ mixin LikeStateMixin on ChangeNotifier {
       return resolvedPreviousState;
     }
 
-    final next =
-        disableRequestCancellation ? (ct ?? CancelToken()) : _newCT(ct);
+    final next = disableRequestCancellation
+        ? (ct ?? CancelToken())
+        : _newCT(ct);
     onRotate(next);
 
     bool checkObsolete() {
+      if (_isDisposed) return true;
       if (isObsolete != null) {
         return isObsolete(next);
-      }
-      if (activeState is LikeNotifierState) {
-        return activeState.ct != next;
       }
       return false;
     }
@@ -391,7 +407,13 @@ mixin LikeStateMixin on ChangeNotifier {
       }
       if (!_isDisposed) notifyListeners();
 
-      final result = await action(next, ars);
+      final result = await runZoned(
+        () => action(next, ars!),
+        zoneValues: <Object?, Object?>{
+          #likeActiveCancelToken: next,
+          #likeActiveArs: ars,
+        },
+      );
 
       final isCancelledResult =
           result.isError && result.error?.type == LikeApiErrorType.cancelled;
@@ -413,13 +435,7 @@ mixin LikeStateMixin on ChangeNotifier {
       final obsolete = checkObsolete();
 
       if (isCancel) {
-        final shouldRevertState = !obsolete ||
-            (activeState is LikeNotifierState &&
-                activeState.ct == null &&
-                (activeState.value.isLoading ||
-                    activeState.value.isRefreshing));
-
-        if (shouldRevertState) {
+        if (!obsolete) {
           onUpdate(fallbackState);
           if (!_isDisposed) notifyListeners();
         }
@@ -448,7 +464,8 @@ mixin LikeStateMixin on ChangeNotifier {
     }
     return fetcher().then((result) {
       if (result.data != null) return result.data!;
-      throw result.message;
+      throw result.error ??
+          LikeError(message: result.message, type: LikeApiErrorType.unknown);
     });
   }
 
@@ -493,8 +510,9 @@ mixin LikeStateMixin on ChangeNotifier {
     _pipelineSubscription?.cancel();
     _granularTasks.clear();
     _pipelineBindings.clear();
-    for (final state in _registeredStates) {
-      state.cancel('Provider disposed');
+    for (final tracked in _registeredStates.values) {
+      _cancelTokenNow(tracked.ct, 'Provider disposed');
+      tracked.ct = null;
     }
     _registeredStates.clear();
     super.dispose();
@@ -519,8 +537,9 @@ class _LikeProviderSyncTask extends LikeSyncTask {
   @override
   bool get isRecovery {
     if (!isInitial && _mixin.shouldRetry) return true;
-    for (final state in _mixin._registeredStates) {
-      if (state.autoResync && _mixin._regularRetry(state.value, state.ct)) {
+    for (final tracked in _mixin._registeredStates.values) {
+      if (tracked.autoResync &&
+          _mixin._regularRetry(tracked.value, tracked.ct)) {
         return true;
       }
     }
@@ -540,10 +559,10 @@ class _LikeProviderSyncTask extends LikeSyncTask {
       }
     }
 
-    for (final state in _mixin._registeredStates) {
-      if (state.autoResync && state.refreshAction != null) {
-        if (_mixin._regularRetry(state.value, state.ct)) {
-          LikeSyncManager().registerTask(_LikeStateSyncTask(state));
+    for (final tracked in _mixin._registeredStates.values) {
+      if (tracked.autoResync && tracked.refreshAction != null) {
+        if (_mixin._regularRetry(tracked.value, tracked.ct)) {
+          LikeSyncManager().registerTask(_LikeStateSyncTask(tracked));
         }
       }
     }
@@ -586,12 +605,12 @@ class _LikeGranularSyncTask extends LikeSyncTask {
 }
 
 class _LikeStateSyncTask extends LikeSyncTask {
-  final LikeNotifierState<dynamic> state;
+  final _LikeTrackedState<dynamic> state;
 
   _LikeStateSyncTask(this.state);
 
   @override
-  String get id => 'state_sync_${state.hashCode}';
+  String get id => 'state_sync_${state.key.hashCode}';
 
   @override
   LikeSyncPriority get priority => state.syncPriority;

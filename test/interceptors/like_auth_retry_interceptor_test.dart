@@ -1,0 +1,272 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:like/testing.dart';
+
+import '../support/test_fixtures.dart';
+
+void main() {
+  setUp(() async {
+    await resetAllLikeGlobals(closeBoxes: true);
+    LikeConnectivityManager().debugConfigure(
+      interfaceCheck: () async => <ConnectivityResult>[ConnectivityResult.wifi],
+      internetCheck: (_, _) async => true,
+      serverCheck: (_, _, _) async => true,
+    );
+  });
+
+  tearDown(() async {
+    await resetAllLikeGlobals(closeBoxes: true);
+  });
+
+  group('LikeAuthInterceptor & LikeRetryInterceptor (MOD-NET-0035, 0044)', () {
+    test(
+      '[TC-NET-0069] LikeAuthInterceptor injects Bearer, x-api-key, and Idempotency-Key',
+      () async {
+        final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+        final adapter = MockHttpClientAdapter();
+        dio.httpClientAdapter = adapter;
+        dio.interceptors.add(
+          LikeAuthInterceptor(dio: dio, authConfig: TestFixtures.authConfig()),
+        );
+
+        await dio.get<dynamic>(
+          '/private',
+          options: Options(
+            extra: <String, dynamic>{'withAuth': true, 'idempotencyKey': 'k1'},
+          ),
+        );
+
+        final req = adapter.requests.single;
+        expect(req.headers['Authorization'], 'Bearer tok_1');
+        expect(req.headers['x-api-key'], 'key_1');
+        expect(req.headers['Idempotency-Key'], 'k1');
+      },
+    );
+
+    test(
+      '[TC-NET-0070] LikeAuthInterceptor coalesces 401 refresh and guards unsafe POST replay',
+      () async {
+        var refreshCalls = 0;
+        var token = 'tok_1';
+        final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+        final adapter = MockHttpClientAdapter((options, _, _) {
+          if (options.headers['Authorization'] == 'Bearer tok_1') {
+            return MockHttpClientAdapter.jsonResponse(<String, dynamic>{
+              'error': 'expired',
+            }, statusCode: 401);
+          }
+          return MockHttpClientAdapter.jsonResponse(<String, dynamic>{
+            'ok': true,
+          });
+        });
+        dio.httpClientAdapter = adapter;
+        dio.interceptors.add(
+          LikeSessionInterceptor(() => const LikeSessionScope()),
+        );
+        dio.interceptors.add(
+          LikeAuthInterceptor(
+            dio: dio,
+            authConfig: TestFixtures.authConfig(
+              getToken: () => token,
+              refreshToken: () async {
+                refreshCalls++;
+                await Future<void>.delayed(const Duration(milliseconds: 20));
+                token = 'tok_2';
+                return token;
+              },
+            ),
+          ),
+        );
+
+        final results = await Future.wait(<Future<Response<dynamic>>>[
+          dio.get<dynamic>(
+            '/p1',
+            options: Options(extra: <String, dynamic>{'withAuth': true}),
+          ),
+          dio.get<dynamic>(
+            '/p2',
+            options: Options(extra: <String, dynamic>{'withAuth': true}),
+          ),
+          dio.get<dynamic>(
+            '/p3',
+            options: Options(extra: <String, dynamic>{'withAuth': true}),
+          ),
+        ]);
+        expect(results.every((r) => r.statusCode == 200), isTrue);
+        expect(refreshCalls, 1);
+
+        // Unsafe POST without Idempotency-Key must NOT replay after 401.
+        token = 'tok_1';
+        await expectLater(
+          () => dio.post<dynamic>(
+            '/orders',
+            options: Options(extra: <String, dynamic>{'withAuth': true}),
+          ),
+          throwsA(isA<DioException>()),
+        );
+        expect(refreshCalls, 1);
+      },
+    );
+
+    test(
+      '[TC-NET-0071] LikeAuthInterceptor retries 429 using Retry-After',
+      () async {
+        var attempts = 0;
+        final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+        dio.httpClientAdapter = MockHttpClientAdapter((_, _, _) {
+          attempts++;
+          if (attempts == 1) {
+            return ResponseBody.fromString(
+              '{"error":"rate"}',
+              429,
+              headers: <String, List<String>>{
+                Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+                'retry-after': <String>['0'],
+              },
+            );
+          }
+          return MockHttpClientAdapter.jsonResponse(<String, dynamic>{
+            'ok': true,
+          });
+        });
+        dio.interceptors.add(
+          LikeSessionInterceptor(() => const LikeSessionScope()),
+        );
+        dio.interceptors.add(
+          LikeAuthInterceptor(
+            dio: dio,
+            retryPolicy: LikeRetryPolicy(random: () => 0.0),
+          ),
+        );
+
+        final res = await dio.get<dynamic>('/limited');
+        expect(res.statusCode, 200);
+        expect(attempts, 2);
+      },
+    );
+
+    test(
+      '[TC-NET-0072] LikeAuthInterceptor calls onLogout when refresh returns null',
+      () async {
+        var logoutCalls = 0;
+        final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+        dio.httpClientAdapter = MockHttpClientAdapter(
+          (_, _, _) => MockHttpClientAdapter.jsonResponse(<String, dynamic>{
+            'error': 'unauthorized',
+          }, statusCode: 401),
+        );
+        dio.interceptors.add(
+          LikeSessionInterceptor(() => const LikeSessionScope()),
+        );
+        dio.interceptors.add(
+          LikeAuthInterceptor(
+            dio: dio,
+            authConfig: TestFixtures.authConfig(
+              refreshToken: () async => null,
+              onLogout: ({int? statusCode, bool force = false}) {
+                logoutCalls++;
+              },
+            ),
+          ),
+        );
+
+        await expectLater(
+          () => dio.get<dynamic>(
+            '/private',
+            options: Options(extra: <String, dynamic>{'withAuth': true}),
+          ),
+          throwsA(isA<DioException>()),
+        );
+        expect(logoutCalls, 1);
+      },
+    );
+
+    test(
+      '[TC-NET-0088] LikeRetryInterceptor retries idempotent GET up to maxAutoRetries, skips POST',
+      () async {
+        LikeConstants.apply(
+          TestFixtures.defaultTestConfig().copyWith(
+            maxAutoRetries: 2,
+            retryDelays: const <int>[0, 0],
+          ),
+        );
+
+        var getAttempts = 0;
+        var postAttempts = 0;
+        final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+        dio.httpClientAdapter = MockHttpClientAdapter((options, _, _) {
+          if (options.method == 'GET') {
+            getAttempts++;
+            if (getAttempts < 3) {
+              throw DioException(
+                requestOptions: options,
+                type: DioExceptionType.connectionTimeout,
+              );
+            }
+            return MockHttpClientAdapter.jsonResponse(<String, dynamic>{
+              'ok': true,
+            });
+          }
+          postAttempts++;
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionTimeout,
+          );
+        });
+        dio.interceptors.add(
+          LikeRetryInterceptor(
+            dio: dio,
+            policy: LikeRetryPolicy(random: () => 0.0),
+          ),
+        );
+
+        final res = await dio.get<dynamic>('/retry');
+        expect(res.statusCode, 200);
+        expect(getAttempts, 3);
+
+        await expectLater(
+          () => dio.post<dynamic>('/no-retry'),
+          throwsA(isA<DioException>()),
+        );
+        expect(postAttempts, 1);
+      },
+    );
+
+    test(
+      '[TC-NET-0089] LikeRetryInterceptor aborts backoff when CancelToken cancels',
+      () async {
+        LikeConstants.apply(
+          TestFixtures.defaultTestConfig().copyWith(
+            maxAutoRetries: 3,
+            retryDelays: const <int>[2],
+          ),
+        );
+
+        var attempts = 0;
+        final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+        dio.httpClientAdapter = MockHttpClientAdapter((options, _, _) {
+          attempts++;
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionTimeout,
+          );
+        });
+        dio.interceptors.add(
+          LikeRetryInterceptor(
+            dio: dio,
+            policy: LikeRetryPolicy(random: () => 0.0),
+          ),
+        );
+
+        final ct = CancelToken();
+        Future<void>.delayed(const Duration(milliseconds: 50), ct.cancel);
+        await expectLater(
+          () => dio.get<dynamic>('/slow-retry', cancelToken: ct),
+          throwsA(isA<DioException>()),
+        );
+        expect(attempts, 1);
+      },
+    );
+  });
+}

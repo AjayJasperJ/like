@@ -363,7 +363,7 @@ class LikeConfig {
   /// The maximum number of network requests allowed to run at the exact same moment.
   final int maxInFlightRequests;
 
-  /// How many minutes session-stale RAM data is considered fresh before it expires.
+  /// How many seconds session-stale RAM data is considered fresh before it expires.
   final int sessionStaleTTL;
 
   /// How many days cached images are stored on native platforms before they are marked stale.

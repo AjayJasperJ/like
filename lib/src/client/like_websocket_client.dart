@@ -35,7 +35,7 @@ class LikeWebSocketClient {
   /// Optional callback invoked right after the socket connects so callers can
   /// send an in-band auth frame rather than passing credentials in the URL.
   final FutureOr<void> Function(LikeWebSocketClient client, String token)?
-      onConnectedAuth;
+  onConnectedAuth;
 
   /// Whether to append the resolved token to `?token=...` on the WebSocket URL.
   ///
@@ -52,6 +52,7 @@ class LikeWebSocketClient {
   final bool pauseWhenBackgrounded;
 
   WebSocket? _socket;
+  StreamSubscription<dynamic>? _socketSubscription;
   bool _isDisposed = false;
   bool _isPaused = false;
   Timer? _reconnectTimer;
@@ -129,13 +130,17 @@ class LikeWebSocketClient {
 
   /// Connects to the WebSocket server sequentially.
   Future<void> connect() async {
+    String? pendingAuthToken;
+    WebSocket? connectedSocket;
+
     await _lock.synchronized(() async {
       if (_isDisposed || _isPaused || _isConnecting || isConnected) return;
       _isConnecting = true;
 
       try {
         var connectionUrl = url;
-        final tokenSupplier = authConfig?.getToken ??
+        final tokenSupplier =
+            authConfig?.getToken ??
             getToken ??
             LikeConstants.current.authConfig?.getToken ??
             LikeAuthInterceptor.getToken;
@@ -151,7 +156,9 @@ class LikeWebSocketClient {
           }
         } else if (tokenSupplier != null) {
           resolvedToken = await tokenSupplier();
-          if (useQueryToken && resolvedToken != null && resolvedToken.isNotEmpty) {
+          if (useQueryToken &&
+              resolvedToken != null &&
+              resolvedToken.isNotEmpty) {
             final uri = Uri.parse(url);
             final params = Map<String, dynamic>.from(uri.queryParameters);
             params['token'] = resolvedToken;
@@ -162,7 +169,13 @@ class LikeWebSocketClient {
         final safeUrl = LikeRedaction.endpoint(connectionUrl);
         debugPrint('[LIKE WebSocket] Connecting to $safeUrl...');
         final socket = await WebSocket.connect(connectionUrl);
+        if (_isDisposed || _isPaused) {
+          await socket.close();
+          _isConnecting = false;
+          return;
+        }
         _socket = socket;
+        connectedSocket = socket;
         _isConnecting = false;
         _reconnectAttempts = 0;
 
@@ -170,7 +183,7 @@ class LikeWebSocketClient {
         if (onConnectedAuth != null &&
             resolvedToken != null &&
             resolvedToken.isNotEmpty) {
-          await onConnectedAuth!(this, resolvedToken);
+          pendingAuthToken = resolvedToken;
         }
       } catch (_) {
         _isConnecting = false;
@@ -178,6 +191,19 @@ class LikeWebSocketClient {
         _scheduleReconnect();
       }
     });
+
+    // Invoke onConnectedAuth outside _lock so callbacks can safely call send()
+    // without deadlocking on the non-reentrant lock (BUG-NET-0002).
+    if (pendingAuthToken != null &&
+        connectedSocket != null &&
+        !_isDisposed &&
+        _socket == connectedSocket) {
+      try {
+        await onConnectedAuth!(this, pendingAuthToken!);
+      } catch (e) {
+        debugPrint('[LIKE WebSocket] onConnectedAuth failed: $e');
+      }
+    }
   }
 
   /// Disconnects from the WebSocket server sequentially.
@@ -189,18 +215,25 @@ class LikeWebSocketClient {
         debugPrint('[LIKE WebSocket] Closing connection...');
         final socket = _socket!;
         _socket = null;
+        await _socketSubscription?.cancel();
+        _socketSubscription = null;
         await socket.close();
-        _connectionController.add(false);
+        if (!_connectionController.isClosed) {
+          _connectionController.add(false);
+        }
       }
     });
   }
 
   void _onConnected(WebSocket socket) {
     debugPrint('[LIKE WebSocket] Connected successfully.');
-    _connectionController.add(true);
+    if (!_isDisposed && !_connectionController.isClosed) {
+      _connectionController.add(true);
+    }
     _startHeartbeat();
 
-    socket.listen(
+    _socketSubscription?.cancel();
+    _socketSubscription = socket.listen(
       (rawData) {
         _handleIncomingMessage(rawData);
       },
@@ -216,8 +249,10 @@ class LikeWebSocketClient {
   }
 
   void _handleIncomingMessage(dynamic rawData) {
+    if (_isDisposed || _messageController.isClosed) return;
     try {
       final decoded = jsonDecode(rawData.toString());
+      if (_isDisposed || _messageController.isClosed) return;
       _messageController.add(decoded);
 
       // Extract endpoint path and data to publish to the LikePipeline
@@ -239,7 +274,9 @@ class LikeWebSocketClient {
       }
     } catch (e) {
       // If it's not JSON, broadcast raw data
-      _messageController.add(rawData);
+      if (!_isDisposed && !_messageController.isClosed) {
+        _messageController.add(rawData);
+      }
     }
   }
 
@@ -257,7 +294,9 @@ class LikeWebSocketClient {
       if (_socket == socket) {
         _socket = null;
         _pingTimer?.cancel();
-        _connectionController.add(false);
+        if (!_isDisposed && !_connectionController.isClosed) {
+          _connectionController.add(false);
+        }
         _scheduleReconnect();
       }
     });
@@ -274,7 +313,9 @@ class LikeWebSocketClient {
     _reconnectAttempts++;
     final baseMs = reconnectInterval.inMilliseconds * (1 << exponent);
     final cappedMs = min(baseMs, maxReconnectInterval.inMilliseconds);
-    final jitterMs = cappedMs > 0 ? _random.nextInt((cappedMs * 0.2).round() + 1) : 0;
+    final jitterMs = cappedMs > 0
+        ? _random.nextInt((cappedMs * 0.2).round() + 1)
+        : 0;
     _reconnectTimer = Timer(Duration(milliseconds: cappedMs + jitterMs), () {
       connect();
     });
@@ -304,11 +345,15 @@ class LikeWebSocketClient {
       }
       _reconnectTimer?.cancel();
       _pingTimer?.cancel();
+      await _socketSubscription?.cancel();
+      _socketSubscription = null;
       if (_socket != null) {
         final socket = _socket!;
         _socket = null;
         await socket.close();
-        _connectionController.add(false);
+        if (!_connectionController.isClosed) {
+          _connectionController.add(false);
+        }
       }
       await _messageController.close();
       await _connectionController.close();
