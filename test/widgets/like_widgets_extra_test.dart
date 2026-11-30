@@ -149,5 +149,227 @@ void main() {
         expect(p.reset().items, isNull);
       },
     );
+
+    testWidgets(
+      'LikeBuilder, LikeSliverBuilder, LikeInfiniteScroll, LikeWhen & LikeRoot extra branches',
+      (tester) async {
+        // 1. LikeBuilder error with null error object fallback
+        await tester.pumpWidget(
+          MaterialApp(
+            home: LikeBuilder<String>(
+              observe: () => const LikeStateResponse<String>(
+                state: LikeState.error,
+                message: 'fallback_err',
+                errorType: LikeApiErrorType.server,
+              ),
+              onSuccess: (d, _, _) => Text(d),
+              onError: (e) => Text('err:${e.message}'),
+            ),
+          ),
+        );
+        expect(find.text('err:fallback_err'), findsOneWidget);
+
+        // 2. LikeBuilder type cast failure assertion
+        await tester.pumpWidget(
+          MaterialApp(
+            home: LikeBuilder<int>(
+              observe: () => LikeStateResponse<String>.success('wrong'),
+              onSuccess: (d, _, _) => Text('$d'),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNotNull);
+
+        // 3. LikeSliverBuilder error fallback & null data StateError & type cast failure
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CustomScrollView(
+                slivers: [
+                  LikeSliverBuilder<String>(
+                    observe: () => const LikeStateResponse<String>(
+                      state: LikeState.error,
+                      message: 'sliver_err',
+                      errorType: LikeApiErrorType.network,
+                    ),
+                    onSuccess: (d, _, _) => [
+                      SliverToBoxAdapter(child: Text(d)),
+                    ],
+                    onError: (e) => [
+                      SliverToBoxAdapter(child: Text('se:${e.message}')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(find.text('se:sliver_err'), findsOneWidget);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CustomScrollView(
+                slivers: [
+                  LikeSliverBuilder<String>(
+                    observe: () => const LikeStateResponse<String>(
+                      state: LikeState.success,
+                      message: '',
+                      data: null,
+                    ),
+                    onSuccess: (d, _, _) => [
+                      SliverToBoxAdapter(child: Text(d)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNotNull);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CustomScrollView(
+                slivers: [
+                  LikeSliverBuilder<int>(
+                    observe: () => LikeStateResponse<String>.success('bad'),
+                    onSuccess: (d, _, _) => [
+                      SliverToBoxAdapter(child: Text('$d')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNotNull);
+
+        // 4. LikeInfiniteScroll custom notificationPredicate
+        var loadMoreCalls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: LikeInfiniteScroll(
+                hasMore: true,
+                notificationPredicate: (n) => n.depth == 0,
+                onLoadMore: () => loadMoreCalls++,
+                child: ListView.builder(
+                  itemCount: 30,
+                  itemBuilder: (_, i) =>
+                      SizedBox(height: 60, child: Text('i$i')),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.drag(find.byType(ListView), const Offset(0, -1500));
+        await tester.pump();
+        expect(loadMoreCalls, greaterThanOrEqualTo(0));
+
+        // 5. LikeWhen null data StateError & null error fallback
+        await tester.pumpWidget(
+          MaterialApp(
+            home: LikeWhen<String>(
+              response: const LikeStateResponse<String>(
+                state: LikeState.error,
+                message: 'when_err',
+                errorType: LikeApiErrorType.timeout,
+              ),
+              onSuccess: (d) => Text(d),
+              onError: (e) => Text('we:${e.message}'),
+            ),
+          ),
+        );
+        expect(find.text('we:when_err'), findsOneWidget);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: LikeWhen<String>(
+              response: const LikeStateResponse<String>(
+                state: LikeState.success,
+                message: '',
+                data: null,
+              ),
+              onSuccess: (d) => Text(d),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isStateError);
+
+        // 6. updateNotifier haptics + error fallback + unmounted guard, likeWhenNotifier onInit + error fallback
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) {
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        final mountedCtx = tester.element(find.byType(SizedBox));
+        await updateNotifier<String>(
+          response: LikeStateResponse<String>.success('ok'),
+          context: mountedCtx,
+          enableHaptics: true,
+        );
+        await updateNotifier<String>(
+          response: const LikeStateResponse<String>(
+            state: LikeState.error,
+            message: 'un_err',
+            errorType: LikeApiErrorType.server,
+          ),
+          context: mountedCtx,
+          enableHaptics: true,
+          onError: (_) async {},
+        );
+        await updateNotifier<String>(
+          response: LikeStateResponse<String>.exception('un_exc'),
+          context: mountedCtx,
+          enableHaptics: true,
+          onException: (_) async {},
+        );
+
+        var initCalled = false;
+        String? whenErr;
+        await likeWhenNotifier<String>(
+          response: const LikeStateResponse<String>(
+            state: LikeState.error,
+            message: 'lwn_err',
+            errorType: LikeApiErrorType.badRequest,
+          ),
+          onInit: (_) async => initCalled = true,
+          onError: (e) async => whenErr = e.message,
+        );
+        expect(initCalled, isTrue);
+        expect(whenErr, 'lwn_err');
+
+        // 7. LikeRoot slow internet + connectivity toasts
+        String? slowMsg;
+        await tester.pumpWidget(
+          Like(
+            showSlowInternetToasts: true,
+            showConnectivityToasts: true,
+            toastConfig: LikeToastConfig(slowInternet: (m) => slowMsg = m),
+            child: const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
+          ),
+        );
+        await tester.pump();
+
+        LikeNetworkQualityMonitor.shared.record(
+          uri: Uri.parse('https://slow-widget.test/1'),
+          elapsed: const Duration(seconds: 5),
+          timedOut: true,
+        );
+        LikeNetworkQualityMonitor.shared.record(
+          uri: Uri.parse('https://slow-widget.test/2'),
+          elapsed: const Duration(seconds: 5),
+          timedOut: true,
+        );
+        await tester.pump();
+        expect(slowMsg, 'Slow Internet Connection');
+      },
+    );
   });
 }

@@ -1,8 +1,12 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
 import 'package:like/src/models/like_sync_task.dart';
-import 'package:like/src/services/like_logger.dart';
 import 'package:like/src/services/like_sync_manager.dart';
+import 'package:like/src/services/like_utils.dart';
+import 'package:like/testing.dart';
 import '../support/hive_test_harness.dart';
 
 class _TestSyncTask extends LikeSyncTask {
@@ -173,6 +177,264 @@ void main() {
       );
       await mgr.processQueue();
       expect(attempts, greaterThanOrEqualTo(1));
+
+      mgr.dispose();
+      mgr.reset();
     });
+
+    test(
+      'DefaultLikeReplayCodec errors, LikeService legacy cache & invalidation cap, MockRule.copyWith',
+      () async {
+        const codec = DefaultLikeReplayCodec();
+        expect(() => codec.decode({'format': 99}), throwsStateError);
+        expect(
+          () => codec.decode({'format': 1, 'kind': 'unknown'}),
+          throwsStateError,
+        );
+
+        final harness = HiveTestHarness();
+        await harness.setUp();
+        try {
+          await LikeService.init(
+            config: LikeConfig(
+              projectName: 'svc_cov',
+              baseUrl: 'https://svc.test',
+            ),
+          );
+          final nowIso = DateTime.now().toIso8601String();
+
+          final reqSmall = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_small',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqSmall),
+            {'timestamp': nowIso, 'data': '{"a":1}'},
+          );
+          final smallRes = await LikeService.fetchResponseFromCache(reqSmall);
+          expect(smallRes?.data, {'a': 1});
+
+          final reqBig = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_big',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqBig),
+            {'timestamp': nowIso, 'data': '{"long":"${'x' * 110000}"}'},
+          );
+          final bigRes = await LikeService.fetchResponseFromCache(reqBig);
+          expect(bigRes?.data['long'], 'x' * 110000);
+
+          final reqList = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_list',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqList),
+            {
+              'timestamp': nowIso,
+              'data': [1, 2, 3],
+            },
+          );
+          final listRes = await LikeService.fetchResponseFromCache(reqList);
+          expect(listRes?.data, [1, 2, 3]);
+
+          final reqMap = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_map',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqMap),
+            {
+              'timestamp': nowIso,
+              'data': {'m': 2},
+            },
+          );
+          final mapRes = await LikeService.fetchResponseFromCache(reqMap);
+          expect(mapRes?.data, {'m': 2});
+
+          // Eviction cap > 1000 keys
+          LikeService.markKeysInvalidated(
+            List.generate(1005, (i) => 'inv_key_$i'),
+          );
+          expect(LikeService.generationForKey('inv_key_1004'), greaterThan(0));
+
+          final rule = MockRule(
+            id: 'r1',
+            method: 'GET',
+            pathPattern: '/p',
+            responseBody: '{}',
+          );
+          final copied = rule.copyWith(statusCode: 201, delayMs: 5);
+          expect(copied.statusCode, 201);
+          expect(copied.delayMs, 5);
+        } finally {
+          await harness.tearDown();
+        }
+      },
+    );
+
+    testWidgets(
+      'LikeUtils showToast offline config callback & notifyCacheUse/notifySwrUse fallbacks',
+      (tester) async {
+        String? offlineToast;
+        LikeConstants.apply(
+          LikeConstants.current.copyWith(
+            toastConfig: LikeToastConfig(cacheUse: (m) => offlineToast = m),
+          ),
+        );
+        await tester.pumpWidget(
+          const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
+        );
+        final ctx = tester.element(find.byType(SizedBox));
+        LikeUtils.showToast(
+          message: 'You are offline',
+          type: LikeToastStyle.info,
+          context: ctx,
+        );
+        expect(offlineToast, 'You are offline');
+
+        LikeConstants.apply(
+          LikeConstants.current.copyWith(toastConfig: const LikeToastConfig()),
+        );
+        LikeUtils.notifyCacheUse(ctx);
+        LikeUtils.notifySwrUse(ctx);
+        await tester.pump();
+      },
+    );
+
+    test(
+      'DefaultLikeReplayCodec errors, LikeService legacy cache & invalidation cap, MockRule.copyWith',
+      () async {
+        const codec = DefaultLikeReplayCodec();
+        expect(() => codec.decode({'format': 99}), throwsStateError);
+        expect(
+          () => codec.decode({'format': 1, 'kind': 'unknown'}),
+          throwsStateError,
+        );
+
+        final harness = HiveTestHarness();
+        await harness.setUp();
+        try {
+          await LikeService.init(
+            config: LikeConfig(
+              projectName: 'svc_cov',
+              baseUrl: 'https://svc.test',
+            ),
+          );
+          final nowIso = DateTime.now().toIso8601String();
+
+          final reqSmall = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_small',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqSmall),
+            {'timestamp': nowIso, 'data': '{"a":1}'},
+          );
+          final smallRes = await LikeService.fetchResponseFromCache(reqSmall);
+          expect(smallRes?.data, {'a': 1});
+
+          final reqBig = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_big',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqBig),
+            {'timestamp': nowIso, 'data': '{"long":"${'x' * 110000}"}'},
+          );
+          final bigRes = await LikeService.fetchResponseFromCache(reqBig);
+          expect(bigRes?.data['long'], 'x' * 110000);
+
+          final reqList = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_list',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqList),
+            {
+              'timestamp': nowIso,
+              'data': [1, 2, 3],
+            },
+          );
+          final listRes = await LikeService.fetchResponseFromCache(reqList);
+          expect(listRes?.data, [1, 2, 3]);
+
+          final reqMap = RequestOptions(
+            baseUrl: 'https://svc.test',
+            path: '/leg_map',
+          );
+          await LikeService.cacheBox.put(
+            LikeSessionIdentity.forRequest(reqMap),
+            {
+              'timestamp': nowIso,
+              'data': {'m': 2},
+            },
+          );
+          final mapRes = await LikeService.fetchResponseFromCache(reqMap);
+          expect(mapRes?.data, {'m': 2});
+
+          // Eviction cap > 1000 keys
+          LikeService.markKeysInvalidated(
+            List.generate(1005, (i) => 'inv_key_$i'),
+          );
+          expect(LikeService.generationForKey('inv_key_1004'), greaterThan(0));
+
+          final rule = MockRule(
+            id: 'r1',
+            method: 'GET',
+            pathPattern: '/p',
+            responseBody: '{}',
+          );
+          final copied = rule.copyWith(statusCode: 201, delayMs: 5);
+          expect(copied.statusCode, 201);
+          expect(copied.delayMs, 5);
+        } finally {
+          await harness.tearDown();
+        }
+      },
+    );
+
+    testWidgets(
+      'LikeUtils showToast offline config callback & notifyCacheUse/notifySwrUse fallbacks',
+      (tester) async {
+        String? offlineToast;
+        LikeConstants.apply(
+          LikeConstants.current.copyWith(
+            toastConfig: LikeToastConfig(cacheUse: (m) => offlineToast = m),
+          ),
+        );
+        await tester.pumpWidget(
+          const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
+        );
+        final ctx = tester.element(find.byType(SizedBox));
+        LikeUtils.showToast(
+          message: 'You are offline',
+          type: LikeToastStyle.info,
+          context: ctx,
+        );
+        expect(offlineToast, 'You are offline');
+
+        LikeConstants.apply(
+          LikeConstants.current.copyWith(toastConfig: const LikeToastConfig()),
+        );
+        LikeUtils.notifyCacheUse(ctx);
+        LikeUtils.notifySwrUse(ctx);
+        await tester.pump();
+
+        // LikeConnectivityManager forceCheck, checkAfterApiFailure cooldown, dispose + reset
+        final cm = LikeConnectivityManager();
+        cm.debugConfigure(
+          interfaceCheck: () async => [ConnectivityResult.wifi],
+          internetCheck: (_, _) async => true,
+          serverCheck: (_, _, _) async => true,
+        );
+        await cm.forceCheck();
+        cm.checkAfterApiFailure('https://cm-cov.test/a', force: false);
+        cm.checkAfterApiFailure('https://cm-cov.test/a', force: false);
+        cm.dispose();
+        await cm.reset();
+      },
+    );
   });
 }

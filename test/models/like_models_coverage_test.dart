@@ -129,7 +129,7 @@ void main() {
           'cached:false:true:false',
         );
 
-        final nullDataSuccess = LikeStateResponse<String>(
+        const nullDataSuccess = LikeStateResponse<String>(
           state: LikeState.success,
           message: 'ok',
         );
@@ -261,7 +261,7 @@ void main() {
 
         final cursor1 = LikePaginatedResponse<int>.idle(pageSize: 2)
             .applyCursorPayload(
-              payload: PaginationTool<int>(
+              payload: const PaginationTool<int>(
                 listData: [1, 2],
                 cursor: 'c0',
                 nextCursor: 'c1',

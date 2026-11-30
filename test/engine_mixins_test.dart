@@ -259,5 +259,72 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'LikeScreenMixin visibility, connectivity checks, rebuildOnConnectivityChange & deferRecoveryUntilVisible=false',
+      (tester) async {
+        final key = GlobalKey<_DefaultScreenState>();
+        await tester.pumpWidget(
+          MaterialApp(
+            navigatorObservers: <NavigatorObserver>[likeRouteObserver],
+            home: _DefaultScreen(key: key),
+          ),
+        );
+        final st = key.currentState!;
+        expect(st.isOnline, isTrue);
+        expect(st.isInternetConnected, isTrue);
+        expect(st.isServerAvailable, isTrue);
+
+        st.notifyVisibility(false);
+        await tester.pump();
+        st.notifyVisibility(true);
+        await tester.pump();
+
+        await st.checkConnectivity(force: true);
+        await st.checkServerReachability(TestFixtures.baseUrl, force: true);
+
+        LikeConnectivityManager().debugConfigure(
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.none,
+          ],
+          internetCheck: (_, _) async => false,
+          serverCheck: (_, _, _) async => false,
+        );
+        await st.checkServerReachability(TestFixtures.baseUrl, force: true);
+        await tester.pump();
+
+        LikeConnectivityManager().debugConfigure(
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
+          internetCheck: (_, _) async => true,
+          serverCheck: (_, _, _) async => true,
+        );
+        await st.checkServerReachability(TestFixtures.baseUrl, force: true);
+        await tester.pump();
+
+        st.didPop();
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
   });
+}
+
+class _DefaultScreen extends StatefulWidget {
+  const _DefaultScreen({super.key});
+
+  @override
+  State<_DefaultScreen> createState() => _DefaultScreenState();
+}
+
+class _DefaultScreenState extends State<_DefaultScreen>
+    with LikeScreenMixin<_DefaultScreen> {
+  @override
+  bool get rebuildOnConnectivityChange => true;
+
+  @override
+  bool get deferRecoveryUntilVisible => false;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(width: 10, height: 10);
 }

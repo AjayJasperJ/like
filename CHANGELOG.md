@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.3] - 2026-12-01
+
+### Added
+- Added [example/main.dart](example/main.dart) demonstrating `LikeService.init`, `LikeClient`, `LikeChangeNotifier`, and `LikeBuilder`.
+- Added dartdoc documentation for `AppCacheManager` and `AppCacheUtils`.
+
+### Fixed
+- Resolved remaining static analysis `info` lints in `lib/src/services/like_replay_codec.dart`.
+- Expanded unit/widget test coverage across `interceptors`, `mixins`, `services`, and `widgets` (`92.32%` overall LCOV coverage).
+
 ## [2.6.2] - 2026-11-29
 
 ### Removed

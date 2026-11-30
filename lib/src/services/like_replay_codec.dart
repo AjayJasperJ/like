@@ -21,8 +21,9 @@ class DefaultLikeReplayCodec implements LikeReplayCodec {
         final bytes = BytesBuilder(copy: false);
         await for (final chunk in part.value.clone().finalize()) {
           total += chunk.length;
-          if (total > maximumBytes)
+          if (total > maximumBytes) {
             throw StateError('Offline upload exceeds byte limit');
+          }
           bytes.add(chunk);
         }
         files.add({
@@ -47,8 +48,9 @@ class DefaultLikeReplayCodec implements LikeReplayCodec {
         value is String ||
         value is num ||
         value is bool ||
-        value is Uint8List)
+        value is Uint8List) {
       return value;
+    }
     if (value is List) return value.map(_value).toList();
     if (value is Map && value.keys.every((key) => key is String)) {
       return value.map((key, item) => MapEntry(key as String, _value(item)));
@@ -60,11 +62,13 @@ class DefaultLikeReplayCodec implements LikeReplayCodec {
 
   @override
   Object? decode(Map body) {
-    if (body['format'] != 1)
+    if (body['format'] != 1) {
       throw StateError('Unsupported offline body format');
+    }
     if (body['kind'] == 'value') return _value(body['value']);
-    if (body['kind'] != 'multipart')
+    if (body['kind'] != 'multipart') {
       throw StateError('Unsupported offline body kind');
+    }
     final form = FormData();
     for (final field in body['fields'] as List) {
       form.fields.add(MapEntry(field[0] as String, field[1] as String));

@@ -166,6 +166,105 @@ void main() {
 
         vm.toInitState('r1', 'cleared');
         expect(vm.getResponseByKey<String>('r1').isIdle, isTrue);
+
+        // getPaginatedResponseByKey after toInitState preserves idle message
+        vm.toInitState('p1', 'pag_cleared');
+        expect(
+          vm.getPaginatedResponseByKey<String>('p1').response.message,
+          'pag_cleared',
+        );
+
+        // Paginated error, cancelled, LikeStateResponse error, Dio cancel, and exception branches
+        var pag = LikePaginatedResponse<int>.idle(pageSize: 2);
+        pag = await vm.paginatedFetcher<int>(
+          state: pag,
+          onUpdate: (n) => pag = n,
+          key: 'pf_1',
+          action: (_) async => LikeApiResult<List<int>>.error(
+            LikeError(message: 'stop', type: LikeApiErrorType.cancelled),
+          ),
+        );
+        expect(pag.isIdle, isTrue);
+
+        pag = await vm.paginatedFetcher<int>(
+          state: pag,
+          onUpdate: (n) => pag = n,
+          key: 'pf_1',
+          action: (_) async => LikeStateResponse<List<int>>.error(
+            LikeError(message: 'sr_err', type: LikeApiErrorType.server),
+          ),
+        );
+        expect(pag.isError, isTrue);
+
+        pag = await vm.paginatedFetcher<int>(
+          state: pag,
+          onUpdate: (n) => pag = n,
+          key: 'pf_1',
+          action: (_) async => LikeStateResponse<List<int>>.error(
+            LikeError(message: 'sr_cancel', type: LikeApiErrorType.cancelled),
+          ),
+        );
+        expect(pag.isError, isTrue);
+
+        pag = await vm.paginatedFetcher<int>(
+          state: pag,
+          onUpdate: (n) => pag = n,
+          key: 'pf_1',
+          action: (_) async => throw DioException.requestCancelled(
+            requestOptions: RequestOptions(path: '/pag'),
+            reason: 'user',
+          ),
+        );
+        expect(pag.isError, isTrue);
+
+        pag = await vm.paginatedFetcher<int>(
+          state: pag,
+          onUpdate: (n) => pag = n,
+          key: 'pf_1',
+          action: (_) async => throw StateError('pag_boom'),
+        );
+        expect(pag.isException, isTrue);
+
+        // fetcher branches: skip, disableRequestCancellation, refreshing/loading fallback, cancelled result, post-dispose
+        var fSnap = LikeStateResponse<String>.success('cached');
+        final skipped = await vm.fetcher<String>(
+          key: 'f_skip',
+          ars: const LikeARS(skip: true),
+          previousState: fSnap,
+          onUpdate: (n) => fSnap = n,
+          action: (_, _) async => LikeStateResponse<String>.success('new'),
+        );
+        expect(skipped.data, 'cached');
+
+        final cancelledRes = await vm.fetcher<String>(
+          key: 'f_cancel',
+          ars: const LikeARS(refresh: true),
+          disableRequestCancellation: true,
+          previousState: LikeStateResponse<String>.refreshing('prev_ref'),
+          onUpdate: (n) => fSnap = n,
+          action: (_, _) async => LikeStateResponse<String>.error(
+            LikeError(message: 'c', type: LikeApiErrorType.cancelled),
+          ),
+        );
+        expect(cancelledRes.data, 'prev_ref');
+
+        final loadingCancel = await vm.fetcher<String>(
+          key: 'f_lcancel',
+          previousState: LikeStateResponse<String>.loading(),
+          onUpdate: (n) => fSnap = n,
+          action: (_, _) async => LikeStateResponse<String>.error(
+            LikeError(message: 'c', type: LikeApiErrorType.cancelled),
+          ),
+        );
+        expect(loadingCancel.isIdle, isTrue);
+
+        vm.dispose();
+        final postDispose = await vm.fetcher<String>(
+          key: 'after',
+          onUpdate: (_) {},
+          action: (_, _) async => LikeStateResponse<String>.success('nope'),
+        );
+        expect(postDispose.isIdle, isTrue);
       },
     );
   });

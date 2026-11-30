@@ -9,6 +9,7 @@ import 'package:like/src/services/internal/like_io_stub.dart'
     if (dart.library.io) 'dart:io'
     as io;
 
+/// Persistent image cache manager backed by `flutter_cache_manager`.
 class AppCacheManager extends CacheManager {
   /// Version 2 stores ordinary image files. The namespace change prevents
   /// metadata from the former on-disk format from being read as image bytes;
@@ -18,9 +19,11 @@ class AppCacheManager extends CacheManager {
 
   static AppCacheManager? _instance;
 
+  /// Resets the cached singleton instance for testing.
   @visibleForTesting
   static void reset() => _instance = null;
 
+  /// Returns the shared [AppCacheManager] singleton instance.
   factory AppCacheManager() {
     return _instance ??= AppCacheManager._internal();
   }
@@ -189,6 +192,7 @@ class AppCacheManager extends CacheManager {
   }
 }
 
+/// Utilities for normalizing image cache URLs and keys.
 class AppCacheUtils {
   /// Normalizes a URL for caching by removing dynamic parameters (like timestamps or cache-busters)
   /// while preserving access tokens, API keys, and auth signatures required for image access.

@@ -8,16 +8,11 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/like.dart';
 import 'package:like/testing.dart';
 import 'package:like/src/client/internal/like_helpers.dart';
 import 'package:like/src/client/internal/like_mapper.dart';
 import 'package:like/src/client/internal/like_registry.dart';
-import 'package:like/src/client/like_client_factory.dart';
-import 'package:like/src/client/like_error_handler.dart';
-import 'package:like/src/client/like_request_registry.dart';
 import 'package:like/src/client/like_ssl_io.dart';
-import 'package:like/src/services/like_pipeline.dart';
 import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';
 
@@ -391,9 +386,9 @@ void main() {
           await client.get(
             'relative-path',
             withAuth: true,
-            requestConfig: LikeRequestConfig(
+            requestConfig: const LikeRequestConfig(
               unpacker: DefaultLikeUnpacker(),
-              retryDelays: const [1],
+              retryDelays: [1],
               idempotencyKey: 'idem_1',
             ),
           );
@@ -600,7 +595,7 @@ void main() {
 
             // LikeErrorHandler TypeError & DioException with response
             try {
-              final dynamic x = 'not_an_int';
+              const dynamic x = 'not_an_int';
               // ignore: unused_local_variable
               final int y = x as int;
             } catch (e) {
@@ -730,8 +725,9 @@ void main() {
               _,
             ) {
               swrN++;
-              if (swrN == 1)
+              if (swrN == 1) {
                 return MockHttpClientAdapter.jsonResponse({'v': 1});
+              }
               throw StateError('non_dio_swr');
             });
             await client.get(

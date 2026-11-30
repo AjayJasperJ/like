@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
 import 'package:like/src/services/like_pipeline.dart';
+import 'package:like/src/services/like_sync_manager.dart';
 
 class _TestStateNotifier extends ChangeNotifier with LikeStateMixin {
   LikeStateResponse<String> state1 = LikeStateResponse.idle();
@@ -87,6 +88,7 @@ void main() {
         LikeClient().notifySync('/items', {'page': 1});
         LikeClient().notifyRefresh('reconnected');
         await Future<void>.delayed(const Duration(milliseconds: 30));
+        await LikeSyncManager().processQueue();
         expect(n.autoRefreshPaths, contains('/items/42'));
 
         // Cancelled result reverts to fallback
@@ -172,7 +174,7 @@ void main() {
           pageSize: 2,
           page: 1,
           action: (page, limit, ct) async => LikeApiResult.success(
-            PaginationTool<int>(listData: [1, 2], totalPages: 2),
+            const PaginationTool<int>(listData: [1, 2], totalPages: 2),
           ),
         );
         expect(page1.items, [1, 2]);
