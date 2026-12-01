@@ -261,7 +261,7 @@ void main() {
     );
 
     testWidgets(
-      'LikeScreenMixin visibility, connectivity checks, rebuildOnConnectivityChange & deferRecoveryUntilVisible=false',
+      'LikeScreenMixin visibility, connectivity checks, onlineListenable & deferRecoveryUntilVisible=false',
       (tester) async {
         final key = GlobalKey<_DefaultScreenState>();
         await tester.pumpWidget(
@@ -271,17 +271,23 @@ void main() {
           ),
         );
         final st = key.currentState!;
-        expect(st.isOnline, isTrue);
-        expect(st.isInternetConnected, isTrue);
-        expect(st.isServerAvailable, isTrue);
+        final LikeScreenController controller = st;
+        expect(controller.isOnline, isTrue);
+        expect(controller.isInternetConnected, isTrue);
+        expect(controller.isServerAvailable, isTrue);
+        expect(controller.onlineListenable.value, isTrue);
+        expect(find.text('online'), findsOneWidget);
 
-        st.notifyVisibility(false);
+        controller.notifyVisibility(false);
         await tester.pump();
-        st.notifyVisibility(true);
+        controller.notifyVisibility(true);
         await tester.pump();
 
-        await st.checkConnectivity(force: true);
-        await st.checkServerReachability(TestFixtures.baseUrl, force: true);
+        await controller.checkConnectivity(force: true);
+        await controller.checkServerReachability(
+          TestFixtures.baseUrl,
+          force: true,
+        );
 
         LikeConnectivityManager().debugConfigure(
           interfaceCheck: () async => <ConnectivityResult>[
@@ -292,6 +298,9 @@ void main() {
         );
         await st.checkServerReachability(TestFixtures.baseUrl, force: true);
         await tester.pump();
+        await tester.pump();
+        expect(st.onlineListenable.value, isFalse);
+        expect(find.text('offline'), findsOneWidget);
 
         LikeConnectivityManager().debugConfigure(
           interfaceCheck: () async => <ConnectivityResult>[
@@ -302,12 +311,96 @@ void main() {
         );
         await st.checkServerReachability(TestFixtures.baseUrl, force: true);
         await tester.pump();
+        await tester.pump();
+        expect(st.onlineListenable.value, isTrue);
+        expect(find.text('online'), findsOneWidget);
 
         st.didPop();
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
+
+    testWidgets(
+      'LikeScreenMixin tracks IndexedStack + TickerMode tab switches automatically',
+      (tester) async {
+        final tab0Events = <bool>[];
+        final tab1Events = <bool>[];
+        var activeIndex = 0;
+
+        await tester.pumpWidget(
+          StatefulBuilder(
+            builder: (context, setState) {
+              return MaterialApp(
+                home: Scaffold(
+                  body: Column(
+                    children: [
+                      TextButton(
+                        onPressed: () => setState(() => activeIndex = 1),
+                        child: const Text('go_tab_1'),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => activeIndex = 0),
+                        child: const Text('go_tab_0'),
+                      ),
+                      Expanded(
+                        child: IndexedStack(
+                          index: activeIndex,
+                          children: [
+                            TickerMode(
+                              enabled: activeIndex == 0,
+                              child: _TabScreen(onVis: tab0Events.add),
+                            ),
+                            TickerMode(
+                              enabled: activeIndex == 1,
+                              child: _TabScreen(onVis: tab1Events.add),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+        await tester.pump();
+        // Initial mount does not fire onVisibilityChanged(true) so initState()
+        // and onVisibilityChanged() do not trigger duplicate initial API calls.
+        expect(tab0Events, isEmpty);
+        expect(tab1Events, isEmpty);
+
+        await tester.tap(find.text('go_tab_1'));
+        await tester.pump();
+        await tester.pump();
+        expect(tab0Events, [false]);
+        expect(tab1Events, [true]);
+
+        await tester.tap(find.text('go_tab_0'));
+        await tester.pump();
+        await tester.pump();
+        expect(tab0Events, [false, true]);
+        expect(tab1Events, [true, false]);
+      },
+    );
   });
+}
+
+class _TabScreen extends StatefulWidget {
+  final ValueChanged<bool> onVis;
+  const _TabScreen({required this.onVis});
+
+  @override
+  State<_TabScreen> createState() => _TabScreenState();
+}
+
+class _TabScreenState extends State<_TabScreen>
+    with LikeScreenMixin<_TabScreen> {
+  @override
+  void onVisibilityChanged(bool visible) => widget.onVis(visible);
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(width: 20, height: 20);
 }
 
 class _DefaultScreen extends StatefulWidget {
@@ -320,11 +413,15 @@ class _DefaultScreen extends StatefulWidget {
 class _DefaultScreenState extends State<_DefaultScreen>
     with LikeScreenMixin<_DefaultScreen> {
   @override
-  bool get rebuildOnConnectivityChange => true;
-
-  @override
   bool get deferRecoveryUntilVisible => false;
 
   @override
-  Widget build(BuildContext context) => const SizedBox(width: 10, height: 10);
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: onlineListenable,
+      builder: (context, online, _) {
+        return Text(online ? 'online' : 'offline');
+      },
+    );
+  }
 }

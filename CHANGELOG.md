@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.4] - 2026-12-02
+
+### Added
+- **WebSocket Helpers on `LikeChangeNotifier`**: Added `connectSocket`, `sendSocket`, `disconnectSocket`, `isSocketConnected`, and `getSocket`, plus [documents/websocket_chat_guide.md](documents/websocket_chat_guide.md).
+- **`LikeScreenController` Interface**: Added `abstract interface class LikeScreenController` exposing only screen-level visibility/connectivity controls (`onlineListenable`, `isOnline`, `isInternetConnected`, `isServerAvailable`, `isCurrentlyVisible`, `notifyVisibility`, `checkConnectivity`, `checkServerReachability`).
+
+### Changed
+- **`LikeWebSocketClient`**: Added bounded offline queue (`maxPendingMessages`), `pongTimeout` watchdog, binary frame passthrough, and non-blocking `send()` during connect.
+- **`LikeScreenMixin`**:
+  - Added automatic `IndexedStack` + `TickerMode` visibility tracking in `didChangeDependencies()`.
+  - Replaced `setState` / `rebuildOnConnectivityChange` with `onlineListenable` (`ValueListenable<bool>`).
+  - Suppressed initial-mount `onVisibilityChanged(true)` so `initState()` and `onVisibilityChanged()` do not duplicate initial API calls.
+- **`LikeChangeNotifier`**: Optimized `keyedResponses`/`keyedPaginatedResponses` to `O(1)` using cached `UnmodifiableMapView` and `toInitState()` to `O(1)` auxiliary space via `Map.updateAll`.
+
 ## [2.6.3] - 2026-12-01
 
 ### Added

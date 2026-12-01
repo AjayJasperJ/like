@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:like/src/client/like_websocket_client.dart';
 import 'package:like/src/core/like_ars.dart';
+import 'package:like/src/core/like_auth_config.dart';
 import 'package:like/src/models/like_api_result.dart';
 import 'package:like/src/models/like_error.dart';
 import 'package:like/src/models/like_paginated_response.dart';
@@ -17,21 +20,26 @@ mixin LikeChangeNotifier on ChangeNotifier {
   final Map<Object, LikeStateResponse<dynamic>> _keyedResponses = {};
   final Map<Object, LikePaginatedResponse<dynamic>> _keyedPaginatedResponses =
       {};
+  late final Map<Object, LikeStateResponse<dynamic>> _keyedResponsesView =
+      UnmodifiableMapView(_keyedResponses);
+  late final Map<Object, LikePaginatedResponse<dynamic>>
+  _keyedPaginatedResponsesView = UnmodifiableMapView(_keyedPaginatedResponses);
   final Map<Object, CancelToken> _responseTokens = {};
+  final Map<Object, LikeWebSocketClient> _sockets = {};
+  final Map<Object, StreamSubscription<dynamic>> _socketMsgSubs = {};
+  final Map<Object, StreamSubscription<bool>> _socketConnSubs = {};
   bool _isDisposed = false;
 
   /// Read-only view of [LikeStateResponse] snapshots stored by key via
   /// [getResponseByKey], [setResponseByKey], or [fetchResponseByKey].
   Map<Object, LikeStateResponse<dynamic>> get keyedResponses =>
-      Map<Object, LikeStateResponse<dynamic>>.unmodifiable(_keyedResponses);
+      _keyedResponsesView;
 
   /// Read-only view of [LikePaginatedResponse] snapshots stored by key via
   /// [getPaginatedResponseByKey], [setPaginatedResponseByKey],
   /// [fetchPaginatedResponseByKey], or [fetchPaginatedCursorResponseByKey].
   Map<Object, LikePaginatedResponse<dynamic>> get keyedPaginatedResponses =>
-      Map<Object, LikePaginatedResponse<dynamic>>.unmodifiable(
-        _keyedPaginatedResponses,
-      );
+      _keyedPaginatedResponsesView;
 
   /// Returns the [LikeStateResponse<T>] associated with [key], initializing it
   /// with [initialValue] (or `LikeStateResponse<T>.idle()`) if absent.
@@ -105,14 +113,12 @@ mixin LikeChangeNotifier on ChangeNotifier {
       cancelTokenNow(_responseTokens.remove(key), message);
       cancelTokenNow(_responseTokens.remove((#paginated, key)), message);
     } else {
-      for (final k in _keyedResponses.keys.toList()) {
-        _keyedResponses[k] = LikeStateResponse<dynamic>.idle(message: message);
-      }
-      for (final k in _keyedPaginatedResponses.keys.toList()) {
-        _keyedPaginatedResponses[k] = _keyedPaginatedResponses[k]!.toInitState(
-          message: message,
-        );
-      }
+      _keyedResponses.updateAll(
+        (_, _) => LikeStateResponse<dynamic>.idle(message: message),
+      );
+      _keyedPaginatedResponses.updateAll(
+        (_, value) => value.toInitState(message: message),
+      );
       for (final token in _responseTokens.values) {
         cancelTokenNow(token, message);
       }
@@ -701,10 +707,114 @@ mixin LikeChangeNotifier on ChangeNotifier {
     );
   }
 
+  /// Whether the managed [LikeWebSocketClient] under [key] is currently open.
+  bool isSocketConnected([Object key = #defaultSocket]) =>
+      _sockets[key]?.isConnected ?? false;
+
+  /// Returns the managed [LikeWebSocketClient] for [key], if connected.
+  LikeWebSocketClient? getSocket([Object key = #defaultSocket]) =>
+      _sockets[key];
+
+  /// Connects and manages a [LikeWebSocketClient] under [key] (defaulting to
+  /// `#defaultSocket`), automatically cancelling subscriptions and disposing the
+  /// socket when this notifier is disposed.
+  Future<LikeWebSocketClient> connectSocket({
+    required String url,
+    Object key = #defaultSocket,
+    void Function(dynamic event)? onMessage,
+    void Function(bool connected)? onConnectionChange,
+    FutureOr<String?> Function()? getToken,
+    FutureOr<String?> Function()? authTicketSupplier,
+    FutureOr<void> Function(LikeWebSocketClient client, String token)?
+    onConnectedAuth,
+    bool useQueryToken = false,
+    LikeAuthConfig? authConfig,
+    Duration reconnectInterval = const Duration(seconds: 5),
+    Duration maxReconnectInterval = const Duration(seconds: 60),
+    int? maxReconnectAttempts,
+    Duration pingInterval = const Duration(seconds: 30),
+    String pingPayload = '{"type":"ping"}',
+    bool pauseWhenBackgrounded = true,
+    bool queueOfflineMessages = true,
+    int maxPendingMessages = 50,
+    Duration? pongTimeout,
+  }) async {
+    await disconnectSocket(key);
+    final client = LikeWebSocketClient(
+      url: url,
+      getToken: getToken,
+      authTicketSupplier: authTicketSupplier,
+      onConnectedAuth: onConnectedAuth,
+      useQueryToken: useQueryToken,
+      authConfig: authConfig,
+      reconnectInterval: reconnectInterval,
+      maxReconnectInterval: maxReconnectInterval,
+      maxReconnectAttempts: maxReconnectAttempts,
+      pingInterval: pingInterval,
+      pingPayload: pingPayload,
+      pauseWhenBackgrounded: pauseWhenBackgrounded,
+      queueOfflineMessages: queueOfflineMessages,
+      maxPendingMessages: maxPendingMessages,
+      pongTimeout: pongTimeout,
+    );
+
+    if (_isDisposed) {
+      client.dispose();
+      return client;
+    }
+
+    _sockets[key] = client;
+    _socketConnSubs[key] = client.connectionChanges.listen((connected) {
+      if (_isDisposed) return;
+      onConnectionChange?.call(connected);
+      notifyListeners();
+    });
+    if (onMessage != null) {
+      _socketMsgSubs[key] = client.messages.listen((event) {
+        if (_isDisposed) return;
+        onMessage(event);
+      });
+    }
+
+    await client.connect();
+    return client;
+  }
+
+  /// Sends [message] through the managed [LikeWebSocketClient] under [key].
+  Future<void> sendSocket(
+    dynamic message, {
+    Object key = #defaultSocket,
+  }) async {
+    await _sockets[key]?.send(message);
+  }
+
+  /// Disconnects and disposes the managed [LikeWebSocketClient] under [key].
+  Future<void> disconnectSocket([Object key = #defaultSocket]) async {
+    await _socketMsgSubs.remove(key)?.cancel();
+    await _socketConnSubs.remove(key)?.cancel();
+    final existing = _sockets.remove(key);
+    if (existing != null) {
+      existing.dispose();
+      if (!_isDisposed) notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     if (_isDisposed) return;
     _isDisposed = true;
+    for (final sub in _socketMsgSubs.values) {
+      sub.cancel();
+    }
+    _socketMsgSubs.clear();
+    for (final sub in _socketConnSubs.values) {
+      sub.cancel();
+    }
+    _socketConnSubs.clear();
+    for (final socket in _sockets.values) {
+      socket.dispose();
+    }
+    _sockets.clear();
     for (final token in _responseTokens.values) {
       cancelTokenNow(token, 'Provider disposed');
     }

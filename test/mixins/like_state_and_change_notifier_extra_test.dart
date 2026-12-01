@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -265,6 +268,50 @@ void main() {
           action: (_, _) async => LikeStateResponse<String>.success('nope'),
         );
         expect(postDispose.isIdle, isTrue);
+      },
+    );
+
+    test(
+      'LikeChangeNotifier connectSocket, sendSocket, isSocketConnected, disconnectSocket & dispose',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final receivedOnServer = <dynamic>[];
+        server.transform(WebSocketTransformer()).listen((ws) {
+          ws.listen((data) {
+            receivedOnServer.add(data);
+            ws.add('{"type":"chat","text":"echo"}');
+          });
+        });
+        addTearDown(() => server.close(force: true));
+
+        final vm = _FullChangeNotifier();
+        final receivedOnClient = <dynamic>[];
+        final connEvents = <bool>[];
+        final msgCompleter = Completer<void>();
+
+        await vm.connectSocket(
+          url: 'ws://${server.address.address}:${server.port}/ws',
+          pauseWhenBackgrounded: false,
+          onConnectionChange: connEvents.add,
+          onMessage: (event) {
+            receivedOnClient.add(event);
+            if (!msgCompleter.isCompleted) msgCompleter.complete();
+          },
+        );
+        expect(vm.isSocketConnected(), isTrue);
+        expect(vm.getSocket(), isNotNull);
+
+        await vm.sendSocket({'type': 'chat', 'text': 'hi'});
+        await msgCompleter.future.timeout(const Duration(seconds: 3));
+        expect(receivedOnServer, isNotEmpty);
+        expect(receivedOnClient.first, {'type': 'chat', 'text': 'echo'});
+        expect(connEvents, contains(true));
+
+        await vm.disconnectSocket();
+        expect(vm.isSocketConnected(), isFalse);
+        expect(vm.getSocket(), isNull);
+
+        vm.dispose();
       },
     );
   });

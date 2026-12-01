@@ -396,5 +396,68 @@ void main() {
         expect(closingClient.isConnected, isFalse);
       },
     );
+
+    test(
+      'LikeWebSocketClient buffers bounded offline messages, flushes on connect, handles binary frames & pongTimeout',
+      () async {
+        final server = await LoopbackWebSocketServer.start();
+        addTearDown(server.dispose);
+
+        // 1. Offline outbound queueing + maxPendingMessages cap + flush on connect
+        final client = LikeWebSocketClient(
+          url: server.wsUrl,
+          maxPendingMessages: 2,
+          pingInterval: const Duration(milliseconds: 40),
+          pongTimeout: const Duration(milliseconds: 50),
+          reconnectInterval: const Duration(milliseconds: 50),
+        );
+        addTearDown(client.dispose);
+
+        await client.send({'msg': 1});
+        await client.send({'msg': 2});
+        await client.send({'msg': 3}); // drops msg 1
+        expect(client.pendingMessageCount, 2);
+
+        final connEvents = <bool>[];
+        final sConn = client.connectionChanges.listen(connEvents.add);
+        addTearDown(sConn.cancel);
+
+        await client.connect();
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        expect(client.pendingMessageCount, 0);
+        expect(
+          server.receivedMessages,
+          containsAllInOrder(['{"msg":2}', '{"msg":3}']),
+        );
+
+        // 2. Pong timeout triggers disconnect when server stops sending frames
+        for (var i = 0; i < 40 && !connEvents.contains(false); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
+        expect(connEvents, containsAllInOrder([true, false]));
+
+        // 3. Binary frame passthrough
+        final binServer = await HttpServer.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+        );
+        binServer.transform(WebSocketTransformer()).listen((ws) {
+          ws.add(<int>[1, 2, 3, 4]);
+        });
+        addTearDown(() => binServer.close(force: true));
+
+        final binClient = LikeWebSocketClient(
+          url: 'ws://${binServer.address.address}:${binServer.port}/ws',
+        );
+        addTearDown(binClient.dispose);
+        final received = <dynamic>[];
+        final sMsg = binClient.messages.listen(received.add);
+        addTearDown(sMsg.cancel);
+
+        await binClient.connect();
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        expect(received.any((e) => e is List<int>), isTrue);
+      },
+    );
   });
 }

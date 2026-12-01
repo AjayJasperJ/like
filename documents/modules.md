@@ -2046,18 +2046,22 @@
 
 - **Top-Level Variables / Constants**:
   - `final RouteObserver<ModalRoute<void>> likeRouteObserver`
-- **Mixin**: `mixin LikeScreenMixin<T extends StatefulWidget> on State<T> implements RouteAware`
+- **Interface**: `abstract interface class LikeScreenController`
+  - Exposes `onlineListenable`, `isOnline`, `isInternetConnected`, `isServerAvailable`, `isCurrentlyVisible`, `notifyVisibility`, `checkConnectivity`, and `checkServerReachability`.
+- **Mixin**: `mixin LikeScreenMixin<T extends StatefulWidget> on State<T> implements RouteAware, LikeScreenController`
   - *Fields*:
     - `bool _isVisible`
+    - `bool _routeVisible`
+    - `bool _manualVisible`
+    - `bool _dependenciesReady`
+    - `ModalRoute<void>? _subscribedRoute`
     - `bool _isRecovering`
-    - `bool _focusRefetchScheduled`
-    - `bool _lastOnlineState`
+    - `final ValueNotifier<bool> _onlineNotifier`
     - `LikeConnectivityTransition? _pendingRestoration`
     - `StreamSubscription<bool>? _connectionSubscription`
     - `StreamSubscription<LikeConnectivityTransition>? _transitionSubscription`
   - *Getters / Setters*:
-    - `List<LikeEngine> get likeEngines`
-    - `bool get rebuildOnConnectivityChange`
+    - `ValueListenable<bool> get onlineListenable`
     - `bool get deferRecoveryUntilVisible`
     - `bool get isOnline`
     - `bool get isInternetConnected`

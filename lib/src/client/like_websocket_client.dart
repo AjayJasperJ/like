@@ -51,16 +51,33 @@ class LikeWebSocketClient {
   final String pingPayload;
   final bool pauseWhenBackgrounded;
 
+  /// Whether outbound [send] calls while disconnected/connecting are buffered
+  /// and flushed once connected.
+  final bool queueOfflineMessages;
+
+  /// Maximum number of buffered outbound messages when [queueOfflineMessages] is `true`.
+  final int maxPendingMessages;
+
+  /// Optional timeout after sending a ping; if no frame arrives within this
+  /// duration, the socket is treated as dead and reconnected.
+  final Duration? pongTimeout;
+
   WebSocket? _socket;
   StreamSubscription<dynamic>? _socketSubscription;
   bool _isDisposed = false;
   bool _isPaused = false;
   Timer? _reconnectTimer;
   Timer? _pingTimer;
+  Timer? _pongTimer;
+  DateTime? _lastFrameAt;
   bool _isConnecting = false;
   int _reconnectAttempts = 0;
   _WsLifecycleObserver? _lifecycleObserver;
   final Random _random = Random();
+  final List<dynamic> _pendingMessages = <dynamic>[];
+
+  /// Number of outbound messages currently buffered for send on reconnect.
+  int get pendingMessageCount => _pendingMessages.length;
 
   final Lock _lock = Lock();
   final _connectionController = StreamController<bool>.broadcast();
@@ -84,6 +101,9 @@ class LikeWebSocketClient {
     this.pingInterval = const Duration(seconds: 30),
     this.pingPayload = '{"type":"ping"}',
     this.pauseWhenBackgrounded = true,
+    this.queueOfflineMessages = true,
+    this.maxPendingMessages = 50,
+    this.pongTimeout,
   }) {
     if (pauseWhenBackgrounded) {
       try {
@@ -204,12 +224,17 @@ class LikeWebSocketClient {
         debugPrint('[LIKE WebSocket] onConnectedAuth failed: $e');
       }
     }
+
+    if (!_isDisposed && isConnected && _pendingMessages.isNotEmpty) {
+      await _flushPendingMessages();
+    }
   }
 
   /// Disconnects from the WebSocket server sequentially.
   Future<void> disconnect() async {
     await _lock.synchronized(() async {
       _pingTimer?.cancel();
+      _pongTimer?.cancel();
       _reconnectTimer?.cancel();
       if (_socket != null) {
         debugPrint('[LIKE WebSocket] Closing connection...');
@@ -250,8 +275,16 @@ class LikeWebSocketClient {
 
   void _handleIncomingMessage(dynamic rawData) {
     if (_isDisposed || _messageController.isClosed) return;
+    _lastFrameAt = DateTime.now();
+    _pongTimer?.cancel();
+
+    if (rawData is! String) {
+      _messageController.add(rawData);
+      return;
+    }
+
     try {
-      final decoded = jsonDecode(rawData.toString());
+      final decoded = jsonDecode(rawData);
       if (_isDisposed || _messageController.isClosed) return;
       _messageController.add(decoded);
 
@@ -282,9 +315,27 @@ class LikeWebSocketClient {
 
   void _startHeartbeat() {
     _pingTimer?.cancel();
+    _pongTimer?.cancel();
+    if (pingInterval <= Duration.zero) return;
+    _lastFrameAt = DateTime.now();
     _pingTimer = Timer.periodic(pingInterval, (timer) {
-      if (isConnected) {
-        _socket!.add(pingPayload);
+      final activeSocket = _socket;
+      if (activeSocket == null || !isConnected) return;
+      final sentAt = DateTime.now();
+      activeSocket.add(pingPayload);
+      final timeout = pongTimeout;
+      if (timeout != null &&
+          timeout > Duration.zero &&
+          !(_pongTimer?.isActive ?? false)) {
+        _pongTimer = Timer(timeout, () {
+          if (_isDisposed || _socket != activeSocket || !isConnected) return;
+          final last = _lastFrameAt;
+          if (last == null || last.isBefore(sentAt)) {
+            debugPrint('[LIKE WebSocket] Heartbeat timeout; reconnecting...');
+            unawaited(activeSocket.close().catchError((Object _) {}));
+            _handleDisconnect(activeSocket);
+          }
+        });
       }
     });
   }
@@ -294,6 +345,7 @@ class LikeWebSocketClient {
       if (_socket == socket) {
         _socket = null;
         _pingTimer?.cancel();
+        _pongTimer?.cancel();
         if (!_isDisposed && !_connectionController.isClosed) {
           _connectionController.add(false);
         }
@@ -321,14 +373,49 @@ class LikeWebSocketClient {
     });
   }
 
-  /// Sends a message down the socket channel sequentially.
-  Future<void> send(dynamic message) async {
+  void _enqueuePending(dynamic payload) {
+    if (!queueOfflineMessages || maxPendingMessages <= 0) {
+      debugPrint('[LIKE WebSocket] Cannot send message: client is offline.');
+      return;
+    }
+    if (_pendingMessages.length >= maxPendingMessages) {
+      _pendingMessages.removeAt(0);
+    }
+    _pendingMessages.add(payload);
+  }
+
+  Future<void> _flushPendingMessages() async {
     await _lock.synchronized(() async {
+      while (_pendingMessages.isNotEmpty && isConnected && !_isDisposed) {
+        final next = _pendingMessages.removeAt(0);
+        _socket!.add(next);
+      }
+    });
+  }
+
+  /// Sends a message down the socket channel sequentially.
+  ///
+  /// When [queueOfflineMessages] is `true` and the socket is offline or
+  /// currently connecting, the payload is buffered (up to [maxPendingMessages])
+  /// without blocking on the connection handshake and flushed on connect.
+  Future<void> send(dynamic message) async {
+    if (_isDisposed) return;
+    final payload = message is String || message is List<int>
+        ? message
+        : jsonEncode(message);
+
+    // Avoid stalling callers behind an in-flight WebSocket.connect() handshake.
+    if (_isConnecting || !isConnected) {
+      _enqueuePending(payload);
+      return;
+    }
+
+    await _lock.synchronized(() async {
+      if (_isDisposed) return;
       if (!isConnected) {
-        debugPrint('[LIKE WebSocket] Cannot send message: client is offline.');
+        _enqueuePending(payload);
         return;
       }
-      final payload = message is String ? message : jsonEncode(message);
       _socket!.add(payload);
     });
   }
@@ -337,6 +424,7 @@ class LikeWebSocketClient {
   Future<void> dispose() async {
     await _lock.synchronized(() async {
       _isDisposed = true;
+      _pendingMessages.clear();
       if (_lifecycleObserver != null) {
         try {
           WidgetsBinding.instance.removeObserver(_lifecycleObserver!);
@@ -345,6 +433,7 @@ class LikeWebSocketClient {
       }
       _reconnectTimer?.cancel();
       _pingTimer?.cancel();
+      _pongTimer?.cancel();
       await _socketSubscription?.cancel();
       _socketSubscription = null;
       if (_socket != null) {

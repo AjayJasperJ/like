@@ -6,18 +6,35 @@
 
 ## 1. Setup `likeRouteObserver`
 
-Register the global `likeRouteObserver` in `MaterialApp.navigatorObservers` so route pushes and pops update screen visibility automatically:
+Register the global `likeRouteObserver` in `MaterialApp.navigatorObservers` or `GoRouter.observers` so route pushes and pops update screen visibility automatically:
 
 ```dart
+// MaterialApp
 MaterialApp(
   navigatorObservers: [likeRouteObserver],
   home: const FeedScreen(),
+);
+
+// GoRouter (including StatefulShellRoute.indexedStack)
+final router = GoRouter(
+  observers: [likeRouteObserver],
+  routes: [
+    StatefulShellRoute.indexedStack(
+      // ...
+    ),
+  ],
 );
 ```
 
 ---
 
-## 2. Basic Screen Example
+## 2. Screen Lifecycle: `initState`, `onVisibilityChanged`, `onRecover`
+
+`LikeScreenMixin` separates initial launch, viewport return, and network recovery so APIs are never called twice on mount:
+
+1. **`initState()`** — run initial launch API calls (`onVisibilityChanged(true)` is suppressed on initial mount).
+2. **`onVisibilityChanged(bool visible)`** — runs when returning to the viewport (tab switch or route pop) to retry failed or empty API calls.
+3. **`onRecover()`** — runs when internet/server reachability is restored while visible (or upon returning to the screen when `deferRecoveryUntilVisible` is `true`).
 
 ```dart
 import 'package:flutter/material.dart';
@@ -33,22 +50,25 @@ class FeedScreen extends StatefulWidget {
 class _FeedScreenState extends State<FeedScreen>
     with LikeScreenMixin<FeedScreen> {
   @override
-  bool get rebuildOnConnectivityChange => true;
-
-  @override
-  void onVisibilityChanged(bool visible) {
-    if (visible) {
-      // Screen became visible with no pending connectivity restoration:
-      // fetch only if not already success with data (ars: LikeARS(skip: true)).
-      context.read<FeedProvider>().loadFeed(skipIfCached: true);
-    }
+  void initState() {
+    super.initState();
+    // 1. Initial launch API calls.
+    context.read<FeedProvider>().loadInitial();
   }
 
   @override
-  Future<void> onVisibleRestored(bool restored) async {
-    // Connectivity was restored while visible (or upon returning to this screen):
-    // force refresh to fetch fresh data. (onVisibilityChanged(true) does NOT fire here.)
-    await context.read<FeedProvider>().loadFeed(refresh: true);
+  void onVisibilityChanged(bool visible) {
+    if (!visible) return;
+    // 2. Returned to viewport (tab switch or route pop):
+    //    handle failed or empty API calls.
+    context.read<FeedProvider>().fetchIfFailedOrEmpty();
+  }
+
+  @override
+  Future<void> onRecover() async {
+    // 3. Connectivity restored while visible (or upon returning to this screen):
+    //    load fresh data. (onVisibilityChanged(true) does NOT fire here.)
+    await context.read<FeedProvider>().refreshFromApi();
   }
 
   @override
@@ -60,7 +80,13 @@ class _FeedScreenState extends State<FeedScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(isOnline ? 'Feed' : 'Feed (Offline)'),
+        // Rebuild only this widget when isOnline changes (no setState on screen).
+        title: ValueListenableBuilder<bool>(
+          valueListenable: onlineListenable,
+          builder: (context, online, _) {
+            return Text(online ? 'Feed' : 'Feed (Offline)');
+          },
+        ),
       ),
       body: const SizedBox(),
     );
@@ -70,22 +96,24 @@ class _FeedScreenState extends State<FeedScreen>
 
 ---
 
-## 3. Tabs & `IndexedStack` (`notifyVisibility`)
+## 3. Tabs & `IndexedStack` (`TickerMode` + `notifyVisibility`)
 
-Flutter's `RouteObserver` does not fire when switching tabs inside an `IndexedStack`. Call `notifyVisibility(bool visible)` when the active tab index changes:
+`StatefulShellRoute.indexedStack` and `IndexedStack` with `TickerMode` are tracked automatically via `TickerMode.of(context)` in `didChangeDependencies()`.
+
+For custom tab containers that do not toggle `TickerMode`, call `notifyVisibility(bool visible)` through `LikeScreenController` (which exposes only the allowed screen controls and hides `RouteAware` / lifecycle internals):
 
 ```dart
-childStateKey.currentState?.notifyVisibility(isActiveTab);
+final LikeScreenController? controller = childStateKey.currentState;
+controller?.notifyVisibility(isActiveTab);
 ```
 
 `isCurrentlyVisible` checks route visibility, `TickerMode.of(context)`, attached non-empty `RenderBox` size, and `Offstage`.
 
 ---
 
-## 4. Binding `LikeEngine`s & Deferred Recovery
+## 4. Deferred Recovery
 
-- Override `likeEngines` to automatically pause/resume engine resync on route visibility changes and trigger focus refetches when visible or restored.
-- `deferRecoveryUntilVisible` defaults to `true`: if an origin drops and recovers while the screen is covered or hidden, `onConnectivityRestored`, `onRecover`, and `onVisibleRestored(true)` are queued and run post-frame as soon as `isCurrentlyVisible` becomes `true`.
+`deferRecoveryUntilVisible` defaults to `true`: if an origin drops and recovers while the screen is covered or hidden, `onConnectivityRestored`, `onRecover`, and `onVisibleRestored(true)` are queued and run post-frame as soon as `isCurrentlyVisible` becomes `true`.
 
 ---
 
@@ -94,13 +122,12 @@ childStateKey.currentState?.notifyVisibility(isActiveTab);
 ### Configuration Getters (Override)
 | Getter | Default | Purpose |
 |---|---|---|
-| `likeEngines` | `const []` | `LikeEngine` instances bound to visibility & focus refetch |
-| `rebuildOnConnectivityChange` | `false` | Automatically call `setState` when `isOnline` changes |
 | `deferRecoveryUntilVisible` | `true` | Queue offscreen origin restorations until the screen becomes visible |
 
 ### Status Getters
 | Getter | Type | Purpose |
 |---|---|---|
+| `onlineListenable` | `ValueListenable<bool>` | Emits `isOnline` updates for `ValueListenableBuilder` without `setState` |
 | `isOnline` | `bool` | Combined `isInternetConnected && isServerAvailable` |
 | `isInternetConnected` | `bool` | Active network interface and internet reachability |
 | `isServerAvailable` | `bool` | Reachability of the primary configured server origin |
@@ -109,7 +136,7 @@ childStateKey.currentState?.notifyVisibility(isActiveTab);
 ### Lifecycle Callbacks (Override)
 | Callback | When It Fires |
 |---|---|
-| `onVisibilityChanged(bool visible)` | Route or `notifyVisibility` visibility changes |
+| `onVisibilityChanged(bool visible)` | Route, `TickerMode`, or `notifyVisibility` visibility changes (suppressed on initial mount) |
 | `onConnectivityChanged(bool isOnline)` | Combined `isOnline` status changes |
 | `onOnline()` | Transition from offline to online |
 | `onOffline()` | Transition from online to offline |
