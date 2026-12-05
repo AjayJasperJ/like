@@ -34,15 +34,27 @@ class LikeHelpers {
       return '$method:$normalizedPath$bodySuffix';
     }
 
+    if (query.length == 1) {
+      final entry = query.entries.first;
+      final name = Uri.encodeQueryComponent(entry.key);
+      final value = Uri.encodeQueryComponent(jsonEncode(entry.value));
+      return '$method:$normalizedPath?$name=$value$bodySuffix';
+    }
+
     final sortedKeys = query.keys.toList()..sort();
-    final queryString = sortedKeys
-        .map((key) {
-          final name = Uri.encodeQueryComponent(key);
-          final value = Uri.encodeQueryComponent(jsonEncode(query[key]));
-          return '$name=$value';
-        })
-        .join('&');
-    return '$method:$normalizedPath?$queryString$bodySuffix';
+    final buffer = StringBuffer(method)
+      ..write(':')
+      ..write(normalizedPath)
+      ..write('?');
+    for (var i = 0; i < sortedKeys.length; i++) {
+      if (i > 0) buffer.write('&');
+      final key = sortedKeys[i];
+      buffer.write(Uri.encodeQueryComponent(key));
+      buffer.write('=');
+      buffer.write(Uri.encodeQueryComponent(jsonEncode(query[key])));
+    }
+    buffer.write(bodySuffix);
+    return buffer.toString();
   }
 
   /// Global JSON parser for use with background isolates.

@@ -19,12 +19,18 @@ void setupSSL(
   required bool verifySSL,
   required String sslCertSha256,
 }) {
+  // Pre-parse client-level pins once so handshakes without a Zone override
+  // resolve pins in O(1) without re-splitting or allocating a new Set.
+  final defaultPins = _parsePins(sslCertSha256);
+
   (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
     // Resolve request-scoped overrides from Zone, falling back to client-level defaults.
     final bool initVerifySSL = Zone.current[#verifySSL] as bool? ?? verifySSL;
-    final String initSha =
-        Zone.current[#sslCertSha256] as String? ?? sslCertSha256;
-    final initPins = _parsePins(initSha);
+    final String? zoneInitSha = Zone.current[#sslCertSha256] as String?;
+    final initPins =
+        (zoneInitSha == null || zoneInitSha == sslCertSha256)
+            ? defaultPins
+            : _parsePins(zoneInitSha);
 
     // When certificate pinning is active, use an empty SecurityContext so
     // badCertificateCallback is ALWAYS invoked — preventing OS/CA-trusted
@@ -36,14 +42,15 @@ void setupSSL(
     client.badCertificateCallback = (cert, host, port) {
       final bool effectiveVerifySSL =
           Zone.current[#verifySSL] as bool? ?? verifySSL;
-      final String effectiveSha =
-          Zone.current[#sslCertSha256] as String? ?? sslCertSha256;
-
       if (!effectiveVerifySSL) {
         return true; // SSL verification explicitly disabled
       }
 
-      final pins = _parsePins(effectiveSha);
+      final String? zoneSha = Zone.current[#sslCertSha256] as String?;
+      final pins =
+          (zoneSha == null || zoneSha == sslCertSha256)
+              ? defaultPins
+              : _parsePins(zoneSha);
       // No pin provided: allow in debug, block in release
       if (pins.isEmpty) return kDebugMode;
 
@@ -58,17 +65,24 @@ void setupSSL(
         return false;
       }
 
-      final certSha256 = sha256
-          .convert(cert.der)
-          .bytes
-          .map((b) => b.toRadixString(16).padLeft(2, '0'))
-          .join(':')
-          .toLowerCase();
-
+      final certSha256 = _formatColonHex(sha256.convert(cert.der).bytes);
       return pins.contains(certSha256);
     };
     return client;
   };
+}
+
+const String _hexDigits = '0123456789abcdef';
+
+String _formatColonHex(List<int> bytes) {
+  final buffer = StringBuffer();
+  for (var i = 0; i < bytes.length; i++) {
+    if (i > 0) buffer.write(':');
+    final b = bytes[i];
+    buffer.write(_hexDigits[(b >> 4) & 0x0F]);
+    buffer.write(_hexDigits[b & 0x0F]);
+  }
+  return buffer.toString();
 }
 
 Set<String> _parsePins(String raw) {
@@ -78,6 +92,11 @@ Set<String> _parsePins(String raw) {
       .where((s) => s.isNotEmpty)
       .toSet();
 }
+
+final RegExp _cnRegex = RegExp(
+  r'(?:^|[/,])\s*CN\s*=\s*([^/,]+)',
+  caseSensitive: false,
+);
 
 /// Verifies [host] against X.509 SubjectAlternativeName (`2.5.29.17`) entries
 /// in [cert.der], falling back to the `CN=` in [cert.subject] when no SAN
@@ -98,10 +117,7 @@ bool _matchesHostname(X509Certificate cert, String host) {
   }
 
   // Fallback to CN in cert.subject only when no SAN extension is present.
-  final cnMatch = RegExp(
-    r'(?:^|[/,])\s*CN\s*=\s*([^/,]+)',
-    caseSensitive: false,
-  ).firstMatch(cert.subject);
+  final cnMatch = _cnRegex.firstMatch(cert.subject);
   final cn = cnMatch?.group(1)?.trim().toLowerCase();
   if (cn == null || cn.isEmpty) return false;
 
@@ -131,19 +147,19 @@ bool _matchDnsPattern(String pattern, String host) {
   final dnsNames = <String>[];
   final ipAddresses = <InternetAddress>[];
   // OID 2.5.29.17 (id-ce-subjectAltName): 06 03 55 1D 11
-  const oid = <int>[0x06, 0x03, 0x55, 0x1D, 0x11];
+  const oidLength = 5;
+  final limit = der.length - oidLength;
 
-  for (var i = 0; i <= der.length - oid.length; i++) {
-    var match = true;
-    for (var j = 0; j < oid.length; j++) {
-      if (der[i + j] != oid[j]) {
-        match = false;
-        break;
-      }
+  for (var i = 0; i <= limit; i++) {
+    if (der[i] != 0x06 ||
+        der[i + 1] != 0x03 ||
+        der[i + 2] != 0x55 ||
+        der[i + 3] != 0x1D ||
+        der[i + 4] != 0x11) {
+      continue;
     }
-    if (!match) continue;
 
-    var cursor = i + oid.length;
+    var cursor = i + oidLength;
     // Skip optional critical BOOLEAN (01 01 FF/00)
     if (cursor + 2 < der.length && der[cursor] == 0x01) {
       final boolLen = der[cursor + 1];

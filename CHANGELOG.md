@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2026-12-05
+
+### Performance
+- **`LikeErrorHandler`**: Replaced the 45-case HTTP status `switch` in `parseResponse` with an $O(1)$ `const` lookup table (`_httpStatusMap`) and deferred `LikeConnectivityManager()` lookups in `_handleDioError` to network/timeout branches.
+- **`like_ssl_io.dart`**: Pre-parsed default SHA-256 pins once in `setupSSL` for $O(1)$ reuse in `createHttpClient` and `badCertificateCallback`, replaced per-byte hex string allocations with `_formatColonHex`, hoisted `_cnRegex`, and unrolled the 5-byte SAN OID check.
+- **`LikeClient`**: Cached `origin` and `offlineQueue` for $O(1)$ lookups, moved pre-network L1/L2 cache checks before header merging and timeout/retry resolution, consolidated `post`/`put`/`patch`/`delete` into `_mutateRequest`, and skipped empty `invalidateTags` / `_requestOrigin` calls.
+- **`LikeRequestRegistry`**: Stored `timestampMicros` (`int`) in `_L1CacheEntry` for allocation-free $O(1)$ `isFresh` checks and added an empty-map guard in `resetSessionStale`.
+- **`LikeHelpers` & `LikeMapper`**: Added an $O(1)$ single-parameter fast path + `StringBuffer` in `generateRequestKey`, and replaced the closure-allocating `_exceedsThreshold` visitor with a static `_remainingBudget` traversal.
+
+### Fixed
+- **`LikeRedaction`**: Fixed `_sanitize` replacing all non-JSON strings with `[PAYLOAD OMITTED]`—non-JSON strings are now sanitized via `LikeRedaction.message()` (stripping `Bearer` and URL query/userinfo tokens) while sensitive keys remain `[REDACTED]`. Precompiled regexes and reused `_keys` in $O(1)$ when `sensitiveKeys` is empty.
+
+### Changed
+- **Modularization**: Extracted internal `part` files ([like_client_executor.dart](lib/src/client/like_client_executor.dart), [like_toast_config.dart](lib/src/core/like_toast_config.dart), [like_offline_sync_engine.dart](lib/src/interceptors/like_offline_sync_engine.dart), [like_change_notifier_pagination.dart](lib/src/mixins/like_change_notifier_pagination.dart), and [like_connectivity_probes.dart](lib/src/services/like_connectivity_probes.dart)) without changing any public APIs. Marked legacy `LikeRegistry` `@Deprecated('Use LikeRequestRegistry instead.')`.
+- **Docs & Site**: Updated `README.md`, `documents/` (`cursor_pagination.md`, `like_change_notifier.md`, `state_management.md`), and `site/` (`pages.json`, `api_reference.py` `part`-file indexing, and `test_api_reference.py`) to match v2.6.4 APIs.
+
 ## [2.6.4] - 2026-12-02
 
 ### Added

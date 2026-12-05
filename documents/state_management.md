@@ -27,7 +27,7 @@ network, connectivity or Hive initialization.
 ## 1. Provider and ChangeNotifier
 
 Use Provider when a feature already uses ChangeNotifier and needs LIKE's
-LikeStateMixin and notifier-based builders.
+LikeChangeNotifier mixin and notifier-based builders.
 
 The implemented example injects PostsRepository into PostProvider:
 
@@ -38,11 +38,11 @@ await provider.load();
 ```
 
 In a widget tree, construct the notifier with ChangeNotifierProvider and read
-the repository from Provider<PostsRepository>. The
-[composition root](../example/lib/di.dart) shows the actual registration.
+the repository from Provider<PostsRepository>. See the
+[Provider example app](../examples/provider_app/README.md) for a full setup.
 
 Render the notifier's postsState with LikeBuilder. PostProvider uses
-PaginatedNotifierState for loading pages, refreshing and loading more. Invoke
+LikePaginatedResponse / LikePagedQuery for loading pages, refreshing and loading more. Invoke
 loadMore(), filter(), save(), toggle() and remove() through the provider.
 Those mutation methods refresh the list after successful writes.
 
@@ -51,8 +51,8 @@ created elsewhere and supplied through a value constructor, its creator owns
 disposal. Do not create a notifier or run load() on every build.
 
 Sources:
-[provider](../example/lib/data/providers/post_provider.dart),
-[repository](../example/lib/data/repositories/post_repository.dart).
+[provider app](../examples/provider_app/README.md),
+[shared shop domain](../examples/shop_shared/).
 
 ## 2. Riverpod
 
@@ -98,7 +98,7 @@ The page family owns a CancelToken and cancels transport through ref.onDispose.
 Use postsQueryProvider for shared tag invalidation and reconnect refresh. It owns
 a LikeQuery subscription and disposes it with the provider.
 
-Source: [Riverpod integration](../example/lib/data/riverpod/posts_providers.dart).
+Source: [Riverpod example app](../examples/riverpod_app/README.md).
 
 ## 3. BLoC and Cubit
 
@@ -125,7 +125,7 @@ For event-based Bloc, inject the same PostsRepository and call it from a load
 event handler. Choose sequential, concurrent or restartable event processing
 explicitly. A Bloc event transformer is not supplied by LIKE.
 
-Source: [Cubit implementation](../example/lib/data/bloc/posts_cubit.dart).
+Source: [Bloc / Cubit example app](../examples/bloc_app/README.md).
 
 ## 4. ValueNotifier and ValueListenableBuilder
 
@@ -134,8 +134,8 @@ ValueListenableBuilder. Set loading before awaiting the repository, then assign
 result.toStateResponse(). Handle unexpected exceptions as an error state.
 
 The state owner must track whether it is disposed and reject stale completions.
-Dispose the ValueNotifier when the owner is destroyed. Use LikeNotifierState and
-LikeBuilder when the additional LIKE notifier behavior is useful.
+Dispose the ValueNotifier when the owner is destroyed. Use LikeChangeNotifier with
+LikeStateResponse and LikeBuilder when the additional LIKE notifier behavior is useful.
 
 This is an integration pattern, not a separate adapter package.
 
@@ -180,7 +180,7 @@ idempotency or transport cancellation.
 Decide which queries a mutation affects. The Provider example explicitly refreshes
 its list; Riverpod callers invalidate the affected page family; BLoC callers can
 dispatch or invoke a refresh after success. Do not assume the minimal Riverpod
-or Cubit example has the complete LikeStateMixin reconnection/pipeline behavior.
+or Cubit example has the complete LikeChangeNotifier reconnection/pipeline behavior.
 
 Redis is a server-side data/cache concern behind the HTTP API, not a mobile state
 manager. No Redis implementation or client credentials are included here.
@@ -200,9 +200,8 @@ interceptor, connectivity, pipeline and sync test surface.
 | HTTP engine | Dio HttpClientAdapter | Retry, caching, auth and cancellation |
 | Widget | Injected state owner | Loading, data, empty and failure rendering |
 
-The [architecture tests](../example/test/architecture_test.dart) currently cover
-service/repository injection, Provider error forwarding, a Riverpod repository
-override, Cubit API errors, overlapping loads and completion after close.
+The [example apps](../examples/README.md) cover service/repository injection,
+Provider, Riverpod, and Cubit flows with widget and integration tests.
 The table above also lists recommended coverage beyond those existing tests.
 
 Run the suites:
@@ -224,15 +223,8 @@ validation. Download the test-coverage artifact from the workflow run to inspect
 core and example LCOV reports. Artifacts expire after one day. The temporary SDK
 is not cached and is removed at completion; the job timeout is one hour.
 
-See [ARCHITECTURE.md](../ARCHITECTURE.md) for the source map and
-[the interceptor pipeline](interceptor_pipeline.md) for request processing details.
-
-## Pending integration work
-
-Track cancellation propagation, reconnect/pipeline parity and additional adapters
-in [pending tasks and flow updates](pending_tasks.md). Documentation of a pattern
-does not imply that a dedicated adapter or test suite is implemented.
-
+See [Architecture & ownership](../site/content/architecture.md) for the source map and
+[the interceptor pipeline](../site/content/pipeline.md) for request processing details.
 
 ## Shared reactive queries and complete public API apps
 

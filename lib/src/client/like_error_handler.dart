@@ -81,14 +81,12 @@ class LikeErrorHandler {
       return await parseResponse(error.response!);
     }
 
-    final conn = LikeConnectivityManager();
-
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
-        if (!conn.isInternetConnected) {
+        if (!LikeConnectivityManager().isInternetConnected) {
           defaultMsg = 'No internet connection – Please check your network.';
           type = LikeApiErrorType.network;
         } else {
@@ -111,7 +109,7 @@ class LikeErrorHandler {
         break;
       case DioExceptionType.connectionError:
         transportReason = kIsWeb ? 'web_connection_error' : 'connection_error';
-        if (!conn.isInternetConnected) {
+        if (!LikeConnectivityManager().isInternetConnected) {
           defaultMsg = 'No internet connection – Unable to reach the server.';
           type = LikeApiErrorType.network;
         } else {
@@ -133,7 +131,7 @@ class LikeErrorHandler {
           transportReason = kIsWeb
               ? 'web_opaque_network_error'
               : 'socket_exception';
-          if (!conn.isInternetConnected) {
+          if (!LikeConnectivityManager().isInternetConnected) {
             defaultMsg = 'No internet connection – Please check your network.';
             type = LikeApiErrorType.network;
           } else {
@@ -166,229 +164,193 @@ class LikeErrorHandler {
     );
   }
 
+  static const Map<int, (String, LikeApiErrorType)> _httpStatusMap = {
+    300: (
+      'Multiple Choices – The request has more than one possible response.',
+      LikeApiErrorType.badRequest,
+    ),
+    301: (
+      'Moved Permanently – The resource has been permanently moved to a new URI.',
+      LikeApiErrorType.badRequest,
+    ),
+    302: (
+      'Moved Temporarily – The resource resides temporarily under a different URI.',
+      LikeApiErrorType.badRequest,
+    ),
+    304: (
+      'Not Modified – The resource has not changed since the last request.',
+      LikeApiErrorType.badRequest,
+    ),
+    307: (
+      'Temporary Redirect – The resource resides temporarily under a different URI.',
+      LikeApiErrorType.badRequest,
+    ),
+    308: (
+      'Permanent Redirect – The resource resides permanently under a different URI.',
+      LikeApiErrorType.badRequest,
+    ),
+    400: (
+      'Bad Request – The server could not understand your request.',
+      LikeApiErrorType.badRequest,
+    ),
+    401: (
+      'Unauthorized – Please log in again.',
+      LikeApiErrorType.unauthorized,
+    ),
+    402: (
+      'Payment Required – Access to this resource requires payment.',
+      LikeApiErrorType.forbidden,
+    ),
+    403: (
+      'Forbidden – You do not have permission for this action.',
+      LikeApiErrorType.forbidden,
+    ),
+    404: (
+      'Not Found – The requested resource was not found.',
+      LikeApiErrorType.notFound,
+    ),
+    405: (
+      'Method Not Allowed – The request method is not supported for this resource.',
+      LikeApiErrorType.methodNotAllowed,
+    ),
+    406: (
+      'Not Acceptable – The server cannot produce a response matching the requested headers.',
+      LikeApiErrorType.badRequest,
+    ),
+    407: (
+      'Proxy Authentication Required – You must first authenticate with the proxy.',
+      LikeApiErrorType.unauthorized,
+    ),
+    408: (
+      'Request Timeout – The server took too long to respond.',
+      LikeApiErrorType.timeout,
+    ),
+    409: (
+      'Conflict – The request conflicts with the current state of the server.',
+      LikeApiErrorType.conflict,
+    ),
+    410: (
+      'Gone – The requested resource is no longer available and will not return.',
+      LikeApiErrorType.gone,
+    ),
+    411: (
+      'Length Required – The Content-Length header field is not defined.',
+      LikeApiErrorType.badRequest,
+    ),
+    412: (
+      'Precondition Failed – Access to this resource has been denied.',
+      LikeApiErrorType.badRequest,
+    ),
+    413: (
+      'Payload Too Large – The request body exceeds the server limit.',
+      LikeApiErrorType.payloadTooLarge,
+    ),
+    414: (
+      'URI Too Long – The URI provided was too long for the server to process.',
+      LikeApiErrorType.badRequest,
+    ),
+    415: (
+      'Unsupported Media Type – The server does not support the request media format.',
+      LikeApiErrorType.badRequest,
+    ),
+    416: (
+      'Range Not Satisfiable – The request cannot be satisfied by the server.',
+      LikeApiErrorType.badRequest,
+    ),
+    417: (
+      'Expectation Failed – The expectation given in the Expect header could not be met.',
+      LikeApiErrorType.badRequest,
+    ),
+    418: (
+      'I\'m a teapot – The server refuses to brew coffee because it is a teapot.',
+      LikeApiErrorType.badRequest,
+    ),
+    421: (
+      'Misdirected Request – The server cannot produce a response.',
+      LikeApiErrorType.badRequest,
+    ),
+    422: (
+      'Validation Error – Please check your input.',
+      LikeApiErrorType.badRequest,
+    ),
+    423: (
+      'Locked – The resource that is being accessed is locked.',
+      LikeApiErrorType.forbidden,
+    ),
+    424: (
+      'Failed Dependency – The request failed due to failure of a previous request.',
+      LikeApiErrorType.badRequest,
+    ),
+    425: (
+      'Too Early – The server is unwilling to risk processing a request that might be replayed.',
+      LikeApiErrorType.badRequest,
+    ),
+    426: (
+      'Upgrade Required – The client should switch to a different protocol.',
+      LikeApiErrorType.badRequest,
+    ),
+    428: (
+      'Precondition Required – The origin server requires the request to be conditional.',
+      LikeApiErrorType.badRequest,
+    ),
+    429: (
+      'Too Many Requests – You’re sending requests too quickly.',
+      LikeApiErrorType.rateLimit,
+    ),
+    431: (
+      'Request Header Fields Too Large – The server is unwilling to process the request because header fields are too large.',
+      LikeApiErrorType.badRequest,
+    ),
+    451: (
+      'Unavailable For Legal Reasons – Access to the resource is blocked due to legal demands.',
+      LikeApiErrorType.forbidden,
+    ),
+    500: (
+      'Internal Server Error – Something went wrong on the server.',
+      LikeApiErrorType.server,
+    ),
+    501: (
+      'Not Implemented – The server does not support the functionality required.',
+      LikeApiErrorType.server,
+    ),
+    502: (
+      'Bad Gateway – The server received an invalid response.',
+      LikeApiErrorType.serverUnavailable,
+    ),
+    503: (
+      'Service Unavailable – The server is temporarily offline.',
+      LikeApiErrorType.serverUnavailable,
+    ),
+    504: (
+      'Gateway Timeout – The server is taking too long to respond.',
+      LikeApiErrorType.timeout,
+    ),
+    505: (
+      'HTTP Version Not Supported – The server does not support the HTTP version used.',
+      LikeApiErrorType.server,
+    ),
+    507: (
+      'Insufficient Storage – The server is unable to store the representation.',
+      LikeApiErrorType.server,
+    ),
+    508: (
+      'Loop Detected – The server detected an infinite loop while processing the request.',
+      LikeApiErrorType.server,
+    ),
+    511: (
+      'Network Authentication Required – The client needs to authenticate to gain network access.',
+      LikeApiErrorType.unauthorized,
+    ),
+  };
+
   static Future<LikeError> parseResponse(Response res) async {
     final unpacker = LikeConstants.unpacker;
     final unpacked = unpacker.unpack(res.data);
 
-    String defaultMsg;
-    LikeApiErrorType type;
-
-    switch (res.statusCode) {
-      case 300:
-        defaultMsg =
-            'Multiple Choices – The request has more than one possible response.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 301:
-        defaultMsg =
-            'Moved Permanently – The resource has been permanently moved to a new URI.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 302:
-        defaultMsg =
-            'Moved Temporarily – The resource resides temporarily under a different URI.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 304:
-        defaultMsg =
-            'Not Modified – The resource has not changed since the last request.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 307:
-        defaultMsg =
-            'Temporary Redirect – The resource resides temporarily under a different URI.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 308:
-        defaultMsg =
-            'Permanent Redirect – The resource resides permanently under a different URI.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 400:
-        defaultMsg =
-            'Bad Request – The server could not understand your request.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 401:
-        defaultMsg = 'Unauthorized – Please log in again.';
-        type = LikeApiErrorType.unauthorized;
-        break;
-      case 402:
-        defaultMsg =
-            'Payment Required – Access to this resource requires payment.';
-        type = LikeApiErrorType.forbidden;
-        break;
-      case 403:
-        defaultMsg = 'Forbidden – You do not have permission for this action.';
-        type = LikeApiErrorType.forbidden;
-        break;
-      case 404:
-        defaultMsg = 'Not Found – The requested resource was not found.';
-        type = LikeApiErrorType.notFound;
-        break;
-      case 405:
-        defaultMsg =
-            'Method Not Allowed – The request method is not supported for this resource.';
-        type = LikeApiErrorType.methodNotAllowed;
-        break;
-      case 406:
-        defaultMsg =
-            'Not Acceptable – The server cannot produce a response matching the requested headers.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 407:
-        defaultMsg =
-            'Proxy Authentication Required – You must first authenticate with the proxy.';
-        type = LikeApiErrorType.unauthorized;
-        break;
-      case 408:
-        defaultMsg = 'Request Timeout – The server took too long to respond.';
-        type = LikeApiErrorType.timeout;
-        break;
-      case 409:
-        defaultMsg =
-            'Conflict – The request conflicts with the current state of the server.';
-        type = LikeApiErrorType.conflict;
-        break;
-      case 410:
-        defaultMsg =
-            'Gone – The requested resource is no longer available and will not return.';
-        type = LikeApiErrorType.gone;
-        break;
-      case 411:
-        defaultMsg =
-            'Length Required – The Content-Length header field is not defined.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 412:
-        defaultMsg =
-            'Precondition Failed – Access to this resource has been denied.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 413:
-        defaultMsg =
-            'Payload Too Large – The request body exceeds the server limit.';
-        type = LikeApiErrorType.payloadTooLarge;
-        break;
-      case 414:
-        defaultMsg =
-            'URI Too Long – The URI provided was too long for the server to process.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 415:
-        defaultMsg =
-            'Unsupported Media Type – The server does not support the request media format.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 416:
-        defaultMsg =
-            'Range Not Satisfiable – The request cannot be satisfied by the server.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 417:
-        defaultMsg =
-            'Expectation Failed – The expectation given in the Expect header could not be met.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 418:
-        defaultMsg =
-            'I\'m a teapot – The server refuses to brew coffee because it is a teapot.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 421:
-        defaultMsg =
-            'Misdirected Request – The server cannot produce a response.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 422:
-        defaultMsg = 'Validation Error – Please check your input.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 423:
-        defaultMsg = 'Locked – The resource that is being accessed is locked.';
-        type = LikeApiErrorType.forbidden;
-        break;
-      case 424:
-        defaultMsg =
-            'Failed Dependency – The request failed due to failure of a previous request.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 425:
-        defaultMsg =
-            'Too Early – The server is unwilling to risk processing a request that might be replayed.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 426:
-        defaultMsg =
-            'Upgrade Required – The client should switch to a different protocol.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 428:
-        defaultMsg =
-            'Precondition Required – The origin server requires the request to be conditional.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 429:
-        defaultMsg = 'Too Many Requests – You’re sending requests too quickly.';
-        type = LikeApiErrorType.rateLimit;
-        break;
-      case 431:
-        defaultMsg =
-            'Request Header Fields Too Large – The server is unwilling to process the request because header fields are too large.';
-        type = LikeApiErrorType.badRequest;
-        break;
-      case 451:
-        defaultMsg =
-            'Unavailable For Legal Reasons – Access to the resource is blocked due to legal demands.';
-        type = LikeApiErrorType.forbidden;
-        break;
-      case 500:
-        defaultMsg =
-            'Internal Server Error – Something went wrong on the server.';
-        type = LikeApiErrorType.server;
-        break;
-      case 501:
-        defaultMsg =
-            'Not Implemented – The server does not support the functionality required.';
-        type = LikeApiErrorType.server;
-        break;
-      case 502:
-        defaultMsg = 'Bad Gateway – The server received an invalid response.';
-        type = LikeApiErrorType.serverUnavailable;
-        break;
-      case 503:
-        defaultMsg = 'Service Unavailable – The server is temporarily offline.';
-        type = LikeApiErrorType.serverUnavailable;
-        break;
-      case 504:
-        defaultMsg =
-            'Gateway Timeout – The server is taking too long to respond.';
-        type = LikeApiErrorType.timeout;
-        break;
-      case 505:
-        defaultMsg =
-            'HTTP Version Not Supported – The server does not support the HTTP version used.';
-        type = LikeApiErrorType.server;
-        break;
-      case 507:
-        defaultMsg =
-            'Insufficient Storage – The server is unable to store the representation.';
-        type = LikeApiErrorType.server;
-        break;
-      case 508:
-        defaultMsg =
-            'Loop Detected – The server detected an infinite loop while processing the request.';
-        type = LikeApiErrorType.server;
-        break;
-      case 511:
-        defaultMsg =
-            'Network Authentication Required – The client needs to authenticate to gain network access.';
-        type = LikeApiErrorType.unauthorized;
-        break;
-      default:
-        defaultMsg = 'Unexpected HTTP error (${res.statusCode}).';
-        type = LikeApiErrorType.unknown;
-    }
+    final entry = _httpStatusMap[res.statusCode];
+    final defaultMsg =
+        entry?.$1 ?? 'Unexpected HTTP error (${res.statusCode}).';
+    final type = entry?.$2 ?? LikeApiErrorType.unknown;
 
     return _applyErrorPolicy(
       LikeError(

@@ -73,9 +73,9 @@ class Card<T> extends StatelessWidget {
         api = exported_api(ROOT)
         symbols = {s['name']: s for s in api['symbols']}
         self.assertIn('LikeBuilder', symbols)
-        self.assertIn('LikeStateMixin', symbols)
-        self.assertIn('LikeVisibilityMixin', symbols)
-        self.assertIn('LikeStateResponseBuilderSliver', symbols)
+        self.assertIn('LikeChangeNotifier', symbols)
+        self.assertIn('LikeScreenMixin', symbols)
+        self.assertIn('LikeSliverBuilder', symbols)
         self.assertIn('LikeCacheImage', symbols)
         self.assertNotIn('LikeSyncTask', symbols)  # Only LikeSyncPriority is exported.
         self.assertIn('LikeSyncPriority', symbols)
@@ -110,7 +110,7 @@ class Card<T> extends StatelessWidget {
     def test_aliases_expose_underlying_constructors_methods_and_fields(self):
         api = exported_api(ROOT)
         symbols = {item['name']: item for item in api['symbols']}
-        for alias, target in [('ApiResult', 'LikeApiResult'), ('NotifierState', 'LikeNotifierState'), ('StateResponse', 'LikeStateResponse'), ('States', 'LikeState'), ('ARS', 'LikeARS'), ('BaseApiService', 'LikeBaseApiService'), ('StateMixin', 'LikeStateMixin'), ('StateEngine', 'LikeEngine'), ('Pagination', 'PaginationTool')]:
+        for alias, target in [('ApiResult', 'LikeApiResult'), ('LikeNotifier', 'LikeChangeNotifier'), ('StateResponse', 'LikeStateResponse'), ('States', 'LikeState'), ('ARS', 'LikeARS'), ('BaseApiService', 'LikeBaseApiService'), ('Pagination', 'PaginationTool')]:
             self.assertEqual(symbols[alias]['resolved_from'], target)
             self.assertEqual([m['name'] for m in symbols[alias]['members']], [m['name'] for m in symbols[target]['members']])
             self.assertTrue(symbols[alias]['members'], alias)

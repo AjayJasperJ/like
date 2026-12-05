@@ -7,7 +7,7 @@ The **Link Intelligent Kernel Engine (LIKE)** network stack relies on a multi-ti
 ## Architecture & Execution Order
 
 Requests dispatched by LikeClient use the following registration order from
-[LikeClientFactory](../lib/src/client/like_client_factory.dart). LikeService owns
+[LikeClientFactory](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/client/like_client_factory.dart). LikeService owns
 storage/bootstrap; it is not the HTTP request entrypoint.
 
 | Order | Interceptor | Condition |
@@ -32,14 +32,14 @@ This table describes registration, not a guarantee that every handler runs.
 A resolve/reject short-circuit and nested retry can change which handlers execute.
 Offline queuing happens in error handling for eligible mutations.
 
-See [pending tasks and target flows](pending_tasks.md) for planned changes.
+See [pending tasks and target flows](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/documents/pending_tasks.md) for planned changes.
 
 ---
 
 ## Detailed Interceptor Breakdown
 
 ### 1. `LikeConnectivityInterceptor`
-- **File**: [`like_connectivity_interceptor.dart`](../lib/src/interceptors/like_connectivity_interceptor.dart)
+- **File**: [`like_connectivity_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_connectivity_interceptor.dart)
 - **Role**: Preflight connection check & fast-fail mechanism.
 - **Key Behaviors**:
   - `onRequest`: Checks device connectivity via `LikeConnectivityManager()`. If marked offline, it triggers an instant reachability probe. If the probe confirms offline state, it immediately rejects the request with `DioExceptionType.connectionError` (0ms delay), preventing long timeout waits.
@@ -48,7 +48,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 2. `LikeAuthInterceptor`
-- **File**: [`like_auth_interceptor.dart`](../lib/src/interceptors/like_auth_interceptor.dart)
+- **File**: [`like_auth_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_auth_interceptor.dart)
 - **Role**: Access token injection, HTTP 401 token refresh queue, and HTTP 429 rate-limiting.
 - **Key Behaviors**:
   - **Token Injection**: Injects `Authorization: Bearer <token>` and `x-api-key: <key>` headers automatically unless `withAuth: false` is configured in `options.extra`.
@@ -58,7 +58,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 3. `LikeOfflineSyncInterceptor`
-- **File**: [`like_offline_sync_interceptor.dart`](../lib/src/interceptors/like_offline_sync_interceptor.dart)
+- **File**: [`like_offline_sync_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_offline_sync_interceptor.dart)
 - **Role**: Persistent offline queue for `POST`, `PUT`, `DELETE`, and `PATCH` mutations.
 - **Key Behaviors**:
   - `onError`: When an eligible mutation request fails due to an ambiguous transport error, the payload, headers, endpoint, and query parameters are serialized to a Hive box with a unique SHA-256 stable ID.
@@ -68,7 +68,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 4. `LikeCacheInterceptor`
-- **File**: [`like_cache_interceptor.dart`](../lib/src/interceptors/like_cache_interceptor.dart)
+- **File**: [`like_cache_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_cache_interceptor.dart)
 - **Role**: Persists successful GET responses to the Hive L2 disk cache.
 - **Key Behaviors**:
   - `onResponse`: Awaits saving HTTP 200 `GET` responses into Hive before proceeding, ensuring the L2 cache is immediately ready for 304 validation.
@@ -77,7 +77,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 5. `LikeEtagInterceptor`
-- **File**: [`like_etag_interceptor.dart`](../lib/src/interceptors/like_etag_interceptor.dart)
+- **File**: [`like_etag_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_etag_interceptor.dart)
 - **Role**: HTTP ETag conditional request validation (HTTP 304 Not Modified).
 - **Key Behaviors**:
   - `onRequest`: Attaches `If-None-Match: <etag>` header if an ETag is saved in `LikeService` for the target request key.
@@ -87,7 +87,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 6. `LikePipelineInterceptor`
-- **File**: [`like_pipeline_interceptor.dart`](../lib/src/interceptors/like_pipeline_interceptor.dart)
+- **File**: [`like_pipeline_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_pipeline_interceptor.dart)
 - **Role**: Broadcasts successful `GET` responses to `LikePipeline`.
 - **Key Behaviors**:
   - `onResponse`: Re-wraps HTTP 200 responses and emits them to `LikePipeline().emit(key, response)`, automatically updating all active UI `LikeNotifierState` listeners observing that endpoint path.
@@ -95,7 +95,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 7. `LikeRetryInterceptor`
-- **File**: [`like_retry_interceptor.dart`](../lib/src/interceptors/like_retry_interceptor.dart)
+- **File**: [`like_retry_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_retry_interceptor.dart)
 - **Role**: Bounded request-local retries for idempotent transport failures (`GET`, `HEAD`, `OPTIONS`).
 - **Key Behaviors**:
   - Only retries safe read methods on connection errors, timeouts, or socket failures.
@@ -104,7 +104,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 8. `LikeLoggerInterceptor`
-- **File**: [`like_logger_interceptor.dart`](../lib/src/interceptors/like_logger_interceptor.dart)
+- **File**: [`like_logger_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_logger_interceptor.dart)
 - **Role**: Request and response developer console logging.
 - **Key Behaviors**:
   - Generates request UUIDs (`requestId`) and logs query parameters, headers, and multipart form fields.
@@ -114,7 +114,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 9. `LikeMockInterceptor`
-- **File**: [`like_mock_interceptor.dart`](../lib/src/interceptors/like_mock_interceptor.dart)
+- **File**: [`like_mock_interceptor.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_mock_interceptor.dart)
 - **Role**: Dev/staging network mocking engine.
 - **Key Behaviors**:
   - `onRequest`: Evaluates enabled `MockRule`s against request method, URL pattern, regex, query parameters, headers, and request body.
@@ -123,7 +123,7 @@ See [pending tasks and target flows](pending_tasks.md) for planned changes.
 ---
 
 ### 10. `LikePerformanceInterceptor` & `LikeThrottlingInterceptor`
-- **File**: [`like_perf_interceptors.dart`](../lib/src/interceptors/like_perf_interceptors.dart)
+- **File**: [`like_perf_interceptors.dart`](https://github.com/AjayJasperJhttps://ajayjasperj.github.io/like/blob/c779eab7043967a3570a1febb523be391a842718/lib/src/interceptors/like_perf_interceptors.dart)
 - **Role**: Performance timing & simulated network latency.
 - **Key Behaviors**:
   - **`LikePerformanceInterceptor`**: Tracks start time in `options.extra['startTime']` and logs total roundtrip execution duration in milliseconds (`options.extra['durationMs']`).

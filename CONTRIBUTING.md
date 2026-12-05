@@ -1,24 +1,24 @@
-![LIKE Banner](https://raw.githubusercontent.com/AjayJasperJ/like_docs/refs/heads/main/assets/banner.png)
+![LIKE Banner](https://raw.githubusercontent.com/AjayJasperJ/like/29666f892b0f28c3b97686a5ed1db6e26b6da512/assets/banner_2.png)
 
 # Contributing to LIKE 🚀
 
-Thank you for contributing to the **Link Intelligent Kernel Engine (LIKE)**. To maintain the high architectural standards, reliability, and extreme performance of this enterprise-grade, offline-first networking package, please follow these guidelines.
+Thank you for contributing to the **Link Intelligent Kernel Engine (LIKE)**. To maintain the architectural standards, reliability, and $O(1)$ performance of this offline-first Flutter networking package, please follow these guidelines.
 
 ---
 
 ## 🏗️ Design Philosophy
 
 1. **Strict 4-Tier Separation**:
-   * **UI Layer**: Presentation only (`LikeBuilder`, `LikeSliverBuilder`, `LikeWhen`).
-   * **Provider Layer**: State holding and asynchronous orchestration (`ChangeNotifier` + `LikeNotifierState`).
+   * **UI Layer**: Presentation only (`LikeBuilder`, `LikeSliverBuilder`, `LikeInfiniteScroll`, `LikeWhen`).
+   * **State Layer**: State holding and asynchronous orchestration (`ChangeNotifier` + `LikeChangeNotifier`, Riverpod, BLoC/Cubit, or `LikeQuery` / `LikePagedQuery`).
    * **Repository Layer**: Business mapping, query building, and thin forwarding.
-   * **Service Layer**: Network client orchestration (`LikeClient`, raw HTTP, intercepts).
+   * **Service / Client Layer**: Network client orchestration (`LikeHttpClient` / `LikeClient`, interceptors, caching).
 2. **Context-Agnostic Core**: Keep core engine logic fully decoupled from Flutter's `BuildContext` to guarantee pure unit-testability. Keep UI-level side effects in widgets or application-owned callbacks.
-3. **L1 · L2 · SWR Caching**: Every fetch must respect the multi-tier caching system (L1 RAM -> L2 Hive Box -> background SWR revalidation -> ETag/304 negotiation) to maximize responsiveness and minimize cellular bandwidth.
-4. **No Main-Thread Jank**: Always delegate payload parsing to background isolates using `.mapAsync()` for payloads larger than 100 KB.
-5. **Reactive State Contracts**: Never expose raw domain models directly from providers to the UI. Always wrap state in a `LikeNotifierState` or `LikeStateResponse` to handle `loading`, `refreshing`, `success`, `error`, and `staleWhileRevalidate` states out-of-the-box.
-6. **Offline-Resiliency**: All mutable endpoints (`POST`/`PUT`/`DELETE`) must support persistence in the offline mutation queue, complete with auto-replay and auth-aware token rotation on reconnect.
-7. **Web Compatibility & Platform Isolation**: Maintain full compatibility across Web and native. Do not import `dart:io` or native-only APIs directly in shared code. Use conditional compilation/exports or runtime guards (`kIsWeb`) to isolate native APIs (like certificate overrides or direct file caching) from browser execution environments.
+3. **L1 · L2 · SWR Caching**: Respect the multi-tier caching system (L1 RAM → L2 Hive Box → background SWR revalidation → ETag/304 negotiation) and tag-based invalidation (`cacheTags` / `invalidates`).
+4. **No Main-Thread Jank**: Delegate large payload parsing to background isolates using `.mapAsync()` or `LikeMapper.map()` (controlled by `LikeConstants.computeThreshold`).
+5. **Immutable State Snapshots**: Never expose raw mutable state from notifiers to the UI. Wrap state in `LikeStateResponse<T>` or `LikePaginatedResponse<T>` to handle `idle`, `loading`, `refreshing`, `staleWhileRevalidate`, `success`, `error`, and `exception` states cleanly.
+6. **Offline-Resiliency**: Opt-in mutable endpoints (`POST`/`PUT`/`PATCH`/`DELETE`) with `offlineSync: true` must preserve session scope, idempotency keys, and safe replay semantics.
+7. **Web Compatibility & Platform Isolation**: Maintain full compatibility across Web and native. Never import `dart:io` directly in shared code—use `if (dart.library.io)` conditional imports (`like_io_stub.dart`, `like_paths_stub.dart`, `like_ssl_stub.dart`) or `kIsWeb` guards.
 
 ---
 
@@ -26,54 +26,46 @@ Thank you for contributing to the **Link Intelligent Kernel Engine (LIKE)**. To 
 
 ### 1. The Tiered Flow
 
-* **Service**: Returns a raw `LikeApiResult<T>`.
-* **Repository**: Performs JSON mappings using background parsing:
+* **Service**: Returns `Future<LikeApiResult<T>>` via `LikeHttpClient`.
+* **Repository**: Performs JSON mapping (synchronously via `.mapSync()` or on a background isolate via `.mapAsync()`):
   ```dart
-  Future<LikeApiResult<User>> getUser(String id) =>
-      _service.getUser(id).mapAsync(User.fromJson);
+  Future<LikeApiResult<User>> getUser(String id, CancelToken ct) =>
+      _service.getUser(id, ct).mapAsync(User.fromJson);
   ```
-* **Provider**: Inherits from `ChangeNotifier` with `LikeStateMixin` and updates a `LikeNotifierState<T>`.
-* **UI**: Observes notifier state using a localized `LikeBuilder<T>` or `LikeSliverBuilder<T>`.
+* **State Owner**: Uses `ChangeNotifier with LikeChangeNotifier` (or Riverpod / Cubit) to manage `LikeStateResponse<T>` / `LikePaginatedResponse<T>` snapshots.
+* **UI**: Observes state using `LikeBuilder<T>`, `LikeSliverBuilder<T>`, `LikeInfiniteScroll`, or `LikeWhen<T>`.
 
-### 2. The Gold Standard Notifier (Provider)
+### 2. The Gold Standard Notifier (`LikeChangeNotifier`)
 
-New state notifiers must follow this zero-boilerplate pattern:
+New `ChangeNotifier` state owners should follow this pattern:
 
 ```dart
-class UserNotifier extends ChangeNotifier with LikeStateMixin {
-  final _repo = UserRepository();
+class UserNotifier extends ChangeNotifier with LikeChangeNotifier {
+  final UserRepository _repo;
+  UserNotifier(this._repo);
 
-  // 1. Reactive state with auto-pipeline serialization mapper
-  final userState = LikeNotifierState<User>(
-    mapper: (json) => User.fromJson(json as Map<String, dynamic>),
-  );
+  LikeStateResponse<User> userState(String id) => stateOf<User>('user:$id');
 
-  Future<void> fetchUser(String id, {ARS? ars}) async {
-    // 2. Fetch handles loading, SWR, token rotation, and pipeline sync
-    await fetch<User>(
-      state:      userState,
-      ars:        ars,
-      autoResync: true,
-      action:     (ct, actionArs) => _repo.getUser(id, ars: actionArs),
+  Future<void> loadUser(String id, {bool forceRefresh = false}) {
+    return load<User>(
+      key: 'user:$id',
+      ars: LikeARS(skip: !forceRefresh, checkAvailability: true),
+      action: (ct, ars) => _repo.getUser(id, ct),
     );
-  }
-
-  @override
-  void dispose() {
-    super.dispose(); // 3. MUST call super.dispose() to cancel active tokens & pipeline listeners
   }
 }
 ```
 
+> `LikeChangeNotifier` automatically rotates `CancelToken`s, cancels in-flight work on `dispose()`, and exposes `load`, `loadState`, `loadPaged`, `loadCursor`, `run`, `runState`, `runPaged`, and `runCursor`.
+
 ### 3. Reactive UI Widgets
 
-Do not introduce custom stateful builder bindings. Always leverage LIKE's optimized widget suite:
+Always leverage LIKE's widget suite:
 
-* `LikeBuilder<T>`: Subscribes directly to states.
-* `LikeSliverBuilder<T>`: For CustomScrollViews.
-* `LikeStateResponseBuilder<T>`: Renders an immutable response snapshot.
-* `LikeStateResponseBuilderSliver<T>`: Sliver equivalent for response snapshots.
-* `LikeWhen<T>`: Pattern-matching shorthand.
+* `LikeBuilder<T>`: Renders `LikeStateResponse<T>` snapshots via an `observe:` closure.
+* `LikeSliverBuilder<T>`: Sliver equivalent for `CustomScrollView`.
+* `LikeInfiniteScroll`: Lightweight scroll-threshold trigger for `LikePagedQuery` and `LikePaginatedResponse`.
+* `LikeWhen<T>`: Pattern-matching shorthand on `LikeStateResponse<T>`.
 
 ---
 
@@ -92,9 +84,9 @@ Do not introduce custom stateful builder bindings. Always leverage LIKE's optimi
 
 ### 3. Testing Requirements
 
-* All new features and core bugs must be validated with tests inside the `test/` directory.
+* All new features and core bugs must be validated with tests inside `test/`.
 * Cover both success cases ("happy path") and error paths (offline simulation, HTTP timeout, 401 token refresh failures, 500 status envelopes).
-* Mock requests using `mocktail` or the built-in `MockController` system.
+* Use `package:like/testing.dart`, `MockController` / `LikeMockScenario`, or injected `LikeHttpClient` fakes.
 
 ---
 
@@ -105,15 +97,16 @@ Do not introduce custom stateful builder bindings. Always leverage LIKE's optimi
    ```bash
    git checkout -b feat/add-lru-cache-pruning
    ```
-3. **Build & Code**: Code your improvements and check for lints:
+3. **Format & Analyze**: Check formatting and static analysis:
    ```bash
+   dart format --output=none --set-exit-if-changed .
    dart analyze
    ```
 4. **Test**: Ensure all tests pass with no regressions:
-   ```Shell
-   dart test
+   ```bash
+   flutter test
    ```
-5. **Submit PR**: Open a Pull Request on GitHub. Detail the **What**, **Why**, and **How** of your changes.
+5. **Submit PR**: Open a Pull Request on GitHub detailing the **What**, **Why**, and **How** of your changes.
 
 ---
 
@@ -122,8 +115,8 @@ Do not introduce custom stateful builder bindings. Always leverage LIKE's optimi
 Support the project or reach out for collaboration:
 
 * 📦 **pub.dev**: [pub.dev/packages/like](https://pub.dev/packages/like)
-* 📖 **Docs / Wiki**: [github.com/AjayJasperJ/like_docs](https://github.com/AjayJasperJ/like_docs)
-* 🐛 **Issues**: [github.com/AjayJasperJ/like_docs/issues](https://github.com/AjayJasperJ/like_docs/issues)
+* 📖 **Documentation**: [ajayjasperj.github.io/like](https://ajayjasperj.github.io/like/)
+* 🐛 **Issues**: [github.com/AjayJasperJ/like/issues](https://github.com/AjayJasperJ/like/issues)
 * 💻 **GitHub**: [@AjayJasperJ](https://github.com/AjayJasperJ)
 * 💼 **LinkedIn**: [Ajay Jasper J](https://in.linkedin.com/in/ajay-jasper-j-8563852b4)
 * 📸 **Instagram**: [@ajayjasper.j](https://www.instagram.com/ajayjasper.j)

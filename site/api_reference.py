@@ -247,6 +247,12 @@ def exported_api(root):
             return {}
         source = (root / path).read_text()
         local = {r['name']: r for r in cache.setdefault(path, parse_library(source, path))}
+        for part_uri in re.findall(r"^\s*part\s+'([^']+)';", source, re.M):
+            part_target = (root / path).parent.joinpath(part_uri).resolve()
+            if part_target.is_relative_to(root):
+                part_rel = part_target.relative_to(root).as_posix()
+                part_src = part_target.read_text()
+                local.update({r['name']: r for r in cache.setdefault(part_rel, parse_library(part_src, part_rel))})
         for statement in re.findall(r"\bexport\s+('[^']+'[^;]*);", source, re.S):
             uri = re.match(r"'([^']+)'", statement)[1]
             shows = re.findall(r'\bshow\s+([^;]+?)(?=\bhide\b|$)', statement)

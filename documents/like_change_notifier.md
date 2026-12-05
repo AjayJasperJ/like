@@ -207,8 +207,9 @@ Selector<FeedProvider, LikePaginatedResponse<PostModel>>(
     observe: () => feedState.response,
     onLoading: () => const CircularProgressIndicator(),
     onSuccess: (items, isRefreshing, _) => LikeInfiniteScroll(
-      hasMore: feedState.hasMore,
-      isLoading: feedState.isLoadingMore,
+      hasMore: feedState.hasMore &&
+          !feedState.isLoadingMore &&
+          feedState.loadMoreError == null,
       onLoadMore: () => provider.loadCategoryFeed('news'),
       child: ListView.builder(
         itemCount: items.length,
@@ -292,7 +293,7 @@ class ProfileProvider extends ChangeNotifier with LikeChangeNotifier {
 | Widget                                        | Input                                                                        |
 | --------------------------------------------- | ---------------------------------------------------------------------------- |
 | `LikeBuilder<T>` / `LikeSliverBuilder<T>` | Closure `observe:` returning `LikeStateResponse<T>`                      |
-| `LikeInfiniteScroll`                        | `hasMore`, `isLoading`, `onLoadMore` from `LikePaginatedResponse<T>` |
+| `LikeInfiniteScroll`                        | `hasMore`, `threshold`, `onLoadMore` from `LikePaginatedResponse<T>` |
 | `LikeWhen`                                  | Exhaustive pattern matching on `LikeStateResponse<T>`                      |
 
 ---

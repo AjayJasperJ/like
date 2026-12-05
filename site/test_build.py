@@ -83,7 +83,7 @@ class DocumentationBuildTest(unittest.TestCase):
     def test_link_rewrite_handles_repo_files_guides_assets_and_queries(self):
         self.assertEqual(resolve_link('../assets/architecture.svg', 'site/content/architecture.md', '/like/', 'abc'), '/like/assets/architecture.svg')
         self.assertEqual(resolve_link('offline/', 'site/content/overview.md', '/like/', 'abc'), '/like/offline/')
-        self.assertIn('/abc/ARCHITECTURE.md', resolve_link('../../ARCHITECTURE.md', 'site/content/architecture.md', '/like/', 'abc'))
+        self.assertIn('/abc/README.md', resolve_link('../../README.md', 'site/content/architecture.md', '/like/', 'abc'))
         with self.assertRaises(ValueError):
             resolve_link('missing.md', 'site/content/overview.md', '/like/', 'abc')
         with self.assertRaises(ValueError):

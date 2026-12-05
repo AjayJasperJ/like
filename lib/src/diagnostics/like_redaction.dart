@@ -29,52 +29,61 @@ class LikeRedaction {
     'privatekey',
   };
 
+  static final RegExp _urlRegex = RegExp(r'https?://[^\s]+');
+  static final RegExp _bearerRegex = RegExp(
+    r'Bearer\s+[^\s,;]+',
+    caseSensitive: false,
+  );
+  static final RegExp _nonAlnumRegex = RegExp('[^a-z0-9]');
+
   static Object? apiPayload(Object? value, {required bool release}) =>
       release ? omitted : sanitize(value);
 
   static String message(String value) => value
-      .replaceAllMapped(
-        RegExp(r'https?://[^\s]+'),
-        (match) => endpoint(match.group(0)!),
-      )
-      .replaceAll(
-        RegExp(r'Bearer\s+[^\s,;]+', caseSensitive: false),
-        'Bearer [REDACTED]',
-      );
+      .replaceAllMapped(_urlRegex, (match) => endpoint(match.group(0)!))
+      .replaceAll(_bearerRegex, 'Bearer $masked');
 
   static String _normalize(String key) =>
-      key.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+      key.toLowerCase().replaceAll(_nonAlnumRegex, '');
 
   static Object? sanitize(
     Object? value, {
     Iterable<String> sensitiveKeys = const [],
   }) {
-    final keys = {..._keys, ...sensitiveKeys.map(_normalize)};
+    final keys = sensitiveKeys.isEmpty
+        ? _keys
+        : <String>{..._keys, ...sensitiveKeys.map(_normalize)};
     return _sanitize(value, keys, 0);
   }
 
   static Object? _sanitize(Object? value, Set<String> keys, int depth) {
     if (depth > 20) return omitted;
     if (value is Map) {
-      return <String, Object?>{
-        for (final entry in value.entries)
-          entry.key.toString(): keys.contains(_normalize(entry.key.toString()))
-              ? masked
-              : _sanitize(entry.value, keys, depth + 1),
-      };
+      final out = <String, Object?>{};
+      for (final entry in value.entries) {
+        final keyStr = entry.key is String
+            ? entry.key as String
+            : entry.key.toString();
+        out[keyStr] = keys.contains(_normalize(keyStr))
+            ? masked
+            : _sanitize(entry.value, keys, depth + 1);
+      }
+      return out;
     }
     if (value is Iterable) {
       return value.map((item) => _sanitize(item, keys, depth + 1)).toList();
     }
     if (value is String) {
-      try {
-        final decoded = jsonDecode(value);
-        if (decoded is Map || decoded is List) {
-          return _sanitize(decoded, keys, depth + 1);
-        }
-      } catch (_) {}
-      // Opaque strings cannot reliably be inspected for secrets.
-      return omitted;
+      final trimmed = value.trimLeft();
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          final decoded = jsonDecode(value);
+          if (decoded is Map || decoded is List) {
+            return _sanitize(decoded, keys, depth + 1);
+          }
+        } catch (_) {}
+      }
+      return message(value);
     }
     if (value == null || value is num || value is bool) return value;
     // Never call arbitrary toString() on payloads (e.g. multipart objects).

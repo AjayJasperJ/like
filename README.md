@@ -1,9 +1,12 @@
 # LIKE — Link Intelligent Kernel Engine
 
 [![pub.dev](https://img.shields.io/pub/v/like.svg)](https://pub.dev/packages/like)
-[![Package checks](https://github.com/AjayJasperJ/like/actions/workflows/ci.yml/badge.svg)](https://github.com/AjayJasperJ/like/actions/workflows/ci.yml)
-[![Device flows](https://github.com/AjayJasperJ/like/actions/workflows/device-flows.yml/badge.svg)](https://github.com/AjayJasperJ/like/actions/workflows/device-flows.yml)
+[![Docs](https://img.shields.io/badge/docs-ajayjasperj.github.io%2Flike-blue.svg)](https://ajayjasperj.github.io/like/)
 [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+![LIKE — Link Intelligent Kernel Engine](https://raw.githubusercontent.com/AjayJasperJ/like/29666f892b0f28c3b97686a5ed1db6e26b6da512/assets/banner_2.png)
+
+> **Main Documentation:** [https://ajayjasperj.github.io/like/](https://ajayjasperj.github.io/like/)
 
 Flutter networking, caching and state coordination built on Dio. Use LIKE behind
 an injectable service and repository, then present the results with Provider,
@@ -14,35 +17,35 @@ JavaScript requires a WebView or browser engine.
 
 ## Contents
 
-- [Latest updates](#latest-updates)
-- [Features](#features)
-- [Installation](#installation)
-- [1. Initialization](#1-initialization)
-- [2. Services and repositories](#2-services-and-repositories)
-- [3. State management and UI](#3-state-management-and-ui)
-- [4. Authentication and session ownership](#4-authentication-and-session-ownership)
-- [5. Cache and mutation flows](#5-cache-and-mutation-flows)
-- [6. Connectivity and notifications](#6-connectivity-and-notifications)
-- [7. Diagnostics and development tools](#7-diagnostics-and-development-tools)
-- [8. Media, uploads and WebSockets](#8-media-uploads-and-websockets)
-- [Complete example apps](#complete-example-apps)
-- [Platform support and testing](#platform-support-and-testing)
-- [Documentation and contributing](#documentation-and-contributing)
+- [LIKE — Link Intelligent Kernel Engine](#like--link-intelligent-kernel-engine)
+  - [Contents](#contents)
+  - [Latest updates](#latest-updates)
+  - [Features](#features)
+  - [Installation](#installation)
+  - [1. Initialization](#1-initialization)
+  - [2. Services and repositories](#2-services-and-repositories)
+  - [3. State management and UI](#3-state-management-and-ui)
+  - [4. Authentication and session ownership](#4-authentication-and-session-ownership)
+  - [5. Cache and mutation flows](#5-cache-and-mutation-flows)
+    - [Offline mutations are opt-in](#offline-mutations-are-opt-in)
+  - [6. Connectivity and notifications](#6-connectivity-and-notifications)
+    - [Slow API-path detection](#slow-api-path-detection)
+  - [7. Diagnostics and development tools](#7-diagnostics-and-development-tools)
+  - [8. Media and uploads](#8-media-and-uploads)
+  - [Complete example apps](#complete-example-apps)
+  - [Platform support and testing](#platform-support-and-testing)
+  - [Documentation and contributing](#documentation-and-contributing)
 
 ## Latest updates
 
-The repository's **2.7.0** update adds hardened leaf-certificate SHA-256 pinning (with SAN/hostname verification, expiration checks, and comma-separated rotation pins via `sslCertSha256`), WebSocket `onConnectedAuth` deadlock resolution, `LikeScreenMixin.onRecoveryError`, `LikeClient.multipart()` tag invalidation, and typed `LikeError` throws in `LikeStateMixin.loadOrFetch`.
+The **2.7.0** release includes:
 
-The **2.4.0** baseline includes:
-
-- Account/environment scopes for requests, caches and queued mutations.
-- Durable multipart replay, scheduled retries, stable operation IDs and queue controls.
-- Shared cancellable queries, resource-tag invalidation, optimistic updates and pagination.
-- Passive slow API-path detection and bounded, payload-free request traces.
-- Conservative diagnostic redaction and reproducible synthetic failure scenarios.
-- Three separate public-API shops using Provider, Riverpod and BLoC/Cubit.
-- Browser tests, native builds, Android/iOS device flows, minimum-SDK checks and release automation.
-- Optional typed code generation for a documented OpenAPI 3.0 JSON subset.
+- **Hardened TLS & Security**: Leaf-certificate SHA-256 pinning (with SAN/hostname verification, expiration checks, and comma-separated rotation pins via `sslCertSha256`) and `LikeClient.multipart()` tag invalidation.
+- **High-Throughput $O(1)$ Client Core**: $O(1)$ HTTP status error lookup, pre-parsed SSL pin reuse, cached `origin` and `offlineQueue` accessors, early L1/L2 cache bypass before header/timeout setup, and precompiled `LikeRedaction` patterns.
+- **Scoped Identity & Durable Offline Sync**: `LikeSessionScope` isolation for requests, caches, and queued mutations, plus durable multipart replay, scheduled retries, stable operation IDs, and queue controls.
+- **Reactive Queries & State Coordination**: `LikeChangeNotifier`, `LikeScreenMixin`, `LikeQuery`, `LikePagedQuery` (with cursor & offset pagination), `LikeOptimisticStore`, and `LikeInfiniteScroll`.
+- **Diagnostics & Developer Tools**: Payload-free `LikeDiagnostics` traces, passive `LikeNetworkQualityMonitor` slow-path detection, `LikeRedaction` (masking sensitive keys and `Bearer`/URL tokens without wiping safe strings), and `LikeMockScenario` presets.
+- **Complete Example Apps & OpenAPI Codegen**: Three separate public-API shops using Provider, Riverpod, and BLoC/Cubit, plus optional typed code generation for a documented OpenAPI 3.0 JSON subset.
 
 See the [changelog](CHANGELOG.md) for fixes and migration details. A repository
 version is not proof that the matching version has been published to pub.dev.
@@ -52,26 +55,26 @@ and the independent `Like.showSlowInternetToasts` toggle.
 
 ## Features
 
-| Area | Included behavior |
-| --- | --- |
-| HTTP | GET, POST, PUT, PATCH, DELETE and multipart through injectable `LikeHttpClient` |
-| Request policy | Cancellation, in-flight deduplication, scoped clients and per-request overrides |
-| Response handling | `LikeApiResult<T>`, typed mapping, custom envelope unpackers and structured `LikeError` |
-| Caching | L1 memory, persistent Hive cache, stale-while-revalidate and ETag/304 validation |
-| Cache coordination | Scope/origin isolation, resource tags and explicit invalidation |
-| Authentication | Token/API-key providers, shared refresh and deliberate logout callbacks |
-| Offline actions | Opt-in persistence, owner checks, durable payloads, bounded retry and manual recovery |
-| Reactive queries | Snapshots/streams, cancellation, stale-result guards and reconnect refresh |
-| UI state | Loading, success, refreshing, stale data, error, exception and idle states |
-| Mutations and lists | Layered optimistic reconciliation/rollback; deduplicated pages and failed-page retry |
-| Connectivity | Interface/internet/server diagnostics and passive per-origin quality measurements |
-| Diagnostics | Sanitized logs, request source/timing/status/retry traces and debug mock scenarios |
-| Media and realtime | Managed image cache, image widget and WebSocket lifecycle/pipeline integration |
-| Testing | Public testing entry point, injectable transport and complete example flow tests |
+| Area                | Included behavior                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| HTTP                | GET, POST, PUT, PATCH, DELETE and multipart through injectable `LikeHttpClient`         |
+| Request policy      | Cancellation, in-flight deduplication, scoped clients and per-request overrides         |
+| Response handling   | `LikeApiResult<T>`, typed mapping, custom envelope unpackers and structured `LikeError` |
+| Caching             | L1 memory, persistent Hive cache, stale-while-revalidate and ETag/304 validation        |
+| Cache coordination  | Scope/origin isolation, resource tags and explicit invalidation                         |
+| Authentication      | Token/API-key providers, shared refresh and deliberate logout callbacks                 |
+| Offline actions     | Opt-in persistence, owner checks, durable payloads, bounded retry and manual recovery   |
+| Reactive queries    | Snapshots/streams, cancellation, stale-result guards and reconnect refresh              |
+| UI state            | Loading, success, refreshing, stale data, error, exception and idle states              |
+| Mutations and lists | Layered optimistic reconciliation/rollback; deduplicated pages and failed-page retry    |
+| Connectivity        | Interface/internet/server diagnostics and passive per-origin quality measurements       |
+| Diagnostics         | Sanitized logs, request source/timing/status/retry traces and debug mock scenarios      |
+| Media               | Managed image cache (`AppCacheManager`), `LikeCacheImage`, and `multipart` uploads      |
+| Testing             | Public testing entry point, injectable transport and complete example flow tests        |
 
 ## Installation
 
-The 2.4.x source requires **Flutter 3.44.0 / Dart 3.12 or newer**.
+`like` **2.7.0** requires **Flutter 3.44.0 / Dart 3.12 or newer**.
 
 For the latest published version:
 
@@ -79,8 +82,7 @@ For the latest published version:
 flutter pub add like
 ```
 
-Check the published version before following newer APIs. To evaluate the merged
-2.4.0 source before publication, pin this repository revision instead:
+Or depend on the repository source directly in `pubspec.yaml`:
 
 ```yaml
 dependencies:
@@ -89,7 +91,6 @@ dependencies:
   like:
     git:
       url: https://github.com/AjayJasperJ/like.git
-      ref: 34c31c2b8b93a7c5587a0883e6cd4da9421ece8a
 ```
 
 Then run `flutter pub get` and import:
@@ -130,7 +131,7 @@ Future<void> main() async {
 
 Use a stable `projectName` to namespace application storage. To configure a custom
 response envelope, set `LikeConfig.unpacker` to `DefaultLikeUnpacker` or your own
-`LikeUnpacker`. Plain public JSON APIs do not require a custom envelope.
+`LikeDataUnpacker`. Plain public JSON APIs do not require a custom envelope.
 
 ## 2. Services and repositories
 
@@ -223,26 +224,28 @@ A new subscription receives the current snapshot. Refresh cancels superseded
 work; session changes clear stale state. Matching resource invalidations and
 origin restorations schedule refreshes. Dispose owned queries and subscriptions.
 
-| Presentation style | Building blocks | Working source |
-| --- | --- | --- |
-| Provider / ChangeNotifier | `LikeStateMixin`, `LikeNotifierState`, `LikeBuilder` | [Provider shop](examples/provider_app) |
-| Riverpod | Repository providers, Notifier or query streams with `ref.onDispose` | [Riverpod shop](examples/riverpod_app) |
-| BLoC / Cubit | Immutable state snapshots and explicit subscription/close ownership | [BLoC shop](examples/bloc_app) |
-| Flutter primitives | `StreamBuilder`, `ValueListenableBuilder`, `LikeWhen` | [State-management guide](documents/state_management.md) |
+| Presentation style        | Building blocks                                                      | Working source                                          |
+| ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------- |
+| Provider / ChangeNotifier | `LikeChangeNotifier`, `LikeStateResponse`, `LikeBuilder`             | [Provider shop](examples/provider_app)                  |
+| Riverpod                  | Repository providers, Notifier or query streams with `ref.onDispose` | [Riverpod shop](examples/riverpod_app)                  |
+| BLoC / Cubit              | Immutable state snapshots and explicit subscription/close ownership  | [BLoC shop](examples/bloc_app)                          |
+| Flutter primitives        | `StreamBuilder`, `ValueListenableBuilder`, `LikeWhen`                | [State-management guide](documents/state_management.md) |
 
 Existing notifier-based UI helpers remain available:
 
-- `LikeBuilder` and `LikeSliverBuilder`: render a notifier's lifecycle states.
-- `LikeStateResponseBuilder` and `LikeStateResponseBuilderSliver`: render an
-  immutable response snapshot.
-- `LikeWhen`: render an existing `LikeStateResponse` snapshot.
+- `LikeBuilder` and `LikeSliverBuilder`: render a `LikeStateResponse` snapshot.
+- `LikeInfiniteScroll`: threshold-based infinite scroll wrapper for `LikePagedQuery` and `LikePaginatedResponse`.
+- `LikeWhen`: exhaustive pattern matching on a `LikeStateResponse` snapshot.
 - `updateNotifier`: configurable action feedback and haptics.
 - `likeWhenNotifier`: manually controlled side effects without built-in toast feedback.
 
 Use `LikeOptimisticStore` for overlapping optimistic writes with reconciliation
-and rollback. Use `LikePagedQuery` for separate page storage, identity-based item
-deduplication, cancellation and retrying a failed page. See
-[architecture](ARCHITECTURE.md) and [state-management examples](documents/state_management.md).
+and rollback. Use `LikePagedQuery` (or `LikeChangeNotifier.loadCursor` / `loadPaged`)
+for separate page storage, identity-based item deduplication, cancellation, and
+retrying a failed page. See [architecture](site/content/architecture.md),
+[LikeChangeNotifier](documents/like_change_notifier.md),
+[Cursor pagination](documents/cursor_pagination.md), and
+[state-management examples](documents/state_management.md).
 
 ## 4. Authentication and session ownership
 
@@ -282,13 +285,13 @@ does not make every endpoint authenticated.
 
 ## 5. Cache and mutation flows
 
-| Layer/policy | Behavior |
-| --- | --- |
-| L1 | Reuse memory responses within the request registry |
-| L2 | Persist supported response payloads in Hive |
-| SWR | Serve eligible stale data while refreshing in the background |
-| ETag/304 | Revalidate using server freshness metadata |
-| Resource tags | Invalidate related cached reads and active query observers |
+| Layer/policy  | Behavior                                                     |
+| ------------- | ------------------------------------------------------------ |
+| L1            | Reuse memory responses within the request registry           |
+| L2            | Persist supported response payloads in Hive                  |
+| SWR           | Serve eligible stale data while refreshing in the background |
+| ETag/304      | Revalidate using server freshness metadata                   |
+| Resource tags | Invalidate related cached reads and active query observers   |
 
 Reads can opt into SWR and resource tags:
 
@@ -313,7 +316,7 @@ final result = await LikeClient().post(
 Cache use depends on configured policies, freshness, scope and request options.
 Offline/error fallback policies are configurable; they are not a guarantee that
 all failed requests return cached data. See the actual
-[interceptor order](documents/interceptor_pipeline.md).
+[interceptor order](site/content/pipeline.md).
 
 ### Offline mutations are opt-in
 
@@ -388,7 +391,7 @@ large response below 32 KiB/s. Cached responses and cancellations are excluded.
 
 This uses real request measurements and performs no extra speed-test downloads.
 Server processing time can affect the result: it measures the API path, not
-calibrated device-wide bandwidth. See [thresholds and configuration](documents/network_privacy_platforms.md).
+calibrated device-wide bandwidth. See [thresholds and configuration](site/content/privacy.md).
 
 Configure the matching toast callback alongside the connectivity hooks:
 
@@ -410,13 +413,14 @@ app's callback. Custom monitor instances remain caller-owned.
 `LikeDiagnostics` provides bounded request traces containing source, status,
 timing, retry counts and auth-replay metadata without request/response payloads.
 `LikeLogger` sanitizes diagnostic copies before publication; release request and
-response bodies are omitted. Sensitive nested fields are redacted, and opaque
-strings are conservatively omitted. Application responses remain usable.
+response bodies are omitted. Sensitive keys are masked (`[REDACTED]`), and
+non-JSON strings have `Bearer` and URL query/userinfo tokens stripped via
+`LikeRedaction.message`. Application responses remain usable.
 
 Redaction does not encrypt caches or hide data from someone controlling the
 device. The raw `LikePipeline` is an application data bus, not a safe export
 stream. Unversioned historical logs are filtered from exports, not erased from
-the filesystem. See [privacy behavior](documents/network_privacy_platforms.md).
+the filesystem. See [privacy behavior](site/content/privacy.md).
 
 The optional [DevTool companion](https://github.com/AjayJasperJ/like_devtool)
 provides request inspection, safe previews, queue recovery controls and synthetic
@@ -433,10 +437,10 @@ await LikeMockScenario.failureThenSuccess('/products', status: 429).install();
 Scenario installation is disabled in release builds. Use synthetic data and
 `exportSafe()` when sharing scenarios; do not include real credentials.
 
-Optional typed generation is documented in [OpenAPI generation](documents/openapi_generation.md).
+Optional typed generation is documented in [OpenAPI generation](site/content/openapi.md).
 Unsupported schema shapes are rejected; this is not a complete OpenAPI implementation.
 
-## 8. Media, uploads and WebSockets
+## 8. Media and uploads
 
 - **Images:** `LikeCacheImage` supplies placeholders/error widgets over managed
   caching. `AppCacheManager` stores image bytes unchanged and supports pruning
@@ -445,18 +449,14 @@ Unsupported schema shapes are rejected; this is not a complete OpenAPI implement
 - **Multipart:** `client.multipart(...)` supports form fields/files; native file
   paths are not available on web. Use browser-compatible file bytes and an
   explicit replay policy for uploads that must survive offline recovery.
-- **WebSockets:** `LikeWebSocketClient` provides serialized lifecycle operations,
-  reconnect, heartbeats, auth resolution, message streams and pipeline integration.
-  Browser handshake restrictions still apply. Cancel owned subscriptions and
-  dispose the socket client when the feature closes.
 
 ## Complete example apps
 
-| App | State owner | Source |
-| --- | --- | --- |
+| App           | State owner               | Source                                         |
+| ------------- | ------------------------- | ---------------------------------------------- |
 | Provider shop | ChangeNotifier / Provider | [examples/provider_app](examples/provider_app) |
-| Riverpod shop | Riverpod Notifier | [examples/riverpod_app](examples/riverpod_app) |
-| BLoC shop | Cubit / BlocBuilder | [examples/bloc_app](examples/bloc_app) |
+| Riverpod shop | Riverpod Notifier         | [examples/riverpod_app](examples/riverpod_app) |
+| BLoC shop     | Cubit / BlocBuilder       | [examples/bloc_app](examples/bloc_app)         |
 
 All three use [DummyJSON](https://dummyjson.com) without an internal server or
 secret API key. The public demo account is **emilys / emilyspass**.
@@ -478,7 +478,7 @@ flutter build web --release
 flutter build apk --release
 ```
 
-The [Public API shop apps workflow](.github/workflows/shop-apps.yml) uploads
+The [Public API shop apps workflow](https://github.com/AjayJasperJ/like/actions/workflows/shop-apps.yml) uploads
 `like-provider-release-apk`, `like-riverpod-release-apk` and
 `like-bloc-release-apk`, plus web builds. Download artifacts from a successful
 [Actions run](https://github.com/AjayJasperJ/like/actions/workflows/shop-apps.yml).
@@ -488,20 +488,20 @@ store builds need your own protected signing configuration.
 An `apps-v*` tag publishes the three APK assets to a GitHub release after its
 checks pass. Package publication uses a separate `v<version>` workflow and
 requires the owner to configure pub.dev automated publishing. Merging a PR does
-not publish a package or create a tagged release. See [release setup](documents/releases.md).
+not publish a package or create a tagged release. See [release setup](site/content/releases.md).
 
 The legacy [example/](example) app and [server/](server) remain available for
 additional integration demonstrations; they are not required by the three shops.
 
 ## Platform support and testing
 
-| Target | Repository verification |
-| --- | --- |
-| Web (Dart2JS) | Headless Chrome HTTP/model/widget flows, browser storage tests and release compilation |
-| Web (WASM / Skwasm) | Network-only mode supported when `LikeService.init` degrades unavailable Hive storage (`LikeService.storageStatus`); `hive 2.2.3` persistence is not WASM-compatible |
-| Android | Native build, emulator UI flows and live production-repository integration |
-| iOS | Simulator build, isolated UI flows and live production-repository integration |
-| Linux / macOS / Windows | Host VM tests and native example compilation |
+| Target                  | Repository verification                                                                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web (Dart2JS)           | Headless Chrome HTTP/model/widget flows, browser storage tests and release compilation                                                                               |
+| Web (WASM / Skwasm)     | Network-only mode supported when `LikeService.init` degrades unavailable Hive storage (`LikeService.storageStatus`); `hive 2.2.3` persistence is not WASM-compatible |
+| Android                 | Native build, emulator UI flows and live production-repository integration                                                                                           |
+| iOS                     | Simulator build, isolated UI flows and live production-repository integration                                                                                        |
+| Linux / macOS / Windows | Host VM tests and native example compilation                                                                                                                         |
 
 These levels are different: compilation does not prove every plugin works on a
 physical device, and Chrome Dart2JS coverage does not establish WASM or
@@ -526,8 +526,7 @@ flutter analyze
 
 Root analysis includes the legacy server tests: resolve dependencies in `server/`
 and `example/` first, as CI does. Full browser HTTP tests also require the local
-fixture from `tool/browser_test_server.py`; follow
-[the package workflow](.github/workflows/ci.yml) for the complete command sequence.
+fixture from `tool/browser_test_server.py`; follow [the testing guide](site/content/testing.md) for the complete command sequence.
 
 Import `package:like/testing.dart` in tests to access transport adapters, cache,
 queue, registry and pipeline boundaries without private `src/` imports. Prefer
@@ -535,24 +534,29 @@ injected fakes for unit tests and controlled adapters/fixtures for transport tes
 
 ## Documentation and contributing
 
-| Guide | What it covers |
-| --- | --- |
-| [Documentation website](site/README.md) | Build, preview and publish the human/agent guide site |
-| [Architecture and source map](ARCHITECTURE.md) | Responsibilities, implementation paths and tests |
-| [State management](documents/state_management.md) | Provider, Riverpod, Cubit and other integration patterns |
-| [Interceptor pipeline](documents/interceptor_pipeline.md) | Actual request/response ordering |
-| [Multiple clients](documents/multi_client_support.md) | Scoped clients and per-request policies |
-| [Privacy and platforms](documents/network_privacy_platforms.md) | Redaction, quality measurements and platform constraints |
-| [OpenAPI generation](documents/openapi_generation.md) | Supported schema subset and generated policies |
-| [CI troubleshooting](documents/ci_troubleshooting.md) | Diagnosed runner failures and verification |
-| [Releases](documents/releases.md) | Publishing identity, versions and APK artifacts |
-| [Implementation report](documents/implementation_report.md) | Implementation/evidence map and boundaries |
+Read the full interactive documentation at **[ajayjasperj.github.io/like](https://ajayjasperj.github.io/like/)**.
+
+| Guide                                                              | What it covers                                                    |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| [Live Documentation Site](https://ajayjasperj.github.io/like/)     | Complete guides, search, API reference, and agent Markdown        |
+| [Documentation website source](site/README.md)                     | Build, preview and publish the human/agent guide site             |
+| [Architecture and source map](site/content/architecture.md)        | Responsibilities, implementation paths and tests                  |
+| [State management](documents/state_management.md)                  | Provider, Riverpod, Cubit and other integration patterns          |
+| [LikeChangeNotifier](documents/like_change_notifier.md)            | Keyed/field state, custom models, maps, and pagination            |
+| [Cursor pagination](documents/cursor_pagination.md)                | Cursor-based feeds with `LikePagedQuery` and `LikeChangeNotifier` |
+| [Screen visibility &amp; recovery](documents/like_screen_mixin.md) | `LikeScreenMixin`, `likeRouteObserver`, and deferred recovery     |
+| [Multiple clients](documents/multi_client_support.md)              | Scoped clients and per-request policies                           |
+| [Interceptor pipeline](site/content/pipeline.md)                   | Actual request/response ordering                                  |
+| [Privacy and platforms](site/content/privacy.md)                   | Redaction, quality measurements and platform constraints          |
+| [OpenAPI generation](site/content/openapi.md)                      | Supported schema subset and generated policies                    |
+| [CI troubleshooting](site/content/ci-history.md)                   | Diagnosed runner failures and verification                        |
+| [Releases](site/content/releases.md)                               | Publishing identity, versions and APK artifacts                   |
 
 Redis belongs behind your HTTP API if your backend needs it; it is not a mobile
 state-management layer or a bundled LIKE backend dependency. GetX, MobX and Redux
 integration patterns are documented, but dedicated example apps/adapters are
 currently provided for Provider, Riverpod and Cubit.
 
-Report reproducible bugs in [this repository's issues](https://github.com/AjayJasperJ/like/issues).
+Report reproducible bugs in [this repository&#39;s issues](https://github.com/AjayJasperJ/like/issues).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and
 [LICENSE](LICENSE) for the MIT license.

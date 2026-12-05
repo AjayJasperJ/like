@@ -11,7 +11,7 @@ Future<void> main() async {
       baseUrl: 'https://jsonplaceholder.typicode.com',
     ),
   );
-  runApp(const LikeExampleApp());
+  runApp(const Like(authConfig: LikeAuthConfig(), child: LikeExampleApp()));
 }
 
 class PostProvider extends ChangeNotifier with LikeChangeNotifier {

@@ -98,7 +98,17 @@ void main() {
         );
         expect(
           (sanitized['nested'] as Map<String, dynamic>)['safe'],
-          LikeRedaction.omitted,
+          'ok',
+        );
+
+        final withTokens =
+            LikeRedaction.sanitize(<String, dynamic>{
+                  'note': 'Bearer secret_123 at https://a.test/u?token=secret',
+                })
+                as Map<String, dynamic>;
+        expect(
+          withTokens['note'],
+          'Bearer ${LikeRedaction.masked} at https://a.test/u',
         );
 
         final endpoint = LikeRedaction.endpoint(

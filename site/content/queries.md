@@ -46,9 +46,6 @@ Reducers should merge entities by stable ID and preserve unrelated concurrent ed
 
 ## UI primitives
 
-Use `LikeNotifierState` with `LikeBuilder`/sliver/selectors/multi-builders for the
-notifier route. `LikeWhen` renders a state snapshot. `updateNotifier` provides
-configurable feedback; `likeWhenNotifier` gives explicit side-effect callbacks.
-These helpers are alternatives, not mandatory layers on top of Riverpod or Cubit.
+Use `LikeChangeNotifier` (`LikeStateResponse<T>` / `LikePaginatedResponse<T>`) with `LikeBuilder`, `LikeSliverBuilder`, and `LikeInfiniteScroll` for the notifier route, or `LikeWhen` for exhaustive pattern matching on a `LikeStateResponse` snapshot. These helpers are alternatives, not mandatory layers on top of Riverpod or Cubit.
 
-See [State management](state/) and the [three apps](examples/) for actual adapters.
+See [State management](state/), [LikeChangeNotifier](change-notifier/), [Cursor pagination](cursor-pagination/), [Screen visibility & recovery](screen-mixin/), and the [three apps](examples/) for complete guides and adapters.

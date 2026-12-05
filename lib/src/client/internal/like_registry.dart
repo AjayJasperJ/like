@@ -3,8 +3,10 @@ import 'dart:collection';
 import 'package:dio/dio.dart';
 import 'package:like/src/models/like_state_response.dart';
 
-/// Internal registry for tracking in-flight requests and L1 (RAM) cache.
-/// Prevents duplicate network requests and provides near-zero latency for session data.
+/// Legacy internal singleton registry for tracking in-flight requests and L1 (RAM) cache.
+///
+/// New code should use [LikeRequestRegistry] (per-client instance) instead.
+@Deprecated('Use LikeRequestRegistry instead.')
 class LikeRegistry {
   static final LikeRegistry _instance = LikeRegistry._internal();
   factory LikeRegistry() => _instance;

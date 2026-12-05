@@ -23,7 +23,8 @@ and use Provider, Riverpod or BLoC/Cubit to own presentation state.
 
 - **New project:** follow [Quick start](quickstart/), then [Architecture](architecture/).
 - **Existing project:** inject `LikeHttpClient` into your service; keep your current state owner.
-- **Production integration:** review [Authentication](authentication/), [Offline recovery](offline/) and [Privacy](privacy/).
+- **Provider / ChangeNotifier UI:** explore [LikeChangeNotifier](change-notifier/), [Cursor pagination](cursor-pagination/), and [Screen visibility & recovery](screen-mixin/).
+- **Multi-backend & production:** review [Scoped clients](multi-client/), [Authentication](authentication/), [Offline recovery](offline/) and [Privacy](privacy/).
 - **Coding agent:** begin with [Agent guide](agents/), `llms.txt` and the version/source manifest.
 
 ## Version and boundaries

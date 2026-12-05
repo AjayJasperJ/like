@@ -57,4 +57,4 @@ class ApiCatalogRepository implements CatalogRepository {
 
 The `examples/shop_shared` package contains domain/data/application/presentation
 boundaries; three independent adapters own state with Provider, Riverpod and Cubit.
-See [the repository architecture map](../../ARCHITECTURE.md) for source/test paths.
+See [the public API entrypoint](../../lib/like.dart) and [Public API source index](api/) for source/test paths.

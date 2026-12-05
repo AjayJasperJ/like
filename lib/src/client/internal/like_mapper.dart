@@ -32,32 +32,38 @@ class LikeMapper {
 
   static bool _exceedsThreshold(dynamic value, int thresholdBytes) {
     if (thresholdBytes <= 0) return true;
-    var estimated = 0;
-    bool visit(dynamic node, int depth) {
-      if (depth > 16) return false;
-      if (node is String) {
-        estimated += node.length + 2;
-      } else if (node is Map) {
-        estimated += 2;
-        for (final entry in node.entries) {
-          estimated += entry.key.toString().length + 4;
-          if (estimated >= thresholdBytes) return true;
-          if (visit(entry.value, depth + 1)) return true;
-        }
-      } else if (node is List) {
-        estimated += 2;
-        for (final item in node) {
-          estimated += 2;
-          if (estimated >= thresholdBytes) return true;
-          if (visit(item, depth + 1)) return true;
-        }
-      } else {
-        estimated += 8;
-      }
-      return estimated >= thresholdBytes;
-    }
+    return _remainingBudget(value, 0, thresholdBytes) <= 0;
+  }
 
-    return visit(value, 0);
+  static int _remainingBudget(dynamic node, int depth, int remaining) {
+    if (remaining <= 0) return 0;
+    if (depth > 16) return remaining;
+    if (node is String) {
+      return remaining - (node.length + 2);
+    }
+    if (node is Map) {
+      var budget = remaining - 2;
+      if (budget <= 0) return 0;
+      for (final entry in node.entries) {
+        budget -= entry.key.toString().length + 4;
+        if (budget <= 0) return 0;
+        budget = _remainingBudget(entry.value, depth + 1, budget);
+        if (budget <= 0) return 0;
+      }
+      return budget;
+    }
+    if (node is List) {
+      var budget = remaining - 2;
+      if (budget <= 0) return 0;
+      for (final item in node) {
+        budget -= 2;
+        if (budget <= 0) return 0;
+        budget = _remainingBudget(item, depth + 1, budget);
+        if (budget <= 0) return 0;
+      }
+      return budget;
+    }
+    return remaining - 8;
   }
 
   static T _parseInIsolate<T>(_MapperTask<T> task) {

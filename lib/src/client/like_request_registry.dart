@@ -5,9 +5,9 @@ import 'package:like/src/core/like_constants.dart';
 
 class _L1CacheEntry {
   final Response? response;
-  final DateTime timestamp;
+  final int timestampMicros;
 
-  _L1CacheEntry({required this.response, required this.timestamp});
+  _L1CacheEntry({required this.response, required this.timestampMicros});
 }
 
 /// Registry to track in-flight requests and session-stale keys (L1 Memory Cache).
@@ -32,7 +32,7 @@ class LikeRequestRegistry {
     _l1Cache.remove(key);
     _l1Cache[key] = _L1CacheEntry(
       response: response,
-      timestamp: DateTime.now(),
+      timestampMicros: DateTime.now().microsecondsSinceEpoch,
     );
 
     // Enforce limits with a single eviction
@@ -51,13 +51,16 @@ class LikeRequestRegistry {
   bool isFresh(String key, {Duration? ttl}) {
     final entry = _l1Cache[key];
     if (entry == null) return false;
-    final effectiveTtl =
-        ttl ?? Duration(seconds: LikeConstants.sessionStaleTTL);
-    return DateTime.now().difference(entry.timestamp) < effectiveTtl;
+    final ttlMicros =
+        ttl?.inMicroseconds ??
+        LikeConstants.sessionStaleTTL * Duration.microsecondsPerSecond;
+    return DateTime.now().microsecondsSinceEpoch - entry.timestampMicros <
+        ttlMicros;
   }
 
   /// Resets session stale keys and memory cache, optionally for a specific path prefix.
   void resetSessionStale({String? path}) {
+    if (_l1Cache.isEmpty) return;
     if (path != null) {
       _l1Cache.removeWhere((key, _) => key.contains(path));
     } else {
