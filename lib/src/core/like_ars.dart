@@ -52,24 +52,12 @@ class LikeARS {
   /// forcing a new network call to fetch fresh data.
   final bool resetSessionStale;
 
-  /// Suppresses global UI error alerts or popup toasts if this request fails.
-  ///
-  /// **Why it's useful:** Prevents annoying error dialogs from popping up when a background task or non-critical pre-fetch
-  /// fails, letting you handle the error silently in your controller code.
-  final bool suppressErrors;
-
   /// Enforces the persistent "Offline Action Sync Queue" for modifying actions (like POST/PUT/DELETE).
   ///
   /// **How it works:** If a user performs an action (like posting a comment) while offline, this catches the failure,
   /// serializes the request, and saves it in the persistent offline queue box. As soon as the connectivity manager
   /// detects that the device is online again, it automatically sends the action to the server in the background.
   final bool offlineSync;
-
-  /// Whether to verify the SSL/TLS security certificate of the remote server.
-  ///
-  /// **Tip:** Keep this `true` for production. You can set it to `false` in local debug/development environments
-  /// if your local mock API server does not have a verified security certificate.
-  final bool verifySSL;
 
   /// Checks whether the requested resource is available before proceeding.
   final bool checkAvailability;
@@ -80,14 +68,10 @@ class LikeARS {
   /// the app cancels the first request and only the second widget's request is executed (Take-Latest behavior).
   final bool deduplicate;
 
-  /// Enables automatic UI refetching when the bound screen comes into focus.
-  final bool visibility;
-
   /// Skips executing the request when `true`.
   final bool skip;
 
   const LikeARS({
-    this.visibility = false,
     this.staleWhileRevalidate = false,
     this.refresh = false,
     this.singleFetch = false,
@@ -96,10 +80,8 @@ class LikeARS {
     this.resetSingleFetch = false,
     this.resetSessionStale = false,
     this.offlineSync = false,
-    this.verifySSL = true,
     this.checkAvailability = false,
     this.deduplicate = true,
-    this.suppressErrors = true,
     this.skip = false,
   });
 
@@ -112,11 +94,8 @@ class LikeARS {
     bool? resetSingleFetch,
     bool? resetSessionStale,
     bool? offlineSync,
-    bool? verifySSL,
     bool? checkAvailability,
     bool? deduplicate,
-    bool? suppressErrors,
-    bool? visibility,
     bool? skip,
   }) {
     return LikeARS(
@@ -128,11 +107,8 @@ class LikeARS {
       resetSingleFetch: resetSingleFetch ?? this.resetSingleFetch,
       resetSessionStale: resetSessionStale ?? this.resetSessionStale,
       offlineSync: offlineSync ?? this.offlineSync,
-      verifySSL: verifySSL ?? this.verifySSL,
       checkAvailability: checkAvailability ?? this.checkAvailability,
       deduplicate: deduplicate ?? this.deduplicate,
-      suppressErrors: suppressErrors ?? this.suppressErrors,
-      visibility: visibility ?? this.visibility,
       skip: skip ?? this.skip,
     );
   }
@@ -146,11 +122,8 @@ class LikeARS {
     'resetSingleFetch': resetSingleFetch,
     'resetSessionStale': resetSessionStale,
     'offlineSync': offlineSync,
-    'verifySSL': verifySSL,
     'checkAvailability': checkAvailability,
     'deduplicate': deduplicate,
-    'suppressErrors': suppressErrors,
-    'visibility': visibility,
     'skip': skip,
   };
 
@@ -163,11 +136,8 @@ class LikeARS {
     resetSingleFetch: json['resetSingleFetch'] ?? false,
     resetSessionStale: json['resetSessionStale'] ?? false,
     offlineSync: json['offlineSync'] ?? false,
-    verifySSL: json['verifySSL'] ?? true,
     checkAvailability: json['checkAvailability'] ?? false,
     deduplicate: json['deduplicate'] ?? true,
-    suppressErrors: json['suppressErrors'] ?? true,
-    visibility: json['visibility'] ?? false,
     skip: json['skip'] ?? false,
   );
 }

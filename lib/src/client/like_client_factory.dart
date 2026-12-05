@@ -13,7 +13,6 @@ import 'package:like/src/core/like_helpers.dart';
 import 'package:like/src/client/like_request_registry.dart';
 import 'package:like/src/interceptors/like_mock_interceptor.dart';
 import 'package:like/src/interceptors/like_etag_interceptor.dart';
-import 'package:like/src/interceptors/like_pipeline_interceptor.dart';
 import 'package:like/src/interceptors/like_auth_interceptor.dart';
 import 'package:like/src/interceptors/like_logger_interceptor.dart';
 import 'package:like/src/interceptors/like_cache_interceptor.dart';
@@ -113,7 +112,6 @@ class LikeClientFactory {
         // 1. Core Logic
         LikeEtagInterceptor(dio: dio),
         LikeCacheInterceptor(),
-        LikePipelineInterceptor(),
 
         // 2. Offline & Sync
         LikeConnectivityInterceptor(),

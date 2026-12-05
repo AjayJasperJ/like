@@ -18,10 +18,10 @@ class PostProvider extends ChangeNotifier with LikeChangeNotifier {
   final LikeClient _client = LikeClient();
 
   LikeStateResponse<List<dynamic>> get postsState =>
-      getResponseByKey<List<dynamic>>('posts');
+      stateOf<List<dynamic>>('posts');
 
   Future<void> loadPosts({bool refresh = false}) async {
-    await fetchResponseResultByKey<List<dynamic>>(
+    await load<List<dynamic>>(
       key: 'posts',
       ars: LikeARS(refresh: refresh),
       action: (_, ars) async {

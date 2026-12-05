@@ -170,8 +170,11 @@ class LikeOfflineSyncInterceptor extends Interceptor {
     await _changes.close();
   }
 
-  @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  static final RegExp _idempotencyKeyPattern = RegExp(
+    r'^[A-Za-z0-9._:-]{1,200}$',
+  );
+
+  bool _ensureIdempotencyKey(RequestOptions options) {
     if ((options.extra['offlineSync'] == true ||
             options.extra['idempotencyKey'] is String) &&
         options.extra['isSyncRequest'] != true &&
@@ -190,20 +193,28 @@ class LikeOfflineSyncInterceptor extends Interceptor {
           : existing.isNotEmpty
           ? existing.first.value.toString()
           : const Uuid().v4();
-      if (!RegExp(r'^[A-Za-z0-9._:-]{1,200}$').hasMatch(id)) {
-        handler.reject(
-          DioException(
-            requestOptions: options,
-            error: ArgumentError('Invalid idempotency key'),
-          ),
-        );
-        return;
+      if (!_idempotencyKeyPattern.hasMatch(id)) {
+        return false;
       }
       options.extra['like.operationId'] ??= id;
       options.headers.removeWhere(
         (name, _) => name.toLowerCase() == 'idempotency-key',
       );
       options.headers['Idempotency-Key'] = id;
+    }
+    return true;
+  }
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (!_ensureIdempotencyKey(options)) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          error: ArgumentError('Invalid idempotency key'),
+        ),
+      );
+      return;
     }
     handler.next(options);
   }
@@ -288,6 +299,9 @@ class LikeOfflineSyncInterceptor extends Interceptor {
   }
 
   Future<void> _queueRequest(RequestOptions options) async {
+    if (!_ensureIdempotencyKey(options)) {
+      throw ArgumentError('Invalid idempotency key');
+    }
     final origin = LikeConnectivityManager.canonicalOrigin(
       options.uri.toString(),
     );

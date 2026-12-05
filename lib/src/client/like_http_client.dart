@@ -19,6 +19,18 @@ abstract interface class LikeHttpClient {
     LikeRequestConfig? requestConfig,
   });
 
+  Future<ApiResult<Response>> query(
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    Map<String, String>? headers,
+    bool withAuth = false,
+    bool disableCache = false,
+    CancelToken? cancelToken,
+    ARS? ars,
+    LikeRequestConfig? requestConfig,
+  });
+
   Future<ApiResult<Response>> post(
     String path, {
     Object? body,

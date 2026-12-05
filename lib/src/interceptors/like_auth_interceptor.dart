@@ -58,7 +58,10 @@ class LikeAuthInterceptor extends Interceptor {
 
   static bool _isReplayEligible(RequestOptions options) {
     final method = options.method.toUpperCase();
-    if (method == 'GET' || method == 'HEAD' || method == 'OPTIONS') {
+    if (method == 'GET' ||
+        method == 'HEAD' ||
+        method == 'OPTIONS' ||
+        method == 'QUERY') {
       return true;
     }
     final hasIdempotencyHeader = options.headers.keys.any(

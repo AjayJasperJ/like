@@ -1,6 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/src/models/like_event.dart';
 import 'package:like/src/models/like_sync_task.dart';
 import 'package:like/testing.dart';
 
@@ -18,31 +17,7 @@ void main() {
     await harness.tearDown();
   });
 
-  group('Connectivity, Sync, Invalidation & Pipeline Services', () {
-    test(
-      '[TC-NET-0100] LikePipeline emits LikeEvent and guards closed stream',
-      () async {
-        final pipeline = LikePipeline();
-        final events = <LikeEvent<dynamic>>[];
-        final sub = pipeline.stream.listen(events.add);
-        addTearDown(sub.cancel);
-
-        pipeline.emit(
-          '/k',
-          Response<dynamic>(
-            requestOptions: RequestOptions(path: '/k'),
-            data: 'raw',
-          ),
-          model: 'mapped',
-        );
-        await Future<void>.delayed(Duration.zero);
-
-        expect(events, hasLength(1));
-        expect(events.single.data, 'mapped');
-        expect(events.single.hasModel, isTrue);
-      },
-    );
-
+  group('Connectivity, Sync & Invalidation Services', () {
     test(
       '[TC-NET-0117] LikeConnectivityManager epoch guard prevents stale probe overwrite',
       () async {

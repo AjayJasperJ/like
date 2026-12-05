@@ -1,10 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/like.dart';
 import 'package:like/src/models/like_sync_task.dart';
-import 'package:like/src/services/like_sync_manager.dart';
 import 'package:like/src/services/like_utils.dart';
 import 'package:like/testing.dart';
 import '../support/hive_test_harness.dart';

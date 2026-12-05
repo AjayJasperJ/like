@@ -6,7 +6,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/testing.dart';
 import 'package:like/src/client/internal/like_helpers.dart';
@@ -114,82 +113,6 @@ void main() {
             ),
           );
           expect(unknownSockDio.type, LikeApiErrorType.network);
-        },
-      );
-
-      test(
-        'LikeWebSocketClient pause, resume, lifecycle, pipeline emit on message, send & disconnect',
-        () async {
-          final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          final wsFuture = server.transform(WebSocketTransformer()).listen((
-            ws,
-          ) {
-            ws.listen((msg) {
-              ws.add(
-                jsonEncode({
-                  'path': '/ws-push',
-                  'data': {'echo': msg},
-                }),
-              );
-            });
-          });
-
-          final client = LikeWebSocketClient(
-            url: 'ws://127.0.0.1:${server.port}/ws',
-            pauseWhenBackgrounded: true,
-            pingInterval: const Duration(milliseconds: 50),
-          );
-
-          final events = <dynamic>[];
-          final pipeSub = LikePipeline().stream.listen((e) => events.add(e));
-          final msgSub = client.messages.listen((m) => events.add(m));
-
-          await client.connect();
-          expect(client.isConnected, true);
-
-          client.send({'hello': 'world'});
-          await Future<void>.delayed(const Duration(milliseconds: 60));
-          expect(events, isNotEmpty);
-
-          // Pause & resume via methods and AppLifecycleState
-          client.pause();
-          client.resume();
-          TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
-            AppLifecycleState.paused,
-          );
-          TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
-            AppLifecycleState.resumed,
-          );
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-
-          await client.disconnect();
-          expect(client.isConnected, false);
-          client.send({'dropped': true}); // send while disconnected
-
-          client.dispose();
-          await pipeSub.cancel();
-          await msgSub.cancel();
-          await wsFuture.cancel();
-          await server.close(force: true);
-
-          // authTicketSupplier test
-          final s2 = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          final reqUris = <Uri>[];
-          final sub2 = s2.listen((req) async {
-            reqUris.add(req.uri);
-            final ws = await WebSocketTransformer.upgrade(req);
-            await ws.close();
-          });
-          final c2 = LikeWebSocketClient(
-            url: 'ws://127.0.0.1:${s2.port}/ws',
-            authTicketSupplier: () async => 'ticket_123',
-            pauseWhenBackgrounded: false,
-          );
-          await c2.connect();
-          expect(reqUris.single.queryParameters['ticket'], 'ticket_123');
-          c2.dispose();
-          await sub2.cancel();
-          await s2.close(force: true);
         },
       );
 
@@ -323,32 +246,6 @@ void main() {
           }
           rr.clear();
           rr.dispose();
-
-          // WebSocket server-side close -> _handleDisconnect & connectionChanges stream
-          final wsServer = await HttpServer.bind(
-            InternetAddress.loopbackIPv4,
-            0,
-          );
-          WebSocket? serverWs;
-          final wsSub = wsServer.transform(WebSocketTransformer()).listen((ws) {
-            serverWs = ws;
-          });
-          final wsClient = LikeWebSocketClient(
-            url: 'ws://127.0.0.1:${wsServer.port}/ws',
-            pauseWhenBackgrounded: false,
-            maxReconnectAttempts: 0,
-          );
-          final statuses = <bool>[];
-          final stSub = wsClient.connectionChanges.listen(statuses.add);
-          await wsClient.connect();
-          await serverWs?.close();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
-          expect(statuses, containsAllInOrder([true, false]));
-
-          await stSub.cancel();
-          wsClient.dispose();
-          await wsSub.cancel();
-          await wsServer.close(force: true);
         },
       );
 
@@ -393,23 +290,12 @@ void main() {
             ),
           );
 
-          // Zone #likeActiveCancelToken + sessionStale L1 + suppressErrors + resetSessionStale
+          // Zone #likeActiveCancelToken + sessionStale L1 + resetSessionStale
           final activeCancelToken = CancelToken();
           await runZoned(() async {
-            await client.get(
-              '/zoned',
-              ars: const ARS(sessionStale: true, suppressErrors: true),
-            );
-            // Second call hits L1 cache with suppressErrors
-            await client.get(
-              '/zoned',
-              ars: const ARS(sessionStale: true, suppressErrors: true),
-            );
-            // Third call hits L1 cache without suppressErrors
-            await client.get(
-              '/zoned',
-              ars: const ARS(sessionStale: true, suppressErrors: false),
-            );
+            await client.get('/zoned', ars: const ARS(sessionStale: true));
+            // Second call hits L1 cache
+            await client.get('/zoned', ars: const ARS(sessionStale: true));
             // Reset session stale
             await client.get(
               '/zoned',
@@ -828,31 +714,6 @@ void main() {
             await server.close(force: true);
             await tmpDir.delete(recursive: true);
           }
-
-          // 5. WebSocket pause during connect()
-          final wsServer = await HttpServer.bind(
-            InternetAddress.loopbackIPv4,
-            0,
-          );
-          final wsSub = wsServer.transform(WebSocketTransformer()).listen((ws) {
-            ws.close();
-          });
-          final wsPause = LikeWebSocketClient(
-            url: 'ws://127.0.0.1:${wsServer.port}/ws',
-            pauseWhenBackgrounded: false,
-            getToken: () async {
-              await Future<void>.delayed(const Duration(milliseconds: 20));
-              return 'tok';
-            },
-          );
-          final connFut = wsPause.connect();
-          await Future<void>.delayed(const Duration(milliseconds: 5));
-          wsPause.pause();
-          await connFut;
-          expect(wsPause.isConnected, false);
-          wsPause.dispose();
-          await wsSub.cancel();
-          await wsServer.close(force: true);
         },
       );
 

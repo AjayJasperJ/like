@@ -96,40 +96,6 @@ void main() {
     );
 
     test(
-      '[TC-NET-0063] DateTime extension calendar helpers and timeAgo ranges',
-      () {
-        final d = DateTime.utc(2024, 3, 15, 14, 30);
-        expect(d.isSameDay(DateTime.utc(2024, 3, 15, 1, 0)), isTrue);
-        expect(d.isSameMonth(DateTime.utc(2024, 3, 1)), isTrue);
-        expect(d.isSameYear(DateTime.utc(2024, 12, 31)), isTrue);
-        expect(d.nextDay.day, 16);
-        expect(d.previousDay.day, 14);
-        expect(d.nextWeek.day, 22);
-        expect(d.previousWeek.day, 8);
-        expect(d.previousMonth.month, 2);
-        expect(d.nextYear.year, 2025);
-        expect(d.previousYear.year, 2023);
-        expect(d.startOfMonth.day, 1);
-        expect(d.endOfMonth.day, 31);
-        expect(d.startOfYear.month, 1);
-        expect(d.endOfYear.month, 12);
-        expect(d.toDateString, '2024-03-15');
-        expect(
-          DateTime.now().subtract(const Duration(minutes: 5)).timeAgo,
-          contains('m ago'),
-        );
-        expect(
-          DateTime.now().subtract(const Duration(hours: 3)).timeAgo,
-          contains('h ago'),
-        );
-        expect(
-          DateTime.now().subtract(const Duration(days: 2)).timeAgo,
-          contains('d ago'),
-        );
-      },
-    );
-
-    test(
       '[TC-NET-0067] PaginationTool progress, remaining, toMap, toJson, reset, copyWith',
       () {
         final p = PaginationTool<int>.initial().updatePage(

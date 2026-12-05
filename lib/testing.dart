@@ -10,10 +10,8 @@ export 'src/interceptors/like_cache_interceptor.dart';
 export 'src/interceptors/like_connectivity_interceptor.dart';
 export 'src/interceptors/like_etag_interceptor.dart';
 export 'src/interceptors/like_offline_sync_interceptor.dart';
-export 'src/interceptors/like_pipeline_interceptor.dart';
 export 'src/interceptors/like_retry_interceptor.dart';
 export 'src/services/like_connectivity_manager.dart';
-export 'src/services/like_pipeline.dart';
 export 'src/services/like_sync_manager.dart';
 
 export 'package:dio/dio.dart'

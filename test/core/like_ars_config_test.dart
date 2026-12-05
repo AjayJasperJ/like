@@ -23,17 +23,13 @@ void main() {
 
     test('[TC-NET-0002] testing.dart exports internal testing surface', () {
       final registry = LikeRequestRegistry();
-      final pipeline = LikePipeline();
       expect(registry, isA<LikeRequestRegistry>());
-      expect(pipeline.stream, isA<Stream<dynamic>>());
       expect(LikeClientFactory.create, isA<Function>());
     });
 
     test('[TC-NET-0003] LikeARS defaults and copyWith immutability', () {
       const ars = LikeARS();
-      expect(ars.verifySSL, isTrue);
       expect(ars.deduplicate, isTrue);
-      expect(ars.suppressErrors, isTrue);
       expect(ars.refresh, isFalse);
       expect(ars.staleWhileRevalidate, isFalse);
 
@@ -48,13 +44,10 @@ void main() {
       final parsed = LikeARS.fromJson(TestFixtures.validArsJson);
       expect(parsed.staleWhileRevalidate, isTrue);
       expect(parsed.refresh, isFalse);
-      expect(parsed.verifySSL, isFalse);
-      expect(parsed.suppressErrors, isFalse);
 
       final json = parsed.toJson();
       expect(json['staleWhileRevalidate'], isTrue);
-      expect(json['verifySSL'], isFalse);
-      expect(json['suppressErrors'], isFalse);
+      expect(json['refresh'], isFalse);
     });
 
     test(

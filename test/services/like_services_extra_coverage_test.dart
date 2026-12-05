@@ -426,13 +426,5 @@ void main() {
         }
       },
     );
-
-    test('LikePipeline.dispose closes broadcast stream', () async {
-      LikePipeline().dispose();
-      LikePipeline().emit(
-        'after_dispose',
-        Response<dynamic>(requestOptions: RequestOptions(path: '/x')),
-      );
-    });
   });
 }

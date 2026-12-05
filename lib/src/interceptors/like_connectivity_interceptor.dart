@@ -43,6 +43,7 @@ class LikeConnectivityInterceptor extends Interceptor {
             error: 'No internet connection',
             type: DioExceptionType.connectionError,
           ),
+          true,
         );
       }
     }

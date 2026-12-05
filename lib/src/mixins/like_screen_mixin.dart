@@ -6,6 +6,8 @@ import 'package:like/src/models/like_connectivity_check_result.dart';
 import 'package:like/src/models/like_connectivity_transition.dart';
 import 'package:like/src/services/like_connectivity_manager.dart';
 
+typedef LikeScreen = LikeScreenMixin;
+
 /// Global route observer for [LikeScreenMixin].
 /// Must be added to `MaterialApp.navigatorObservers`.
 final RouteObserver<ModalRoute<void>> likeRouteObserver =

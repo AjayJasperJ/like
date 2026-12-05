@@ -68,10 +68,12 @@ class LikeErrorHandler {
     String? transportReason;
 
     if (error.error == 'OFFLINE_QUEUED') {
-      return LikeError(
-        message: 'Offline: Request queued for background sync.',
-        type: LikeApiErrorType.offlineQueued,
-        code: 202,
+      return _applyErrorPolicy(
+        LikeError(
+          message: 'Offline: Request queued for background sync.',
+          type: LikeApiErrorType.offlineQueued,
+          code: 202,
+        ),
       );
     }
 
@@ -153,11 +155,14 @@ class LikeErrorHandler {
         break;
     }
 
-    return LikeError(
-      message: defaultMsg,
-      type: type,
-      code: code,
-      transportReason: transportReason,
+    return _applyErrorPolicy(
+      LikeError(
+        message: defaultMsg,
+        type: type,
+        code: code,
+        transportReason: transportReason,
+      ),
+      isBadCertificate: error.type == DioExceptionType.badCertificate,
     );
   }
 
@@ -385,11 +390,61 @@ class LikeErrorHandler {
         type = LikeApiErrorType.unknown;
     }
 
+    return _applyErrorPolicy(
+      LikeError(
+        message: unpacked.message.isNotEmpty ? unpacked.message : defaultMsg,
+        type: type,
+        code: res.statusCode,
+        rawResponse: res.data,
+      ),
+    );
+  }
+
+  static const Set<LikeApiErrorType> _technicalErrorTypes = <LikeApiErrorType>{
+    LikeApiErrorType.notFound,
+    LikeApiErrorType.methodNotAllowed,
+    LikeApiErrorType.server,
+    LikeApiErrorType.serverUnavailable,
+    LikeApiErrorType.parsing,
+    LikeApiErrorType.badRequest,
+    LikeApiErrorType.conflict,
+    LikeApiErrorType.gone,
+    LikeApiErrorType.unknown,
+  };
+
+  /// Masks technical errors to [LikeApiErrorType.unknown] when
+  /// [LikeConstants.hideTechnicalErrors] is `true`, and applies any
+  /// user-supplied [LikeConstants.customErrorMessages].
+  static LikeError _applyErrorPolicy(
+    LikeError error, {
+    bool isBadCertificate = false,
+  }) {
+    final hideTechnical = LikeConstants.hideTechnicalErrors;
+    final customMessages = LikeConstants.customErrorMessages;
+
+    var mappedType = error.type;
+    var mappedMessage = error.message;
+    var rawResponse = error.rawResponse;
+    var transportReason = error.transportReason;
+
+    if (hideTechnical &&
+        (isBadCertificate || _technicalErrorTypes.contains(error.type))) {
+      mappedType = LikeApiErrorType.unknown;
+      mappedMessage =
+          customMessages[LikeApiErrorType.unknown] ??
+          LikeConstants.technicalErrorMessage;
+      rawResponse = null;
+      transportReason = null;
+    } else {
+      mappedMessage = customMessages[mappedType] ?? mappedMessage;
+    }
+
     return LikeError(
-      message: unpacked.message.isNotEmpty ? unpacked.message : defaultMsg,
-      type: type,
-      code: res.statusCode,
-      rawResponse: res.data,
+      message: mappedMessage,
+      code: error.code,
+      type: mappedType,
+      rawResponse: rawResponse,
+      transportReason: transportReason,
     );
   }
 }

@@ -113,7 +113,6 @@ void main() {
             'LikeMockInterceptor',
             'LikeEtagInterceptor',
             'LikeCacheInterceptor',
-            'LikePipelineInterceptor',
             'LikeConnectivityInterceptor',
             'LikeRetryInterceptor',
             'LikePerformanceInterceptor',
@@ -273,6 +272,71 @@ void main() {
         reg.invalidateKeys(<String>['k']);
         expect(ct2.isCancelled, isTrue);
         expect(reg.getInFlight('k'), isNull);
+      },
+    );
+
+    test(
+      'LikeErrorHandler hides technical errors and applies customErrorMessages',
+      () async {
+        LikeConstants.apply(
+          TestFixtures.defaultTestConfig().copyWith(
+            hideTechnicalErrors: true,
+            technicalErrorMessage: 'Oops, something went wrong.',
+            customErrorMessages: <LikeApiErrorType, String>{
+              LikeApiErrorType.rateLimit: 'Slow down please!',
+              LikeApiErrorType.offlineQueued: 'Saved for later.',
+            },
+          ),
+        );
+
+        final req = RequestOptions(path: '/chat');
+
+        // 404 -> masked to unknown + technicalErrorMessage + rawResponse cleared
+        final err404 = await LikeErrorHandler.parseResponse(
+          Response<dynamic>(
+            requestOptions: req,
+            statusCode: 404,
+            data: <String, dynamic>{'message': 'Route /chat not found'},
+          ),
+        );
+        expect(err404.type, LikeApiErrorType.unknown);
+        expect(err404.message, 'Oops, something went wrong.');
+        expect(err404.rawResponse, isNull);
+
+        // 500 -> masked to unknown
+        final err500 = await LikeErrorHandler.parseResponse(
+          Response<dynamic>(
+            requestOptions: req,
+            statusCode: 500,
+            data: <String, dynamic>{'message': 'SQL syntax error'},
+          ),
+        );
+        expect(err500.type, LikeApiErrorType.unknown);
+        expect(err500.message, 'Oops, something went wrong.');
+        expect(err500.rawResponse, isNull);
+
+        // badCertificate -> masked to unknown
+        final badCert = await LikeErrorHandler.handle(
+          DioException(
+            requestOptions: req,
+            type: DioExceptionType.badCertificate,
+          ),
+        );
+        expect(badCert.type, LikeApiErrorType.unknown);
+        expect(badCert.message, 'Oops, something went wrong.');
+
+        // Actionable types preserved + customErrorMessages applied
+        final err429 = await LikeErrorHandler.parseResponse(
+          Response<dynamic>(requestOptions: req, statusCode: 429),
+        );
+        expect(err429.type, LikeApiErrorType.rateLimit);
+        expect(err429.message, 'Slow down please!');
+
+        final queued = await LikeErrorHandler.handle(
+          DioException(requestOptions: req, error: 'OFFLINE_QUEUED'),
+        );
+        expect(queued.type, LikeApiErrorType.offlineQueued);
+        expect(queued.message, 'Saved for later.');
       },
     );
   });

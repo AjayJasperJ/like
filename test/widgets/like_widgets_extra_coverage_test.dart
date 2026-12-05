@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -180,6 +181,107 @@ void main() {
           }
         } finally {
           LikeCacheImage.debugIsWebOverride = null;
+        }
+      },
+    );
+
+    testWidgets(
+      'LikeCacheImage Native auto-downsamples memCacheWidth/Height, forwards headers/visuals, preserves empty bounds & evict',
+      (tester) async {
+        final harness = HiveTestHarness();
+        await tester.runAsync(
+          () => harness.setUp(
+            initLikeService: true,
+            config: TestFixtures.defaultTestConfig(offlineSyncEnabled: false),
+          ),
+        );
+        try {
+          LikeCacheImage.debugIsWebOverride = false;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: const MediaQueryData(devicePixelRatio: 2.0),
+                child: Scaffold(
+                  body: Column(
+                    children: [
+                      LikeCacheImage(
+                        imageUrl: 'https://example.com/avatar.png',
+                        cacheKey: 'custom-avatar-key',
+                        width: 48,
+                        height: 60,
+                        httpHeaders: const <String, String>{
+                          'Authorization': 'Bearer tok',
+                        },
+                        maxWidthDiskCache: 200,
+                        maxHeightDiskCache: 200,
+                        alignment: Alignment.topLeft,
+                        repeat: ImageRepeat.repeatX,
+                        matchTextDirection: true,
+                        fadeInCurve: Curves.linear,
+                        fadeOutCurve: Curves.easeInOut,
+                        placeholderFadeInDuration: const Duration(
+                          milliseconds: 120,
+                        ),
+                        color: Colors.red,
+                        colorBlendMode: BlendMode.modulate,
+                        filterQuality: FilterQuality.medium,
+                        useOldImageOnUrlChange: true,
+                        progressIndicatorBuilder: (_, _, _) =>
+                            const Text('loading'),
+                      ),
+                      const LikeCacheImage(
+                        imageUrl: '   ',
+                        width: 32,
+                        height: 32,
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                      ),
+                      const LikeCacheImage(
+                        imageUrl:
+                            'https://cdn.example.com/p.png?token=abc&sig=123',
+                        ignoreQueryParams: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          final allCached = tester
+              .widgetList<CachedNetworkImage>(find.byType(CachedNetworkImage))
+              .toList();
+          final cached = allCached[0];
+          expect(allCached[1].cacheKey, 'https://cdn.example.com/p.png');
+          expect(cached.cacheKey, 'custom-avatar-key');
+          expect(cached.memCacheWidth, 96);
+          expect(cached.memCacheHeight, 120);
+          expect(cached.httpHeaders, <String, String>{
+            'Authorization': 'Bearer tok',
+          });
+          expect(cached.maxWidthDiskCache, 200);
+          expect(cached.maxHeightDiskCache, 200);
+          expect(cached.alignment, Alignment.topLeft);
+          expect(cached.repeat, ImageRepeat.repeatX);
+          expect(cached.matchTextDirection, isTrue);
+          expect(cached.fadeInCurve, Curves.linear);
+          expect(cached.fadeOutCurve, Curves.easeInOut);
+          expect(
+            cached.placeholderFadeInDuration,
+            const Duration(milliseconds: 120),
+          );
+          expect(cached.colorBlendMode, BlendMode.modulate);
+          expect(cached.filterQuality, FilterQuality.medium);
+          expect(cached.useOldImageOnUrlChange, isTrue);
+
+          final emptySize = tester.getSize(find.byType(ClipRRect));
+          expect(emptySize, const Size(32, 32));
+
+          await tester.runAsync(
+            () => LikeCacheImage.evict('https://example.com/avatar.png'),
+          );
+        } finally {
+          LikeCacheImage.debugIsWebOverride = null;
+          await tester.runAsync(() => harness.tearDown());
         }
       },
     );

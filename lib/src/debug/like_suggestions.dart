@@ -248,17 +248,6 @@ await LikeService.clearCache();
 await LikeService.triggerManualSync();''',
   ),
   LikeSuggestion(
-    name: 'LikePipeline',
-    type: 'Class',
-    useCase: 'Cross-Viewport Stream Synchronization',
-    description:
-        'A global reactive stream bus that dispatches data mutations to automatically refresh identical API models rendered in detached viewports.',
-    code: '''// Instantly synchronizes all viewports listening to /meals
-LikePipeline.dispatch(
-  LikeEvent.success('/meals', updatedMealsList),
-);''',
-  ),
-  LikeSuggestion(
     name: 'LikeConnectivityManager',
     type: 'Class',
     useCase: 'Real-time Connection & Server Pings',

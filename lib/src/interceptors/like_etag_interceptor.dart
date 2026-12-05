@@ -1,6 +1,5 @@
 import 'package:like/src/core/like_session_scope.dart';
 import 'package:dio/dio.dart';
-import 'package:like/src/services/like_pipeline.dart';
 import 'package:like/src/services/like_service.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:hive/hive.dart';
@@ -22,7 +21,7 @@ class LikeEtagInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (_etagStorageReady &&
-        options.method == 'GET' &&
+        LikeSessionIdentity.isCacheableReadMethod(options.method) &&
         options.extra['disableCache'] != true) {
       final key = LikeSessionIdentity.forRequest(options);
       final etag = LikeService.getEtag(key);
@@ -39,7 +38,9 @@ class LikeEtagInterceptor extends Interceptor {
     ResponseInterceptorHandler handler,
   ) async {
     if (_etagStorageReady &&
-        response.requestOptions.method == 'GET' &&
+        LikeSessionIdentity.isCacheableReadMethod(
+          response.requestOptions.method,
+        ) &&
         response.requestOptions.extra['disableCache'] != true &&
         response.extra['isMocked'] != true) {
       // Store new ETag on successful 200
@@ -61,7 +62,9 @@ class LikeEtagInterceptor extends Interceptor {
     final response = err.response;
     if (response != null &&
         response.statusCode == 304 &&
-        err.requestOptions.method == 'GET') {
+        LikeSessionIdentity.isCacheableReadMethod(
+          err.requestOptions.method,
+        )) {
       final key = LikeSessionIdentity.forRequest(err.requestOptions);
 
       final cached = await LikeService.fetchResponseFromCache(
@@ -70,9 +73,6 @@ class LikeEtagInterceptor extends Interceptor {
       if (cached != null) {
         cached.extra['isFromCache'] = true;
         cached.extra['isFrom304'] = true;
-        if (LikeSessionIdentity.isCurrent(err.requestOptions)) {
-          LikePipeline().emit(key, cached);
-        }
         return handler.resolve(cached);
       }
 

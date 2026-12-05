@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:like/src/core/like_auth_config.dart';
 import 'package:like/src/core/like_data_unpacker.dart';
+import 'package:like/src/models/like_error.dart';
 
 /// Configuration for user toast/notification callbacks in the LIKE network engine.
 ///
@@ -329,6 +330,17 @@ class LikeConfig {
   /// Prevents the app from showing automatic error popup toasts or alerts when a request fails by default.
   final bool suppressErrorsByDefault;
 
+  /// Masks technical/server/endpoint-exposing error types and messages (e.g. 404, 405, 500, parsing, badCertificate)
+  /// into [LikeApiErrorType.unknown] with [technicalErrorMessage] or [customErrorMessages].
+  final bool hideTechnicalErrors;
+
+  /// Default fallback message used when [hideTechnicalErrors] is `true` and a technical error is masked.
+  final String technicalErrorMessage;
+
+  /// Optional per-[LikeApiErrorType] custom message overrides.
+  /// Applied after error masking (when [hideTechnicalErrors] is `true`) and before returning [LikeError].
+  final Map<LikeApiErrorType, String> customErrorMessages;
+
   /// Enforces Stale-While-Revalidate (SWR) behavior by default for all GET requests.
   final bool staleWhileRevalidateByDefault;
 
@@ -486,6 +498,9 @@ class LikeConfig {
     this.disableCacheByDefault = false,
     this.disableLoggerByDefault = false,
     this.suppressErrorsByDefault = false,
+    this.hideTechnicalErrors = false,
+    this.technicalErrorMessage = 'Something went wrong. Please try again.',
+    this.customErrorMessages = const <LikeApiErrorType, String>{},
     this.staleWhileRevalidateByDefault = false,
     this.sessionStaleByDefault = false,
     this.singleFetchByDefault = false,
@@ -574,6 +589,9 @@ class LikeConfig {
     bool? disableCacheByDefault,
     bool? disableLoggerByDefault,
     bool? suppressErrorsByDefault,
+    bool? hideTechnicalErrors,
+    String? technicalErrorMessage,
+    Map<LikeApiErrorType, String>? customErrorMessages,
     bool? staleWhileRevalidateByDefault,
     bool? sessionStaleByDefault,
     bool? singleFetchByDefault,
@@ -658,6 +676,10 @@ class LikeConfig {
           disableLoggerByDefault ?? this.disableLoggerByDefault,
       suppressErrorsByDefault:
           suppressErrorsByDefault ?? this.suppressErrorsByDefault,
+      hideTechnicalErrors: hideTechnicalErrors ?? this.hideTechnicalErrors,
+      technicalErrorMessage:
+          technicalErrorMessage ?? this.technicalErrorMessage,
+      customErrorMessages: customErrorMessages ?? this.customErrorMessages,
       staleWhileRevalidateByDefault:
           staleWhileRevalidateByDefault ?? this.staleWhileRevalidateByDefault,
       sessionStaleByDefault:

@@ -21,9 +21,51 @@ class LikeSessionScope {
 class LikeSessionIdentity {
   static const scopeKey = 'like.sessionScope';
   static const currentKey = 'like.sessionIsCurrent';
+
+  /// Returns `true` for safe, cacheable read HTTP methods (`GET` and `QUERY`).
+  static bool isCacheableReadMethod(String method) {
+    final upper = method.toUpperCase();
+    return upper == 'GET' || upper == 'QUERY';
+  }
+
+  /// Computes a deterministic SHA-256 hash of [body] (with sorted Map keys)
+  /// so `QUERY` requests with identical payloads share cache & ETag keys.
+  static String hashRequestBody(Object? body) {
+    if (body == null) return 'empty';
+    String serialized;
+    try {
+      serialized = jsonEncode(_canonicalize(body));
+    } catch (_) {
+      serialized = body.toString();
+    }
+    return sha256.convert(utf8.encode(serialized)).toString();
+  }
+
+  static Object? _canonicalize(Object? value) {
+    if (value is Map) {
+      final sorted = <String, Object?>{};
+      final keys = value.keys.map((k) => k.toString()).toList()..sort();
+      for (final key in keys) {
+        final originalKey = value.keys.firstWhere((k) => k.toString() == key);
+        sorted[key] = _canonicalize(value[originalKey]);
+      }
+      return sorted;
+    }
+    if (value is List) {
+      return value.map(_canonicalize).toList(growable: false);
+    }
+    return value;
+  }
+
   static String forRequest(RequestOptions options) {
     final scope = options.extra[scopeKey] as String? ?? '';
-    return scope.isEmpty ? options.uri.toString() : '$scope::${options.uri}';
+    final base = scope.isEmpty
+        ? options.uri.toString()
+        : '$scope::${options.uri}';
+    if (options.method.toUpperCase() == 'QUERY') {
+      return '$base::QUERY::${hashRequestBody(options.data)}';
+    }
+    return base;
   }
 
   static bool isCurrent(RequestOptions options) {

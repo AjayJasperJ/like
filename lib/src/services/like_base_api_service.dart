@@ -31,6 +31,30 @@ abstract class LikeBaseApiService {
     );
   }
 
+  Future<ApiResult<Response>> query(
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    Map<String, String>? headers,
+    bool withAuth = false,
+    bool disableCache = false,
+    CancelToken? cancelToken,
+    ARS? ars,
+    LikeRequestConfig? requestConfig,
+  }) {
+    return _client.query(
+      path,
+      body: body,
+      query: query,
+      headers: headers,
+      withAuth: withAuth,
+      disableCache: disableCache,
+      cancelToken: cancelToken,
+      ars: ars,
+      requestConfig: requestConfig,
+    );
+  }
+
   Future<ApiResult<Response>> post(
     String path, {
     Object? body,

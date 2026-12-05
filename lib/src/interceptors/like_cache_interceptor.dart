@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:hive/hive.dart';
 import 'package:like/src/core/like_constants.dart';
+import 'package:like/src/core/like_session_scope.dart';
 import 'package:like/src/services/like_service.dart';
 
 /// Interceptor that persists successful GET responses to the L2 Hive cache.
@@ -13,7 +14,9 @@ class LikeCacheInterceptor extends Interceptor {
   ) async {
     if (response.extra['isMocked'] != true &&
         LikeConstants.cacheEnabled &&
-        response.requestOptions.method == 'GET' &&
+        LikeSessionIdentity.isCacheableReadMethod(
+          response.requestOptions.method,
+        ) &&
         response.statusCode == 200 &&
         response.requestOptions.extra['disableCache'] != true) {
       // Await the write so Hive has data before the next request can 304,

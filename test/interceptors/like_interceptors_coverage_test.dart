@@ -4,16 +4,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:like/like.dart';
-import 'package:like/src/interceptors/like_cache_interceptor.dart';
-import 'package:like/src/interceptors/like_connectivity_interceptor.dart';
-import 'package:like/src/interceptors/like_etag_interceptor.dart';
 import 'package:like/src/interceptors/like_logger_interceptor.dart';
-import 'package:like/src/interceptors/like_mock_interceptor.dart';
-import 'package:like/src/interceptors/like_offline_sync_interceptor.dart';
 import 'package:like/src/interceptors/like_perf_interceptors.dart';
-import 'package:like/src/interceptors/like_retry_interceptor.dart';
-import 'package:like/src/services/like_mock_controller.dart';
 import 'package:like/testing.dart';
 import '../support/hive_test_harness.dart';
 

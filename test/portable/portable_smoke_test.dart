@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
 
@@ -13,23 +12,5 @@ void main() {
         expect(cfg.projectName, 'portable');
       },
     );
-
-    if (kIsWeb) {
-      test(
-        '[TC-NET-0053] LikeWebSocketClient catches UnsupportedError cleanly on Web',
-        () async {
-          final client = LikeWebSocketClient(
-            url: 'wss://127.0.0.1:1/ws',
-            reconnectInterval: const Duration(milliseconds: 20),
-            maxReconnectAttempts: 1,
-          );
-          addTearDown(client.dispose);
-
-          await client.connect();
-          await Future<void>.delayed(const Duration(milliseconds: 60));
-          expect(client.isConnected, isFalse);
-        },
-      );
-    }
   });
 }

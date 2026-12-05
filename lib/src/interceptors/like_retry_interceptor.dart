@@ -99,7 +99,7 @@ class LikeRetryInterceptor extends Interceptor {
       return false;
     }
     final method = error.requestOptions.method.toUpperCase();
-    const safeMethods = <String>{'GET', 'HEAD', 'OPTIONS'};
+    const safeMethods = <String>{'GET', 'HEAD', 'OPTIONS', 'QUERY'};
     if (!safeMethods.contains(method) || error.response != null) return false;
 
     return const <DioExceptionType>{

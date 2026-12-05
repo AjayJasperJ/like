@@ -9,8 +9,6 @@ import 'support/test_fixtures.dart';
 
 class _TestChangeNotifier extends ChangeNotifier with LikeChangeNotifier {}
 
-class _TestStateMixin extends ChangeNotifier with LikeStateMixin {}
-
 class _TestScreen extends StatefulWidget {
   final VoidCallback onRecovered;
   final bool throwOnRecover;
@@ -72,7 +70,7 @@ void main() {
 
         final reval = Completer<LikeApiResult<String>>();
 
-        await vm.fetchResponseResultByKey<String>(
+        await vm.load<String>(
           key: 'profile',
           action: (_, _) async => LikeApiResult<String>.success(
             'stale',
@@ -80,16 +78,16 @@ void main() {
             revalidation: reval.future,
           ),
         );
-        expect(vm.getResponseByKey<String>('profile').data, 'stale');
+        expect(vm.stateOf<String>('profile').data, 'stale');
         expect(
-          vm.getResponseByKey<String>('profile').isStaleWhileRevalidate,
+          vm.stateOf<String>('profile').isStaleWhileRevalidate,
           isTrue,
         );
 
         reval.complete(LikeApiResult<String>.success('fresh'));
         await Future<void>.delayed(Duration.zero);
-        expect(vm.getResponseByKey<String>('profile').data, 'fresh');
-        expect(vm.getResponseByKey<String>('profile').isSuccess, isTrue);
+        expect(vm.stateOf<String>('profile').data, 'fresh');
+        expect(vm.stateOf<String>('profile').isSuccess, isTrue);
       },
     );
 
@@ -97,8 +95,8 @@ void main() {
       '[TC-NET-0091] LikeChangeNotifier.dispose clears keyed responses and paginated responses',
       () {
         final vm = _TestChangeNotifier();
-        vm.setResponseByKey<int>('k', LikeStateResponse<int>.success(1));
-        vm.setPaginatedResponseByKey<int>(
+        vm.putState<int>('k', LikeStateResponse<int>.success(1));
+        vm.putPaged<int>(
           'p',
           LikePaginatedResponse<int>.idle(),
         );
@@ -235,28 +233,6 @@ void main() {
         // Disposal during/after recovery settles cleanly without throwing.
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
-      },
-    );
-
-    test(
-      '[TC-NET-0094] LikeStateMixin.loadOrFetch throws LikeError when data is null',
-      () {
-        final mixin = _TestStateMixin();
-        addTearDown(mixin.dispose);
-
-        expect(
-          () => mixin.loadOrFetch<String>(
-            LikeStateResponse<String>.error(
-              LikeError(message: 'boom_msg', type: LikeApiErrorType.server),
-            ),
-            () async => LikeStateResponse<String>.error(
-              LikeError(message: 'boom_msg', type: LikeApiErrorType.server),
-            ),
-          ),
-          throwsA(
-            isA<LikeError>().having((e) => e.message, 'message', 'boom_msg'),
-          ),
-        );
       },
     );
 

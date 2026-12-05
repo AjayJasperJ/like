@@ -19,14 +19,12 @@ import 'package:like/src/core/like_client_config.dart';
 import 'package:like/src/models/like_api_result.dart';
 import 'package:like/src/models/like_connectivity_check_result.dart';
 import 'package:like/src/models/like_error.dart';
-import 'package:like/src/models/like_event.dart';
 import 'package:like/src/models/like_sync_event.dart';
 import 'package:like/src/client/like_error_handler.dart';
 import 'package:like/src/client/like_request_registry.dart';
 import 'package:like/src/client/like_client_factory.dart';
 import 'package:like/src/interceptors/like_offline_sync_interceptor.dart';
 import 'package:like/src/services/like_connectivity_manager.dart';
-import 'package:like/src/services/like_pipeline.dart';
 import 'package:like/src/services/like_service.dart';
 
 /// The central entry point for all network requests in the LIKE engine.
@@ -130,9 +128,6 @@ class LikeClient implements LikeHttpClient {
 
   /// A stream of query-aware sync events emitted after successful mutations.
   Stream<LikeSyncEvent> get syncStream => _syncController.stream;
-
-  /// The raw event pipeline for the LIKE engine.
-  Stream<LikeEvent> get responsePipeline => LikePipeline().stream;
 
   /// Accesses or initializes the [LikeClient] singleton.
   ///
@@ -416,7 +411,7 @@ class LikeClient implements LikeHttpClient {
         options?.extra?['disableCache'] != false) {
       extra['disableCache'] = true;
     }
-    final bool isGet = method == 'GET';
+    final bool isGet = LikeSessionIdentity.isCacheableReadMethod(method);
     final zoneCancelToken =
         Zone.current[#likeActiveCancelToken] as CancelToken?;
     final effectiveCancelToken =
@@ -496,9 +491,11 @@ class LikeClient implements LikeHttpClient {
     // When the base URL is overridden per-request, we must build the key
     // against the effective base so cache is correctly scoped per server.
     final tempOptions = RequestOptions(
+      method: method,
       baseUrl: effectiveBaseUrl,
       path: effectivePath,
       queryParameters: queryParameters,
+      data: data,
       extra: extra,
     );
     final absoluteUriKey = LikeSessionIdentity.forRequest(tempOptions);
@@ -538,20 +535,8 @@ class LikeClient implements LikeHttpClient {
       // 1. Check L1 Memory Cache (RAM)
       final l1Cached = _cachedMemory(absoluteUriKey, tempOptions);
       if (sessionStale && l1Cached != null) {
-        // suppressErrors: Request Suppression Strategy
-        final bool suppressErrors =
-            extra['suppressErrors'] ?? LikeConstants.suppressErrorsByDefault;
-        if (suppressErrors && _registry.isFresh(absoluteUriKey)) {
-          l1Cached.extra['isFromL1Cache'] = true;
-          l1Cached.extra['isFromCache'] = true;
-          l1Cached.extra['isFromL1Cache'] = true;
-          l1Cached.extra['isSuppressedByRSS'] = true;
-          return await _handleSuccess(l1Cached, requestKey);
-        }
-
         l1Cached.extra['isFromL1Cache'] = true;
         l1Cached.extra['isFromCache'] = true;
-        l1Cached.extra['isFromL1Cache'] = true;
         return await _handleSuccess(l1Cached, requestKey);
       }
 
@@ -800,8 +785,10 @@ class LikeClient implements LikeHttpClient {
       );
     }
 
-    // 2. Emit to Pipeline if GET to finalize SWR/Sync states
-    if (response.requestOptions.method == 'GET') {
+    // 2. Emit to Pipeline if GET/QUERY to finalize SWR/Sync states
+    if (LikeSessionIdentity.isCacheableReadMethod(
+      response.requestOptions.method,
+    )) {
       final absoluteUriKey = LikeSessionIdentity.forRequest(
         response.requestOptions,
       );
@@ -816,13 +803,6 @@ class LikeClient implements LikeHttpClient {
       if (response.extra['isMocked'] != true && !invalidatedInFlight) {
         _registry.addSessionKey(absoluteUriKey, response: response);
       }
-
-      LikePipeline().emit(
-        absoluteUriKey,
-        response,
-        isSyncing: false,
-        timestamp: DateTime.now(),
-      );
     }
 
     return LikeApiResult.success(
@@ -836,6 +816,64 @@ class LikeClient implements LikeHttpClient {
   }
 
   // --- Public API ---
+
+  Future<LikeApiResult<Response>> _readRequest({
+    required String method,
+    required String path,
+    Object? body,
+    Map<String, dynamic>? query,
+    Map<String, String>? headers,
+    bool withAuth = false,
+    bool disableCache = false,
+    bool staleWhileRevalidate = false,
+    bool sessionStale = false,
+    bool singleFetch = false,
+    bool resetSessionStale = false,
+    bool resetSingleFetch = false,
+    bool deduplicate = true,
+    Duration? timeout,
+    CancelToken? cancelToken,
+    ARS? ars,
+    LikeRequestConfig? requestConfig,
+  }) async {
+    final zoneArs = Zone.current[#likeActiveArs] as ARS?;
+    final finalARS =
+        ars ??
+        zoneArs ??
+        ARS(
+          staleWhileRevalidate: staleWhileRevalidate,
+          disableCache: disableCache,
+          sessionStale: sessionStale,
+          singleFetch: singleFetch,
+          resetSessionStale: resetSessionStale,
+          resetSingleFetch: resetSingleFetch,
+          deduplicate: deduplicate,
+        );
+
+    return await _execute(
+      method: method,
+      path: path,
+      data: body,
+      queryParameters: query,
+      cancelToken: cancelToken,
+      requestConfig: requestConfig,
+      options: Options(
+        headers: headers,
+        receiveTimeout: timeout,
+        sendTimeout: timeout,
+        extra: {
+          'withAuth': withAuth,
+          'disableCache': finalARS.disableCache,
+          'staleWhileRevalidate': finalARS.staleWhileRevalidate,
+          'sessionStale': finalARS.sessionStale,
+          'singleFetch': finalARS.singleFetch,
+          'resetSessionStale': finalARS.resetSessionStale,
+          'resetSingleFetch': finalARS.resetSingleFetch,
+          'deduplicate': finalARS.deduplicate,
+        },
+      ),
+    );
+  }
 
   /// Performs a GET request with optional SWR and caching strategies.
   ///
@@ -858,51 +896,71 @@ class LikeClient implements LikeHttpClient {
     bool resetSessionStale = false,
     bool resetSingleFetch = false,
     bool deduplicate = true,
-    bool suppressErrors = false,
     Duration? timeout,
     CancelToken? cancelToken,
     ARS? ars,
     LikeRequestConfig? requestConfig,
-  }) async {
-    final zoneArs = Zone.current[#likeActiveArs] as ARS?;
-    final finalARS =
-        ars ??
-        zoneArs ??
-        ARS(
-          staleWhileRevalidate: staleWhileRevalidate,
-          disableCache: disableCache,
-          sessionStale: sessionStale,
-          singleFetch: singleFetch,
-          resetSessionStale: resetSessionStale,
-          resetSingleFetch: resetSingleFetch,
-          deduplicate: deduplicate,
-          suppressErrors: suppressErrors,
-        );
+  }) => _readRequest(
+    method: 'GET',
+    path: path,
+    query: query,
+    headers: headers,
+    withAuth: withAuth,
+    disableCache: disableCache,
+    staleWhileRevalidate: staleWhileRevalidate,
+    sessionStale: sessionStale,
+    singleFetch: singleFetch,
+    resetSessionStale: resetSessionStale,
+    resetSingleFetch: resetSingleFetch,
+    deduplicate: deduplicate,
+    timeout: timeout,
+    cancelToken: cancelToken,
+    ars: ars,
+    requestConfig: requestConfig,
+  );
 
-    return await _execute(
-      method: 'GET',
-      path: path,
-      queryParameters: query,
-      cancelToken: cancelToken,
-      requestConfig: requestConfig,
-      options: Options(
-        headers: headers,
-        receiveTimeout: timeout,
-        sendTimeout: timeout,
-        extra: {
-          'withAuth': withAuth,
-          'disableCache': finalARS.disableCache,
-          'staleWhileRevalidate': finalARS.staleWhileRevalidate,
-          'sessionStale': finalARS.sessionStale,
-          'singleFetch': finalARS.singleFetch,
-          'resetSessionStale': finalARS.resetSessionStale,
-          'resetSingleFetch': finalARS.resetSingleFetch,
-          'deduplicate': finalARS.deduplicate,
-          'suppressErrors': finalARS.suppressErrors,
-        },
-      ),
-    );
-  }
+  /// Performs an HTTP QUERY request (RFC 10008) with a request [body] and full
+  /// GET parity (L1/L2 caching, SWR, ETag, deduplication, and safe retries).
+  ///
+  /// Cache, ETag, and deduplication keys are scoped by both URI and a canonical
+  /// hash of [body], so distinct query payloads never collide.
+  @override
+  Future<LikeApiResult<Response>> query(
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    Map<String, String>? headers,
+    bool withAuth = false,
+    bool disableCache = false,
+    bool staleWhileRevalidate = false,
+    bool sessionStale = false,
+    bool singleFetch = false,
+    bool resetSessionStale = false,
+    bool resetSingleFetch = false,
+    bool deduplicate = true,
+    Duration? timeout,
+    CancelToken? cancelToken,
+    ARS? ars,
+    LikeRequestConfig? requestConfig,
+  }) => _readRequest(
+    method: 'QUERY',
+    path: path,
+    body: body,
+    query: query,
+    headers: headers,
+    withAuth: withAuth,
+    disableCache: disableCache,
+    staleWhileRevalidate: staleWhileRevalidate,
+    sessionStale: sessionStale,
+    singleFetch: singleFetch,
+    resetSessionStale: resetSessionStale,
+    resetSingleFetch: resetSingleFetch,
+    deduplicate: deduplicate,
+    timeout: timeout,
+    cancelToken: cancelToken,
+    ars: ars,
+    requestConfig: requestConfig,
+  );
 
   /// Performs a POST request with optional offline synchronization.
   ///

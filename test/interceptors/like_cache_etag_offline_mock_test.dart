@@ -2,7 +2,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:like/src/models/like_event.dart';
 import 'package:like/testing.dart';
 
 import '../support/hive_test_harness.dart';
@@ -390,25 +389,6 @@ void main() {
         );
         expect(res.requestOptions.extra['durationMs'], isA<int>());
         expect((res.requestOptions.extra['durationMs'] as int) >= 20, isTrue);
-      },
-    );
-
-    test(
-      '[TC-NET-0087] LikePipelineInterceptor emits current-session GET and skips POST',
-      () async {
-        final (client, _) = createMockScopedClient();
-        addTearDown(client.dispose);
-
-        final events = <LikeEvent<dynamic>>[];
-        final sub = client.responsePipeline.listen(events.add);
-        addTearDown(sub.cancel);
-
-        await client.get('/pipe-get', withAuth: false, disableCache: true);
-        await client.post('/pipe-post', withAuth: false);
-        await Future<void>.delayed(Duration.zero);
-
-        expect(events.where((e) => e.key.contains('/pipe-post')), isEmpty);
-        expect(events.any((e) => e.key.contains('/pipe-get')), isTrue);
       },
     );
   });

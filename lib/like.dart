@@ -10,12 +10,6 @@ export 'src/core/like_data_unpacker.dart';
 export 'src/core/like_request_config.dart';
 export 'src/core/like_client_config.dart';
 
-// Extensions
-export 'src/extensions/json_parse.dart';
-export 'src/extensions/string_extensions.dart';
-export 'src/extensions/number_extensions.dart';
-export 'src/extensions/date_time_extensions.dart';
-
 // Helpers
 export 'src/helpers/like_pagination.dart';
 
@@ -29,7 +23,6 @@ export 'src/models/like_sync_task.dart' show LikeSyncPriority;
 // Client
 export 'src/client/like_client.dart';
 export 'src/client/like_http_client.dart';
-export 'src/client/like_websocket_client.dart';
 export 'src/client/like_error_handler.dart';
 
 // Services
@@ -39,7 +32,6 @@ export 'src/services/like_logger.dart';
 
 // Mixins
 export 'src/mixins/like_screen_mixin.dart';
-export 'src/mixins/like_state_mixin.dart';
 export 'src/mixins/like_change_notifier.dart';
 export 'src/models/like_connectivity_check_result.dart';
 export 'src/models/like_connectivity_transition.dart';

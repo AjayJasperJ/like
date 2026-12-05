@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:like/src/core/like_config.dart';
 import 'package:like/src/core/like_data_unpacker.dart';
+import 'package:like/src/models/like_error.dart';
 
 /// Centralized configuration and constants for the LIKE networking engine.
 /// Provides production-grade networking configuration parity.
@@ -97,6 +98,16 @@ class LikeConstants {
 
   /// Enables background data refreshing without showing global loading indicators.
   static bool get silentRefreshEnabled => _config.silentRefreshEnabled;
+
+  /// Masks technical/server/endpoint-exposing errors when `true`.
+  static bool get hideTechnicalErrors => _config.hideTechnicalErrors;
+
+  /// Default fallback message when [hideTechnicalErrors] is `true`.
+  static String get technicalErrorMessage => _config.technicalErrorMessage;
+
+  /// Optional per-[LikeApiErrorType] custom message overrides.
+  static Map<LikeApiErrorType, String> get customErrorMessages =>
+      _config.customErrorMessages;
 
   /// Enables latency, throughput, and payload size tracking for all network requests.
   static bool get perfTrackingEnabled => _config.perfTrackingEnabled;
