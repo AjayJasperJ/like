@@ -145,11 +145,13 @@ void main() {
       '[TC-NET-0031] LikeClient.get take-latest deduplication cancels earlier in-flight GET',
       () async {
         var count = 0;
+        final firstStarted = Completer<void>();
         final firstGate = Completer<void>();
         final (client, _) = createMockScopedClient(
           handler: (options, _, cancelFuture) async {
             count++;
             if (count == 1) {
+              if (!firstStarted.isCompleted) firstStarted.complete();
               await Future.any(<Future<void>>[firstGate.future, ?cancelFuture]);
             }
             return MockHttpClientAdapter.jsonResponse(<String, dynamic>{
@@ -160,7 +162,7 @@ void main() {
         addTearDown(client.dispose);
 
         final f1 = client.get('/slow', withAuth: false, disableCache: true);
-        await Future<void>.delayed(const Duration(milliseconds: 10));
+        await firstStarted.future;
         final f2 = client.get('/slow', withAuth: false, disableCache: true);
 
         final r1 = await f1;

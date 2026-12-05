@@ -76,6 +76,10 @@ class LikeCacheImage extends StatelessWidget {
   /// Optional border radius to clip the rendered image on both Web and Native.
   final BorderRadiusGeometry? borderRadius;
 
+  /// Optional test seam to exercise the Web fallback branch on VM tests.
+  @visibleForTesting
+  static bool? debugIsWebOverride;
+
   const LikeCacheImage({
     super.key,
     required this.imageUrl,
@@ -108,7 +112,7 @@ class LikeCacheImage extends StatelessWidget {
     }
 
     // 2. Handle Web Platform Safety (Dual-runtime fallback)
-    if (kIsWeb && LikeConstants.supportWeb) {
+    if ((debugIsWebOverride ?? kIsWeb) && LikeConstants.supportWeb) {
       final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
       final resolvedCacheWidth =
           memCacheWidth ??
