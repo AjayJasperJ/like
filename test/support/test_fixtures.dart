@@ -244,7 +244,6 @@ Future<void> resetAllLikeGlobals({bool closeBoxes = true}) async {
   LikeAuthInterceptor.resetGlobalState();
   LikeOfflineSyncManager().dispose();
   await LikeConnectivityManager().reset();
-  await LikeSyncManager().reset();
   MockController().reset();
   AppCacheManager.reset();
   LikeClient.reset();

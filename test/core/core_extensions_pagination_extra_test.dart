@@ -1,5 +1,9 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
+import 'package:like/src/core/like_helpers.dart';
 
 void main() {
   tearDown(LikeConstants.reset);
@@ -18,6 +22,12 @@ void main() {
       expect(updated.hasLogoutSupplier, isTrue);
       expect(updated.hasApiKeySupplier, isTrue);
       expect(updated.toString(), contains('hasTokenSupplier: true'));
+
+      final unchanged = updated.copyWith();
+      expect(unchanged.hasTokenSupplier, isTrue);
+      expect(unchanged.hasRefreshSupplier, isTrue);
+      expect(unchanged.hasLogoutSupplier, isTrue);
+      expect(unchanged.hasApiKeySupplier, isTrue);
     });
 
     test('[TC-NET-0017] LikeRequestConfig getters and redacted toString', () {
@@ -74,6 +84,54 @@ void main() {
         final copied = appended.copyWith(totalPages: 4);
         expect(copied.totalPages, 4);
         expect(copied.items, <int>[1, 2, 5, 6]);
+      },
+    );
+
+    test(
+      'LikeHelpers.extract, LikeMultipartFile, and LikeDataUnpacker string success',
+      () {
+        final mappedRes = Response<dynamic>(
+          requestOptions: RequestOptions(path: '/test'),
+          data: <String, dynamic>{'id': 1},
+          extra: <String, dynamic>{'mappedModel': 'cached_model'},
+        );
+        expect(
+          LikeHelpers.extract<String>(mappedRes, (_) => 'fallback'),
+          'cached_model',
+        );
+
+        final rawRes = Response<dynamic>(
+          requestOptions: RequestOptions(path: '/test'),
+          data: <String, dynamic>{'id': 2},
+        );
+        expect(
+          LikeHelpers.extract<String>(
+            rawRes,
+            (d) => 'from:${(d as Map)['id']}',
+          ),
+          'from:2',
+        );
+
+        final file = LikeMultipartFile(
+          field: 'avatar',
+          bytes: Uint8List.fromList(<int>[1, 2, 3]),
+          filename: 'a.png',
+        );
+        expect(file.field, 'avatar');
+        expect(file.bytes.length, 3);
+
+        const unpacker = DefaultLikeUnpacker();
+        final unpackedOk = unpacker.unpack(<String, dynamic>{
+          'success': 'OK',
+          'data': <int>[1, 2],
+        });
+        expect(unpackedOk.isSuccess, isTrue);
+
+        final unpackedFail = unpacker.unpack(<String, dynamic>{
+          'success': 'false',
+          'message': 'nope',
+        });
+        expect(unpackedFail.isSuccess, isFalse);
       },
     );
   });

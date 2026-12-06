@@ -18,7 +18,6 @@ export 'src/models/like_state_response.dart';
 export 'src/models/like_paginated_response.dart';
 export 'src/models/like_error.dart';
 export 'src/models/like_api_result.dart';
-export 'src/models/like_sync_task.dart' show LikeSyncPriority;
 
 // Client
 export 'src/client/like_client.dart';
@@ -43,8 +42,7 @@ export 'src/services/like_mock_controller.dart';
 export 'src/widgets/like_builder.dart';
 export 'src/widgets/like_infinite_scroll.dart';
 export 'src/widgets/like_root.dart';
-export 'src/widgets/like_sliver_builder.dart';
-export 'src/widgets/like_when.dart';
+export 'src/widgets/like_notifier.dart';
 export 'src/widgets/like_cache_image.dart';
 
 // Interceptors
@@ -62,9 +60,6 @@ export 'src/models/like_offline_task.dart';
 export 'src/services/like_replay_codec.dart';
 export 'src/core/like_retry_policy.dart';
 export 'src/services/like_invalidation.dart';
-export 'src/models/like_query.dart';
-export 'src/models/like_optimistic_store.dart';
-export 'src/models/like_paged_query.dart';
 export 'src/diagnostics/like_request_trace.dart';
 export 'src/services/like_mock_scenario.dart';
 export 'src/services/app_cache_manager.dart';

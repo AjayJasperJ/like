@@ -1,6 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/src/models/like_sync_task.dart';
 import 'package:like/testing.dart';
 
 import '../support/hive_test_harness.dart';
@@ -119,67 +118,6 @@ void main() {
         expect(matches, hasLength(500));
         expect(matches, isNot(contains('k_0')));
         expect(matches, contains('k_504'));
-      },
-    );
-
-    test(
-      '[TC-NET-0131] LikeSyncManager executes critical -> normal -> background and retries 3x',
-      () async {
-        LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async => <ConnectivityResult>[
-            ConnectivityResult.wifi,
-          ],
-          internetCheck: (_, _) async => true,
-          serverCheck: (_, _, _) async => true,
-        );
-        await LikeConnectivityManager().checkConnectivity(force: true);
-
-        final order = <String>[];
-        var failAttempts = 0;
-        final mgr = LikeSyncManager();
-
-        // Register while offline so all 3 tasks enqueue before draining.
-        LikeConnectivityManager().debugSetStatus(
-          internet: false,
-          server: false,
-        );
-        mgr.registerTask(
-          LikeAdHocSyncTask(
-            id: 'bg',
-            priority: LikeSyncPriority.background,
-            action: () async => order.add('bg'),
-          ),
-        );
-        mgr.registerTask(
-          LikeAdHocSyncTask(
-            id: 'norm',
-            priority: LikeSyncPriority.normal,
-            action: () async => order.add('norm'),
-          ),
-        );
-        mgr.registerTask(
-          LikeAdHocSyncTask(
-            id: 'crit',
-            priority: LikeSyncPriority.critical,
-            action: () async => order.add('crit'),
-          ),
-        );
-        LikeConnectivityManager().debugSetStatus(internet: true, server: true);
-        await mgr.processQueue();
-        expect(order, <String>['crit', 'norm', 'bg']);
-
-        mgr.registerTask(
-          LikeAdHocSyncTask(
-            id: 'fail3',
-            action: () async {
-              failAttempts++;
-              throw StateError('fail');
-            },
-          ),
-        );
-        await mgr.processQueue();
-        expect(failAttempts, 3);
-        expect(mgr.status, LikeSyncStatus.error);
       },
     );
   });

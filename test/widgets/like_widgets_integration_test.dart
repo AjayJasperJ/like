@@ -65,6 +65,75 @@ void main() {
         },
       );
 
+      testWidgets(
+        'LikeInfiniteScroll supports start and both loadMoreDirection',
+        (tester) async {
+          var startLoads = 0;
+          final controller = ScrollController(initialScrollOffset: 400);
+          addTearDown(controller.dispose);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: LikeInfiniteScroll(
+                  threshold: 200,
+                  loadMoreDirection: LikeLoadMoreDirection.start,
+                  onLoadMore: () => startLoads++,
+                  child: ListView.builder(
+                    controller: controller,
+                    itemCount: 30,
+                    itemBuilder: (_, i) =>
+                        SizedBox(height: 50, child: Text('start_item_$i')),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          // Scrolling forward toward end should NOT trigger start-only loader
+          await tester.drag(find.byType(ListView), const Offset(0, -500));
+          await tester.pump();
+          expect(startLoads, 0);
+
+          // Scrolling backward toward start within threshold SHOULD trigger
+          await tester.drag(find.byType(ListView), const Offset(0, 800));
+          await tester.pump();
+          expect(startLoads, greaterThan(0));
+
+          // Both direction triggers on both ends
+          var bothLoads = 0;
+          final bothController = ScrollController(initialScrollOffset: 300);
+          addTearDown(bothController.dispose);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: LikeInfiniteScroll(
+                  threshold: 200,
+                  loadMoreDirection: LikeLoadMoreDirection.both,
+                  onLoadMore: () => bothLoads++,
+                  child: ListView.builder(
+                    controller: bothController,
+                    itemCount: 30,
+                    itemBuilder: (_, i) =>
+                        SizedBox(height: 50, child: Text('both_item_$i')),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          await tester.drag(find.byType(ListView), const Offset(0, 400));
+          await tester.pump();
+          final afterStart = bothLoads;
+          expect(afterStart, greaterThan(0));
+
+          await tester.drag(find.byType(ListView), const Offset(0, -1000));
+          await tester.pump();
+          expect(bothLoads, greaterThan(afterStart));
+        },
+      );
+
       testWidgets('[TC-NET-0137] Like root widget wraps child and devTool', (
         tester,
       ) async {

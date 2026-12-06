@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:file/local.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
 import 'package:like/src/services/like_connectivity_manager.dart';
@@ -11,6 +13,28 @@ import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';
 
 class _RealHttpOverrides extends HttpOverrides {}
+
+class _FakeCacheManager extends Fake implements BaseCacheManager {
+  final _fs = const LocalFileSystem();
+  final String _filePath;
+
+  _FakeCacheManager(this._filePath);
+
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) async* {
+    yield FileInfo(
+      _fs.file(_filePath),
+      FileSource.Cache,
+      DateTime.now().add(const Duration(days: 1)),
+      url,
+    );
+  }
+}
 
 const List<int> _k1x1Png = <int>[
   0x89,
@@ -281,6 +305,130 @@ void main() {
           );
         } finally {
           LikeCacheImage.debugIsWebOverride = null;
+          await tester.runAsync(() => harness.tearDown());
+        }
+      },
+    );
+
+    testWidgets(
+      'LikeCacheImage preload, web evict, loadingBuilder & imageBuilder frame resolution',
+      (tester) async {
+        final harness = HiveTestHarness();
+        await tester.runAsync(
+          () => harness.setUp(
+            initLikeService: true,
+            config: TestFixtures.defaultTestConfig(
+              offlineSyncEnabled: false,
+            ).copyWith(supportWeb: true),
+          ),
+        );
+        final tempDir = await tester.runAsync(
+          () => Directory.systemTemp.createTemp('like_cache_img_test_'),
+        );
+        final pngFile = File('${tempDir!.path}/1x1.png');
+        await tester.runAsync(() => pngFile.writeAsBytes(_k1x1Png));
+        final fakeCacheManager = _FakeCacheManager(pngFile.path);
+
+        try {
+          await tester.pumpWidget(
+            const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
+          );
+          final context = tester.element(find.byType(Scaffold));
+
+          // 1. preload with empty URL returns early
+          await tester.runAsync(
+            () => LikeCacheImage.preload(context, '   '),
+          );
+
+          // 2. preload & evict on Web (swallow expected 400 from TestWidgetsFlutterBinding)
+          LikeCacheImage.debugIsWebOverride = true;
+          const webUrl = 'https://example.com/web_preload.png';
+          final prevOnError = FlutterError.onError;
+          FlutterError.onError = (_) {};
+          try {
+            await tester.runAsync(
+              () => LikeCacheImage.preload(
+                context,
+                webUrl,
+                width: 20,
+                height: 20,
+              ),
+            );
+          } finally {
+            FlutterError.onError = prevOnError;
+          }
+          await tester.runAsync(() => LikeCacheImage.evict(webUrl));
+
+          // 3. preload on Native with FakeCacheManager & default AppCacheManager
+          LikeCacheImage.debugIsWebOverride = false;
+          await tester.runAsync(
+            () => LikeCacheImage.preload(
+              context,
+              'https://example.com/native_preload.png',
+              width: 20,
+              height: 20,
+              cacheManager: fakeCacheManager,
+            ),
+          );
+          final prevNativeOnError = FlutterError.onError;
+          FlutterError.onError = (_) {};
+          try {
+            await tester.runAsync(
+              () => LikeCacheImage.preload(
+                context,
+                'https://example.com/native_default_cm.png',
+              ),
+            );
+          } finally {
+            FlutterError.onError = prevNativeOnError;
+          }
+
+          // 4. Web loadingBuilder (loadingProgress != null) & imageBuilder (frame != null)
+          LikeCacheImage.debugIsWebOverride = true;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: Column(
+                  children: [
+                    LikeCacheImage(
+                      imageUrl: 'https://example.com/web_loading.png',
+                      width: 40,
+                      height: 40,
+                      placeholder: (_, _) => const Text('web_loading_chunk'),
+                    ),
+                    LikeCacheImage(
+                      imageUrl: 'https://example.com/web_builder.png',
+                      width: 20,
+                      height: 20,
+                      imageBuilder: (_, _) => const Text('web_built_ok'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+
+          final images = tester.widgetList<Image>(find.byType(Image)).toList();
+          final loadingBuilt = images[0].loadingBuilder!(
+            context,
+            const SizedBox.shrink(),
+            const ImageChunkEvent(
+              cumulativeBytesLoaded: 5,
+              expectedTotalBytes: 10,
+            ),
+          );
+          expect((loadingBuilt as Text).data, 'web_loading_chunk');
+
+          final frameBuilt = images[1].frameBuilder!(
+            context,
+            const SizedBox.shrink(),
+            0,
+            true,
+          );
+          expect((frameBuilt as Text).data, 'web_built_ok');
+        } finally {
+          LikeCacheImage.debugIsWebOverride = null;
+          await tester.runAsync(() => tempDir.delete(recursive: true));
           await tester.runAsync(() => harness.tearDown());
         }
       },

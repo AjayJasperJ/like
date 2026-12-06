@@ -198,19 +198,6 @@ const List<LikeSuggestion> _suggestions = [
 )''',
   ),
   LikeSuggestion(
-    name: 'LikeWhen<T>',
-    type: 'Widget',
-    useCase: 'Pattern Matching UI',
-    description:
-        'Enables quick, zero-boilerplate pattern matching for any LikeStateResponse<T> state snapshot. Extremely useful for clean, inline build returns in nested widgets.',
-    code: '''LikeWhen(
-  response: mealProvider.mealsResponse,
-  onSuccess: (meals) => MealList(meals),
-  onLoading: () => const Spinner(),
-  onError: (error) => Text(error.message),
-)''',
-  ),
-  LikeSuggestion(
     name: 'LikeCacheImage',
     type: 'Widget',
     useCase: 'Offline Image Rendering',
@@ -321,26 +308,15 @@ mocks.registerMock(
 }''',
   ),
   LikeSuggestion(
-    name: 'updateNotifier',
+    name: 'likeNotifier',
     type: 'Method',
-    useCase: 'Automated POST/PUT Mutation Side Effects',
+    useCase: 'Async State Action & Side-Effect Handler',
     description:
-        'Executes mutations. Automatically triggers floating animated alerts, schedules system haptics, updates caches, and handles callback states.',
-    code: '''await updateNotifier<Meal>(
-  action: () => api.postMeal(newMeal),
-  successMessage: 'Meal successfully posted!',
-  onSuccess: (meal) => navigateBack(),
-);''',
-  ),
-  LikeSuggestion(
-    name: 'likeWhenNotifier',
-    type: 'Method',
-    useCase: 'Silent Mutation execution',
-    description:
-        'Runs backend POST/PUT operations silently in the background, suppressing automatic UI notifications and vibration triggers.',
-    code: '''await likeWhenNotifier<void>(
-  action: () => api.logTelemetry(event),
-  onSuccess: (_) => debugPrint('Telemetry reported successfully.'),
+        'Routes LikeStateResponse snapshots to onInit/onSuccess/onError/onException callbacks with optional haptic feedback (enableHaptics).',
+    code: '''await likeNotifier<Meal>(
+  response: mealState,
+  enableHaptics: true,
+  onSuccess: (meal) async => debugPrint(meal.name),
 );''',
   ),
   LikeSuggestion(

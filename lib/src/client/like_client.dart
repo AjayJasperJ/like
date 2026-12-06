@@ -19,7 +19,6 @@ import 'package:like/src/core/like_client_config.dart';
 import 'package:like/src/models/like_api_result.dart';
 import 'package:like/src/models/like_connectivity_check_result.dart';
 import 'package:like/src/models/like_error.dart';
-import 'package:like/src/models/like_sync_event.dart';
 import 'package:like/src/client/like_error_handler.dart';
 import 'package:like/src/client/like_request_registry.dart';
 import 'package:like/src/client/like_client_factory.dart';
@@ -36,8 +35,6 @@ part 'like_client_executor.dart';
 /// * **Deduplication**: Prevents multiple in-flight requests for the same resource.
 /// * **Resiliency Fallbacks**: Automatically serves cached data if the network is down.
 /// * **Offline Sync**: Queues POST/PUT/DELETE requests for later synchronization.
-///
-/// Matches enterprise's ApiClient and ApiExecutor parity with 1000/1000 architectural alignment.
 class LikeClient implements LikeHttpClient {
   static LikeClient? _instance;
 
@@ -125,19 +122,6 @@ class LikeClient implements LikeHttpClient {
   /// Exposes the request registry. Primarily used for testing.
   @visibleForTesting
   LikeRequestRegistry get registry => _registry;
-
-  final StreamController<String> _refreshController =
-      StreamController<String>.broadcast();
-
-  final StreamController<LikeSyncEvent> _syncController =
-      StreamController<LikeSyncEvent>.broadcast();
-
-  /// A stream of endpoint paths that have been successfully updated or refreshed.
-  /// Used by [LikeEngine] to trigger UI updates.
-  Stream<String> get refreshStream => _refreshController.stream;
-
-  /// A stream of query-aware sync events emitted after successful mutations.
-  Stream<LikeSyncEvent> get syncStream => _syncController.stream;
 
   /// Accesses or initializes the [LikeClient] singleton.
   ///
@@ -396,6 +380,19 @@ class LikeClient implements LikeHttpClient {
     requestConfig: requestConfig,
   );
 
+  Future<void> _onMutationSuccess(
+    String path,
+    LikeRequestConfig? requestConfig,
+  ) async {
+    final invalidates = requestConfig?.invalidates;
+    if (invalidates != null && invalidates.isNotEmpty) {
+      await invalidateTags(
+        invalidates,
+        origin: _requestOrigin(path, requestConfig),
+      );
+    }
+  }
+
   Future<LikeApiResult<Response>> _mutateRequest({
     required String method,
     required String path,
@@ -433,14 +430,7 @@ class LikeClient implements LikeHttpClient {
       ),
     );
     if (result.isSuccess) {
-      notifySync(path, _extractPayload(body, query));
-      final invalidates = requestConfig?.invalidates;
-      if (invalidates != null && invalidates.isNotEmpty) {
-        await invalidateTags(
-          invalidates,
-          origin: _requestOrigin(path, requestConfig),
-        );
-      }
+      await _onMutationSuccess(path, requestConfig);
     }
     return result;
   }
@@ -667,14 +657,7 @@ class LikeClient implements LikeHttpClient {
       ),
     );
     if (result.isSuccess) {
-      notifySync(path, fields ?? const {});
-      final invalidates = requestConfig?.invalidates;
-      if (invalidates != null && invalidates.isNotEmpty) {
-        await invalidateTags(
-          invalidates,
-          origin: _requestOrigin(path, requestConfig),
-        );
-      }
+      await _onMutationSuccess(path, requestConfig);
     }
     return result;
   }
@@ -716,38 +699,6 @@ class LikeClient implements LikeHttpClient {
     );
   }
 
-  Map<String, dynamic> _extractPayload(
-    Object? body,
-    Map<String, dynamic>? query,
-  ) {
-    final result = <String, dynamic>{};
-    if (query != null) {
-      result.addAll(query);
-    }
-    if (body != null && body is Map<String, dynamic>) {
-      result.addAll(body);
-    }
-    return result;
-  }
-
-  void notifySync(String path, Map<String, dynamic> payload) {
-    final effectivePath = path.startsWith('http') || path.startsWith('/')
-        ? path
-        : '/$path';
-    _refreshController.add(effectivePath);
-    _syncController.add(LikeSyncEvent(path: effectivePath, payload: payload));
-  }
-
-  void notifyRefresh(String path) {
-    notifySync(path, const {});
-  }
-
-  /// Broadcasts a signal to all providers that the connection has been restored.
-  /// This triggers automatic synchronization for all registered sync tasks.
-  void triggerReconnectionSync() {
-    _refreshController.add('reconnected');
-  }
-
   int _cachedInterceptorCount = -1;
   LikeOfflineSyncInterceptor? _cachedOfflineQueue;
 
@@ -786,8 +737,6 @@ class LikeClient implements LikeHttpClient {
     cancelOfflineSync(reason: 'Client disposed');
     final queue = offlineQueue;
     if (queue != null) unawaited(queue.dispose());
-    _refreshController.close();
-    _syncController.close();
     _sessionChanges.close();
     _invalidationSubscription?.cancel();
     _registry.dispose();

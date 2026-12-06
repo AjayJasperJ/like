@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
-import 'package:like/src/models/like_sync_task.dart';
 import 'package:like/testing.dart';
 
 void main() {
@@ -54,33 +53,14 @@ void main() {
             ).isRestoration,
             isTrue,
           );
-          expect(
-            LikeConnectivityTransition(
-              origin: 'https://a.test',
-              previousAvailability: true,
-              availability: false,
-              timestamp: now,
-            ).becameUnavailable,
-            isTrue,
+          final down = LikeConnectivityTransition(
+            origin: 'https://a.test',
+            previousAvailability: true,
+            availability: false,
+            timestamp: now,
           );
-        },
-      );
-
-      test(
-        '[TC-NET-0110] LikeAdHocSyncTask equality compares runtimeType and id',
-        () {
-          final t1 = LikeAdHocSyncTask(
-            id: 't1',
-            priority: LikeSyncPriority.critical,
-            action: () async {},
-          );
-          final t2 = LikeAdHocSyncTask(
-            id: 't1',
-            priority: LikeSyncPriority.background,
-            action: () async {},
-          );
-          expect(t1 == t2, isTrue);
-          expect(t1.hashCode, t2.hashCode);
+          expect(down.becameUnavailable, isTrue);
+          expect(down.toString(), contains('LikeConnectivityTransition('));
         },
       );
     },

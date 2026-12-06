@@ -14,6 +14,7 @@ class LikeLoggerInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (kReleaseMode) return handler.next(options);
     if (!LikeConstants.silentConsole &&
         options.extra['disableLogger'] != true &&
         (LikeConstants.verboseLogging || LikeConstants.logApiResponses)) {
@@ -48,7 +49,7 @@ class LikeLoggerInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) async {
-    if (response.requestOptions.extra['disableLogger'] == true) {
+    if (kReleaseMode || response.requestOptions.extra['disableLogger'] == true) {
       return handler.next(response);
     }
     final requestId = response.requestOptions.extra['requestId'] as String?;
@@ -109,7 +110,7 @@ class LikeLoggerInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.requestOptions.extra['disableLogger'] == true) {
+    if (kReleaseMode || err.requestOptions.extra['disableLogger'] == true) {
       return handler.next(err);
     }
     final requestId = err.requestOptions.extra['requestId'] as String?;

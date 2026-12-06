@@ -136,7 +136,7 @@ void main() {
       });
 
       test(
-        'LikeClient put, patch, delete, multipart, namedBaseUrl, notifyRefresh',
+        'LikeClient put, patch, delete, multipart, namedBaseUrl',
         () async {
           LikeConnectivityManager().debugConfigure(
             interfaceCheck: () async => <ConnectivityResult>[
@@ -194,8 +194,6 @@ void main() {
             ],
           );
           expect(multiRes.isSuccess, true);
-
-          client.notifyRefresh('reconnected');
         },
       );
 

@@ -20,7 +20,7 @@ void main() {
                 valueListenable: state,
                 builder: (_, value, _) => CustomScrollView(
                   slivers: <Widget>[
-                    LikeSliverBuilder<String>(
+                    LikeSliverBuilder<String>.listener(
                       observe: () => value,
                       listener: (_) => listenerCount++,
                       onIdle: () => const <Widget>[
@@ -70,16 +70,16 @@ void main() {
     );
 
     test(
-      '[TC-NET-0139] likeWhenNotifier routes success, error, and exception',
+      '[TC-NET-0139] likeNotifier routes success, error, and exception',
       () async {
         String? seen;
-        await likeWhenNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse<String>.success('ok'),
           onSuccess: (d) async => seen = 's:$d',
         );
         expect(seen, 's:ok');
 
-        await likeWhenNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse<String>.error(
             LikeError(message: 'e', type: LikeApiErrorType.badRequest),
           ),
@@ -87,7 +87,7 @@ void main() {
         );
         expect(seen, 'e:e');
 
-        await likeWhenNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse<String>.exception('ex'),
           onException: (m) async => seen = 'x:$m',
         );
@@ -234,72 +234,29 @@ void main() {
         await tester.pump();
         expect(loadMoreCalls, greaterThanOrEqualTo(0));
 
-        // 5. LikeWhen null data StateError & null error fallback
-        await tester.pumpWidget(
-          MaterialApp(
-            home: LikeWhen<String>(
-              response: const LikeStateResponse<String>(
-                state: LikeState.error,
-                message: 'when_err',
-                errorType: LikeApiErrorType.timeout,
-              ),
-              onSuccess: (d) => Text(d),
-              onError: (e) => Text('we:${e.message}'),
-            ),
-          ),
-        );
-        expect(find.text('we:when_err'), findsOneWidget);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: LikeWhen<String>(
-              response: const LikeStateResponse<String>(
-                state: LikeState.success,
-                message: '',
-                data: null,
-              ),
-              onSuccess: (d) => Text(d),
-            ),
-          ),
-        );
-        expect(tester.takeException(), isStateError);
-
-        // 6. updateNotifier haptics + error fallback + unmounted guard, likeWhenNotifier onInit + error fallback
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Builder(
-              builder: (context) {
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        );
-        final mountedCtx = tester.element(find.byType(SizedBox));
-        await updateNotifier<String>(
+        // 5. likeNotifier haptics + error fallback + onInit
+        await likeNotifier<String>(
           response: LikeStateResponse<String>.success('ok'),
-          context: mountedCtx,
           enableHaptics: true,
         );
-        await updateNotifier<String>(
+        await likeNotifier<String>(
           response: const LikeStateResponse<String>(
             state: LikeState.error,
             message: 'un_err',
             errorType: LikeApiErrorType.server,
           ),
-          context: mountedCtx,
           enableHaptics: true,
           onError: (_) async {},
         );
-        await updateNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse<String>.exception('un_exc'),
-          context: mountedCtx,
           enableHaptics: true,
           onException: (_) async {},
         );
 
         var initCalled = false;
         String? whenErr;
-        await likeWhenNotifier<String>(
+        await likeNotifier<String>(
           response: const LikeStateResponse<String>(
             state: LikeState.error,
             message: 'lwn_err',

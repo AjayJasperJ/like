@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.1] - 2026-12-06
+
+### Changed
+- **`LikeBuilder` & `LikeSliverBuilder`**: Consolidated both into [like_builder.dart](lib/src/widgets/like_builder.dart) as `StatelessWidget`s by default, with `const factory` `.listener(...)` constructors backed by `_LikeListenerHost` for stateful listener side-effects.
+- **`likeNotifier`**: Consolidated `updateNotifier` and `likeWhenNotifier` into `likeNotifier` in [like_notifier.dart](lib/src/widgets/like_notifier.dart) with `enableHaptics` (default `false`), removing the `LikeWhen` widget and `context` parameter.
+- **`LikeInfiniteScroll`**: Added `LikeLoadMoreDirection` (`end`, `start`, `both`) via `loadMoreDirection` (default `LikeLoadMoreDirection.end`).
+- **Cleanup**: Removed unused query/optimistic/sync legacy models and `like_sliver_builder.dart` / `like_when.dart`.
+
+### Tests
+- Expanded unit and widget test coverage to 100% across `like_builder.dart`, `like_cache_image.dart`, `like_notifier.dart`, `like_infinite_scroll.dart`, `like_pagination.dart`, `like_state_response.dart`, `like_error.dart`, `like_connectivity_transition.dart`, `like_auth_config.dart`, `like_data_unpacker.dart`, and `like_helpers.dart`.
+
 ## [2.7.0] - 2026-12-05
 
 ### Performance

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -313,96 +311,6 @@ void main() {
 
         expect(p1 == p1.copyWith(), true);
         expect(p1.hashCode, p1.copyWith().hashCode);
-      },
-    );
-
-    test(
-      'LikeQuery, LikeQueryNotifier, LikePagedQuery, LikeOptimisticStore',
-      () async {
-        final sessionCtrl = StreamController<Object?>.broadcast();
-        final restoredCtrl = StreamController<String>.broadcast();
-        var calls = 0;
-
-        final query = LikeQuery<int>(
-          action: (token) async {
-            calls++;
-            if (calls == 2) throw StateError('query fail');
-            return LikeApiResult.success(calls);
-          },
-          scope: () => 'user-1',
-          origin: 'https://api.example.com',
-          tags: ['items'],
-          sessionChanges: sessionCtrl.stream,
-          restoredOrigins: restoredCtrl.stream,
-        );
-
-        final notifier = LikeQueryNotifier<int>(query);
-        expect(notifier.state.isIdle, true);
-
-        await notifier.refresh();
-        expect(notifier.state.data, 1);
-
-        restoredCtrl.add('https://api.example.com/ping');
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(notifier.state.isError, true);
-
-        sessionCtrl.add('user-2');
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        expect(notifier.state.isIdle, true);
-
-        notifier.dispose();
-        await sessionCtrl.close();
-        await restoredCtrl.close();
-
-        // LikePagedQuery
-        var failPage2 = true;
-        final pagedQuery = LikePagedQuery<int>(
-          pageSize: 2,
-          identity: (i) => i,
-          action: (page, cursor, token) async {
-            if (page == 2 && failPage2) {
-              throw StateError('page 2 boom');
-            }
-            return LikeApiResult.success(
-              PaginationTool<int>(
-                listData: page == 1 ? [1, 2] : [3],
-                totalContent: 3,
-              ),
-            );
-          },
-        );
-
-        await pagedQuery.refresh();
-        expect(pagedQuery.value.items, [1, 2]);
-        expect(pagedQuery.value.hasMore, true);
-
-        await pagedQuery.loadNext();
-        expect(pagedQuery.value.failedPage, 2);
-
-        failPage2 = false;
-        await pagedQuery.retryFailedPage();
-        expect(pagedQuery.value.items, [1, 2, 3]);
-        expect(pagedQuery.value.hasMore, false);
-
-        // no-op loadNext when !hasMore
-        await pagedQuery.loadNext();
-        pagedQuery.dispose();
-
-        // LikeOptimisticStore
-        final store = LikeOptimisticStore<List<int>>([1]);
-        store.replaceBase([1, 2]);
-        expect(store.value, [1, 2]);
-
-        final errMut = await store.mutate<int>(
-          optimistic: (s) => [...s, 99],
-          reconcile: (b, r) => [...b, r ?? 0],
-          action: (_) async => LikeApiResult.error(
-            LikeError(message: 'nope', type: LikeApiErrorType.server),
-          ),
-        );
-        expect(errMut.isError, true);
-        expect(store.value, [1, 2]);
-        store.dispose();
       },
     );
   });

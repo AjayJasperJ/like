@@ -138,79 +138,30 @@ void main() {
         },
       );
 
-      testWidgets('LikeWhen, updateNotifier, likeWhenNotifier', (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Column(
-                children: [
-                  LikeWhen<String>(
-                    response: LikeStateResponse.idle(),
-                    onIdle: () => const Text('w_idle'),
-                    onSuccess: (d) => Text(d),
-                  ),
-                  LikeWhen<String>(
-                    response: LikeStateResponse.loading(),
-                    onLoading: () => const Text('w_loading'),
-                    onSuccess: (d) => Text(d),
-                  ),
-                  LikeWhen<String>(
-                    response: LikeStateResponse.success('w_ok'),
-                    onSuccess: (d) => Text(d),
-                  ),
-                  LikeWhen<String>(
-                    response: LikeStateResponse.error(
-                      LikeError(
-                        message: 'w_err',
-                        type: LikeApiErrorType.server,
-                      ),
-                    ),
-                    onError: (e) => Text(e.message),
-                    onSuccess: (d) => Text(d),
-                  ),
-                  LikeWhen<String>(
-                    response: LikeStateResponse.exception('w_exc'),
-                    onException: (m) => Text(m),
-                    onSuccess: (d) => Text(d),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-        expect(find.text('w_idle'), findsOneWidget);
-        expect(find.text('w_loading'), findsOneWidget);
-        expect(find.text('w_ok'), findsOneWidget);
-        expect(find.text('w_err'), findsOneWidget);
-        expect(find.text('w_exc'), findsOneWidget);
-
+      testWidgets('likeNotifier', (tester) async {
         var successCalled = false;
         var errorCalled = false;
         var excCalled = false;
 
-        await updateNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse.success('hi'),
-          enableHaptics: false,
           onInit: (_) async {},
           onSuccess: (_) async => successCalled = true,
         );
-        await updateNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse.error(
             LikeError(message: 'e', type: LikeApiErrorType.server),
           ),
-          enableHaptics: false,
           onError: (_) async => errorCalled = true,
         );
-        await updateNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse.exception('ex'),
-          enableHaptics: false,
           onException: (_) async => excCalled = true,
         );
         expect(successCalled && errorCalled && excCalled, true);
 
         var silentSuccess = false;
-        await likeWhenNotifier<String>(
+        await likeNotifier<String>(
           response: LikeStateResponse.success('silent'),
           onSuccess: (_) async => silentSuccess = true,
         );
@@ -388,7 +339,7 @@ void main() {
                               observe: () => ns.value,
                               onSuccess: (d, _, _) => Text('nb:$d'),
                             ),
-                            LikeBuilder<String>(
+                            LikeBuilder<String>.listener(
                               observe: () => ns.value,
                               listener: listenerEvents.add,
                               onSuccess: (d, _, _) => Text('nbf:$d'),
@@ -406,7 +357,7 @@ void main() {
                           SliverToBoxAdapter(child: Text('nsl:$d')),
                         ],
                       ),
-                      LikeSliverBuilder<String>(
+                      LikeSliverBuilder<String>.listener(
                         observe: () => sl.value,
                         listener: listenerEvents.add,
                         onSuccess: (d, _, _) => [

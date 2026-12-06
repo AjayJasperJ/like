@@ -63,6 +63,7 @@ void main() {
             },
           );
           expect(e2.errors['name'], <String>['required']);
+          expect(e2.toString(), contains('LikeError('));
         },
       );
 
@@ -86,6 +87,38 @@ void main() {
 
           final slivers = s1.whenSliver(onSuccess: (data, _, _, _) => const []);
           expect(slivers, isEmpty);
+
+          final copied = s1.copyWith(message: 'updated', isFrom304: true);
+          expect(copied.message, 'updated');
+          expect(copied.isFrom304, isTrue);
+
+          final copiedDefault = s1.copyWith();
+          expect(copiedDefault.message, s1.message);
+          expect(copiedDefault.isFrom304, s1.isFrom304);
+
+          final fromSuccess = LikeStateResponse<String>.fromResult(
+            LikeApiResult<String>.success(
+              'ok',
+              isFromCache: true,
+              isFromStaleWhileRevalidate: true,
+              isResiliencyFallback: true,
+            ),
+          );
+          expect(fromSuccess.isSuccess, isTrue);
+          expect(fromSuccess.isFromCache, isTrue);
+          expect(fromSuccess.isFromStaleWhileRevalidate, isTrue);
+          expect(fromSuccess.isResiliencyFallback, isTrue);
+
+          final fromError = LikeStateResponse<String>.fromResult(
+            LikeApiResult<String>.error(
+              LikeError(message: 'fail', type: LikeApiErrorType.server),
+              isFromCache: true,
+              isFromStaleWhileRevalidate: false,
+              isResiliencyFallback: true,
+            ),
+          );
+          expect(fromError.isError, isTrue);
+          expect(fromError.message, 'fail');
         },
       );
 

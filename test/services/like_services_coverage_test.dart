@@ -1,33 +1,12 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/src/models/like_sync_task.dart';
 import 'package:like/src/services/like_utils.dart';
 import 'package:like/testing.dart';
 import '../support/hive_test_harness.dart';
 
-class _TestSyncTask extends LikeSyncTask {
-  @override
-  final String id;
-  @override
-  final LikeSyncPriority priority;
-  @override
-  final bool isRecovery;
-  final Future<void> Function() onRun;
-
-  _TestSyncTask(
-    this.id, {
-    this.priority = LikeSyncPriority.normal,
-    this.isRecovery = false,
-    required this.onRun,
-  });
-
-  @override
-  Future<void> run() => onRun();
-}
-
 void main() {
-  group('Services Coverage (LikeMockScenario, LikeSyncManager, LikeLogger)', () {
+  group('Services Coverage (LikeMockScenario, LikeLogger)', () {
     test(
       'LikeMockScenario exportSafe, fromJson, failureThenSuccess, install',
       () async {
@@ -65,47 +44,6 @@ void main() {
         } finally {
           await harness.tearDown();
         }
-      },
-    );
-
-    test(
-      'LikeSyncManager priority upgrade, progress, statusStream, reset',
-      () async {
-        final mgr = LikeSyncManager();
-        final statuses = <LikeSyncStatus>[];
-        final progresses = <double>[];
-        final sSub = mgr.statusStream.listen(statuses.add);
-        final pSub = mgr.progressStream.listen(progresses.add);
-
-        var ran = 0;
-        final t1 = _TestSyncTask(
-          'task_1',
-          priority: LikeSyncPriority.background,
-          isRecovery: true,
-          onRun: () async {
-            ran++;
-          },
-        );
-        final t1High = _TestSyncTask(
-          'task_1',
-          priority: LikeSyncPriority.critical,
-          isRecovery: true,
-          onRun: () async {
-            ran++;
-          },
-        );
-
-        mgr.registerTask(t1);
-        expect(mgr.hasRecoveryTask, true);
-        mgr.registerTask(t1High); // upgrades priority
-
-        await mgr.processQueue();
-        expect(ran, greaterThanOrEqualTo(1));
-        expect(statuses, isNotEmpty);
-        expect(progresses, isNotEmpty);
-
-        await sSub.cancel();
-        await pSub.cancel();
       },
     );
 
@@ -157,26 +95,6 @@ void main() {
       } finally {
         await harness.tearDown();
       }
-    });
-
-    test('LikeSyncManager failing task retry & error status', () async {
-      final mgr = LikeSyncManager();
-      var attempts = 0;
-      mgr.registerTask(
-        _TestSyncTask(
-          'failing_task',
-          priority: LikeSyncPriority.critical,
-          onRun: () async {
-            attempts++;
-            throw StateError('sync_boom');
-          },
-        ),
-      );
-      await mgr.processQueue();
-      expect(attempts, greaterThanOrEqualTo(1));
-
-      mgr.dispose();
-      mgr.reset();
     });
 
     test(

@@ -278,30 +278,6 @@ void main() {
     );
 
     test(
-      '[TC-NET-0036] LikeClient notifySync and notifyRefresh emit on streams',
-      () async {
-        final (client, _) = createMockScopedClient();
-        addTearDown(client.dispose);
-
-        final refreshes = <String>[];
-        final syncs = <String>[];
-        final s1 = client.refreshStream.listen(refreshes.add);
-        final s2 = client.syncStream.listen((e) => syncs.add(e.path));
-        addTearDown(() async {
-          await s1.cancel();
-          await s2.cancel();
-        });
-
-        client.notifyRefresh('/posts');
-        client.notifySync('/posts', const <String, dynamic>{'id': 1});
-        await Future<void>.delayed(Duration.zero);
-
-        expect(refreshes, contains('/posts'));
-        expect(syncs, contains('/posts'));
-      },
-    );
-
-    test(
       '[TC-NET-0037] LikeClient.get resiliency fallback returns L2 cache on network error',
       () async {
         var fail = false;
@@ -367,7 +343,7 @@ void main() {
       () async {
         final (client, adapter) = createMockScopedClient();
         var done = false;
-        client.refreshStream.listen((_) {}, onDone: () => done = true);
+        client.sessionChanges.listen((_) {}, onDone: () => done = true);
 
         client.dispose();
         await Future<void>.delayed(Duration.zero);
@@ -377,7 +353,7 @@ void main() {
         // BUG-NET-0007: LikeClient.reset() must dispose the previous singleton.
         final singleton = LikeClient();
         var singletonDone = false;
-        singleton.refreshStream.listen(
+        singleton.sessionChanges.listen(
           (_) {},
           onDone: () => singletonDone = true,
         );

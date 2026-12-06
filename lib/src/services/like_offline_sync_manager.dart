@@ -45,8 +45,6 @@ class LikeOfflineSyncManager {
           : 'Origin restored. Initiating matching durable sync: $origin',
     );
 
-    LikeClient().triggerReconnectionSync();
-
     unawaited(
       LikeClient().syncOfflineData(origin: origin).catchError((error) {
         LikeLogger.log(

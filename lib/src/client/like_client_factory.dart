@@ -103,8 +103,9 @@ class LikeClientFactory {
 
         LikeTraceCaptureInterceptor(),
 
-        // 0. Logging (Catches all requests)
-        if (LikeConstants.logApiResponses) LikeLoggerInterceptor(),
+        // 0. Logging (Catches all requests — disabled in release builds)
+        if (!kReleaseMode && LikeConstants.logApiResponses)
+          LikeLoggerInterceptor(),
 
         // 0.5 Mocking (Intercepts requests and returns mock data)
         LikeMockInterceptor(),

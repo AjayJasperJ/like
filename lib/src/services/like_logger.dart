@@ -27,7 +27,8 @@ class LikeLogger {
 
   /// Initializes the logging system.
   static Future<void> init() async {
-    if (LikeConstants.disableFileLogging || kIsWeb) {
+    if (kReleaseMode || LikeConstants.disableFileLogging || kIsWeb) {
+      _logFile = null;
       _isInitialized = true;
       return;
     }
@@ -72,6 +73,7 @@ class LikeLogger {
     required String message,
     Map<String, dynamic>? details,
   }) async {
+    if (kReleaseMode) return;
     await _ensureInitialized();
 
     final redact = LikeConstants.enableRedaction;
@@ -116,6 +118,7 @@ class LikeLogger {
     bool? shrinkEndpointOnly,
     String? statusText,
   }) async {
+    if (kReleaseMode) return;
     final redact = LikeConstants.enableRedaction;
     if (redact) {
       endpoint = LikeRedaction.endpoint(endpoint);
@@ -164,7 +167,7 @@ class LikeLogger {
     dynamic fields,
     dynamic query,
   }) async {
-    if (LikeConstants.silentApiStartLogs) return;
+    if (kReleaseMode || LikeConstants.silentApiStartLogs) return;
     final redact = LikeConstants.enableRedaction;
 
     await log(
@@ -185,6 +188,7 @@ class LikeLogger {
   }
 
   static Future<void> _writeLine(String line) async {
+    if (kReleaseMode) return;
     _logStream.add(line);
 
     if (LikeConstants.disableFileLogging) return;
@@ -246,6 +250,7 @@ class LikeLogger {
 
   /// Sets up global Flutter and platform error tracking.
   static void initGlobalErrorHandling() {
+    if (kReleaseMode) return;
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       if (originalOnError != null) {
@@ -281,6 +286,7 @@ class LikeLogger {
   }
 
   static Future<String> readLogs() async {
+    if (kReleaseMode) return '';
     await _ensureInitialized();
     if (_logFile != null && await _logFile!.exists()) {
       final lines = await _logFile!.readAsLines();
@@ -301,6 +307,7 @@ class LikeLogger {
   }
 
   static Future<void> clearLogs() async {
+    if (kReleaseMode) return;
     await _ensureInitialized();
     if (_logFile != null && await _logFile!.exists()) {
       await _logFile!.writeAsString('');

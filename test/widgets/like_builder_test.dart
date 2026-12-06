@@ -19,7 +19,7 @@ void main() {
           MaterialApp(
             home: ValueListenableBuilder<LikeStateResponse<String>>(
               valueListenable: state,
-              builder: (_, value, _) => LikeBuilder<String>(
+              builder: (_, value, _) => LikeBuilder<String>.listener(
                 observe: () => value,
                 listener: (_) => listenerCalls++,
                 onSuccess: (data, _, _) {

@@ -14,7 +14,6 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:hive/hive.dart';
-import 'package:like/src/client/like_client.dart';
 import 'package:like/src/core/like_auth_config.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:like/src/interceptors/like_auth_interceptor.dart';
@@ -225,7 +224,7 @@ class LikeOfflineSyncInterceptor extends Interceptor {
   final LikeSessionScope Function() currentSession;
   final Box _queueBox;
   final LikeAuthConfig? authConfig;
-  final FutureOr<void> Function(String path) _notifyRefresh;
+  final FutureOr<void> Function(String path)? notifyRefresh;
   final Lock _lock = Lock();
   final Lock _drainLock = Lock();
   final Map<String, Future<void>> _originDrains = {};
@@ -238,10 +237,8 @@ class LikeOfflineSyncInterceptor extends Interceptor {
     this.codec = const DefaultLikeReplayCodec(),
     this.autoSchedule = false,
     LikeSessionScope Function()? currentSession,
-    FutureOr<void> Function(String path)? notifyRefresh,
-  }) : currentSession = currentSession ?? (() => const LikeSessionScope()),
-       _notifyRefresh =
-           notifyRefresh ?? ((path) => LikeClient().notifyRefresh(path)) {
+    this.notifyRefresh,
+  }) : currentSession = currentSession ?? (() => const LikeSessionScope()) {
     if (autoSchedule) {
       _queueSubscription = _queueBox.watch().listen((_) {
         _publish();
@@ -413,14 +410,16 @@ class LikeOfflineSyncInterceptor extends Interceptor {
         ),
       );
     }
-    try {
-      await _notifyRefresh(task['path'] as String);
-    } catch (error) {
-      await LikeLogger.log(
-        level: LikeLogLevel.warning,
-        category: 'offline_sync',
-        message: 'Refresh notification failed after successful sync: $error',
-      );
+    if (notifyRefresh != null) {
+      try {
+        await notifyRefresh!(task['path'] as String);
+      } catch (error) {
+        await LikeLogger.log(
+          level: LikeLogLevel.warning,
+          category: 'offline_sync',
+          message: 'Refresh notification failed after successful sync: $error',
+        );
+      }
     }
     await LikeLogger.log(
       level: LikeLogLevel.info,
