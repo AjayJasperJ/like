@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/src/services/internal/like_io_stub.dart' as io_stub;
 import 'package:like/src/services/like_utils.dart';
-import 'package:like/testing.dart';
+import 'package:like/src/services/app_cache_manager_io.dart';
+import 'package:like/testing.dart' hide AppCacheManager;
 
 import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';

@@ -4,7 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/like.dart';
+import 'package:like/like.dart' hide AppCacheManager;
+import 'package:like/src/services/app_cache_manager_io.dart';
 
 import '../support/hive_test_harness.dart';
 

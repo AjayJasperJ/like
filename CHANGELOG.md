@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.2] - 2026-12-07
+
+### Added
+- **`LikeScreenMixin.onVisibility(LikeARS ars)`**: Fires only when the screen becomes visible (`visible == true`), passing `LikeARS(skip: true, checkAvailability: true)` (and activating it in `Zone.current[#likeActiveArs]`).
+- **`LikeScreenMixin.onAutoReconnect(LikeARS ars)`**: Fires on visibility + internet reconnection (immediate or deferred until visible), passing `LikeARS(checkAvailability: true)` (and activating it in `Zone.current[#likeActiveArs]`).
+- **`LikeScreenMixin.onAppLifecycleChanged(AppLifecycleState state)`**: Added `WidgetsBindingObserver` integration so `AppLifecycleState.resumed` / `paused` / `hidden` / `detached` drive screen visibility and deferred recovery.
+
+### Fixed
+- **WASM Compatibility**: Added conditional `if (dart.library.io)` exports for [app_cache_manager.dart](lib/src/services/app_cache_manager.dart) and [like_cache_image.dart](lib/src/widgets/like_cache_image.dart) (with pure Web/WASM implementations in `app_cache_manager_web.dart`, `app_cache_utils.dart`, and `like_cache_image_web.dart`), eliminating `dart:io` from `flutter_cache_manager` on Web/WASM targets.
+- **`LikeScreenMixin` `IndexedStack` & Frame Scheduling**: Added `RenderIndexedStack` + `IndexedSlot` ancestor detection (even without `TickerMode`), `_lastDispatchedVisible` deduplication for rapid synchronous visibility flips, and `WidgetsBinding.instance.ensureVisualUpdate()` for deferred post-frame recovery.
+
 ## [2.7.1] - 2026-12-06
 
 ### Changed
