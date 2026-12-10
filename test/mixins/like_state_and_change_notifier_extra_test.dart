@@ -88,10 +88,7 @@ void main() {
 
         // pagedOf after reset preserves idle message
         vm.reset('p1', 'pag_cleared');
-        expect(
-          vm.pagedOf<String>('p1').response.message,
-          'pag_cleared',
-        );
+        expect(vm.pagedOf<String>('p1').response.message, 'pag_cleared');
 
         // Paginated error, cancelled, LikeStateResponse error, Dio cancel, and exception branches
         var pag = LikePaginatedResponse<int>.idle(pageSize: 2);

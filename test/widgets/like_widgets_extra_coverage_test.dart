@@ -336,9 +336,7 @@ void main() {
           final context = tester.element(find.byType(Scaffold));
 
           // 1. preload with empty URL returns early
-          await tester.runAsync(
-            () => LikeCacheImage.preload(context, '   '),
-          );
+          await tester.runAsync(() => LikeCacheImage.preload(context, '   '));
 
           // 2. preload & evict on Web (swallow expected 400 from TestWidgetsFlutterBinding)
           LikeCacheImage.debugIsWebOverride = true;

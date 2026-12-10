@@ -62,7 +62,8 @@ extension _LikeChangeNotifierPagination on LikeChangeNotifier {
       String fallbackMsg,
     ) {
       final err =
-          error ?? LikeError(message: fallbackMsg, type: LikeApiErrorType.unknown);
+          error ??
+          LikeError(message: fallbackMsg, type: LikeApiErrorType.unknown);
       if (err.type == LikeApiErrorType.cancelled) return commit(fallback);
       return commit(loadingSnapshot.applyError(err, page: effectivePage));
     }

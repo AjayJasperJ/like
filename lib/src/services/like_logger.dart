@@ -248,43 +248,6 @@ class LikeLogger {
     }
   }
 
-  /// Sets up global Flutter and platform error tracking.
-  static void initGlobalErrorHandling() {
-    if (kReleaseMode) return;
-    final originalOnError = FlutterError.onError;
-    FlutterError.onError = (FlutterErrorDetails details) {
-      if (originalOnError != null) {
-        originalOnError(details);
-      } else {
-        FlutterError.presentError(details);
-      }
-      log(
-        level: LikeLogLevel.error,
-        category: 'flutter_error',
-        message: details.exceptionAsString(),
-        details: {
-          'library': details.library,
-          'context': details.context?.toString(),
-          'stack': details.stack?.toString(),
-        },
-      );
-    };
-
-    final originalPlatformOnError = PlatformDispatcher.instance.onError;
-    PlatformDispatcher.instance.onError = (error, stack) {
-      log(
-        level: LikeLogLevel.error,
-        category: 'app_error',
-        message: error.toString(),
-        details: {'stack': stack.toString()},
-      );
-      if (originalPlatformOnError != null) {
-        return originalPlatformOnError(error, stack);
-      }
-      return true;
-    };
-  }
-
   static Future<String> readLogs() async {
     if (kReleaseMode) return '';
     await _ensureInitialized();

@@ -270,9 +270,7 @@ class LikeSliverBuilder<T extends Object> extends StatelessWidget {
       onException: onException,
       defaultIdle: const [],
       defaultLoading: const [
-        SliverFillRemaining(
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        SliverFillRemaining(child: Center(child: CircularProgressIndicator())),
       ],
       defaultError: const [],
       defaultException: const [],

@@ -124,11 +124,11 @@ extension _LikeOfflineSyncEngine on LikeOfflineSyncInterceptor {
       }
     }
 
-    final delay = LikeOfflineSyncInterceptor
-        ._replayDelays[(attempts - 1).clamp(
-      0,
-      LikeOfflineSyncInterceptor._replayDelays.length - 1,
-    )];
+    final delay =
+        LikeOfflineSyncInterceptor._replayDelays[(attempts - 1).clamp(
+          0,
+          LikeOfflineSyncInterceptor._replayDelays.length - 1,
+        )];
     task['attempts'] = attempts.clamp(0, maximum);
     task['status'] = attempts >= maximum ? 'failed' : 'pending';
     task['lastFailure'] = error is DioException

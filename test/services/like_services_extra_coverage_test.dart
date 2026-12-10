@@ -106,8 +106,6 @@ void main() {
             silentSyncLogs: true,
           ),
         );
-        final prevFlutterOnError = FlutterError.onError;
-        final prevPlatformOnError = PlatformDispatcher.instance.onError;
         try {
           // _ensureInitialized triggers init() on first log
           await LikeLogger.log(
@@ -131,42 +129,7 @@ void main() {
             message: 'fallback print',
             details: {'bad': _Unencodable()},
           );
-
-          // Global error handlers with original handlers present
-          var flutterCalled = false;
-          var platformCalled = false;
-          FlutterError.onError = (_) => flutterCalled = true;
-          PlatformDispatcher.instance.onError = (_, _) {
-            platformCalled = true;
-            return true;
-          };
-          LikeLogger.initGlobalErrorHandling();
-          FlutterError.onError!(
-            FlutterErrorDetails(exception: StateError('flutter_err')),
-          );
-          final handled = PlatformDispatcher.instance.onError!(
-            StateError('platform_err'),
-            StackTrace.current,
-          );
-          expect(flutterCalled, isTrue);
-          expect(platformCalled, isTrue);
-          expect(handled, isTrue);
-
-          // Global error handlers with null originals
-          FlutterError.onError = null;
-          PlatformDispatcher.instance.onError = null;
-          LikeLogger.initGlobalErrorHandling();
-          FlutterError.onError!(
-            FlutterErrorDetails(exception: StateError('flutter_err_null')),
-          );
-          final handledNull = PlatformDispatcher.instance.onError!(
-            StateError('platform_err_null'),
-            StackTrace.current,
-          );
-          expect(handledNull, isTrue);
         } finally {
-          FlutterError.onError = prevFlutterOnError;
-          PlatformDispatcher.instance.onError = prevPlatformOnError;
           await harness.tearDown();
         }
       },

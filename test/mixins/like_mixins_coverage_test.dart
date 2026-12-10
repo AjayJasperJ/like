@@ -20,10 +20,7 @@ void main() {
 
         final pr1 = cn.pagedOf<int>('prk1', pageSize: 2);
         expect(pr1.isIdle, true);
-        cn.putPaged(
-          'prk1',
-          pr1.applyPayload(payload: [1, 2], page: 1),
-        );
+        cn.putPaged('prk1', pr1.applyPayload(payload: [1, 2], page: 1));
         expect(cn.keyedPaginatedResponses['prk1']?.items, [1, 2]);
 
         // load
@@ -108,14 +105,8 @@ void main() {
       'LikeChangeNotifier extra branches (paginated errors/overwrite, run)',
       () async {
         final cn = _TestChangeNotifier();
-        expect(
-          cn.stateOf<int>('k'),
-          equals(cn.stateOf<int>('k')),
-        );
-        expect(
-          cn.pagedOf<int>('pk'),
-          equals(cn.pagedOf<int>('pk')),
-        );
+        expect(cn.stateOf<int>('k'), equals(cn.stateOf<int>('k')));
+        expect(cn.pagedOf<int>('pk'), equals(cn.pagedOf<int>('pk')));
 
         var directSnap = LikeStateResponse<String>.idle();
         await cn.run<String>(

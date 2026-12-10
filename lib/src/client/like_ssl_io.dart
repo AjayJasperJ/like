@@ -27,10 +27,9 @@ void setupSSL(
     // Resolve request-scoped overrides from Zone, falling back to client-level defaults.
     final bool initVerifySSL = Zone.current[#verifySSL] as bool? ?? verifySSL;
     final String? zoneInitSha = Zone.current[#sslCertSha256] as String?;
-    final initPins =
-        (zoneInitSha == null || zoneInitSha == sslCertSha256)
-            ? defaultPins
-            : _parsePins(zoneInitSha);
+    final initPins = (zoneInitSha == null || zoneInitSha == sslCertSha256)
+        ? defaultPins
+        : _parsePins(zoneInitSha);
 
     // When certificate pinning is active, use an empty SecurityContext so
     // badCertificateCallback is ALWAYS invoked — preventing OS/CA-trusted
@@ -47,10 +46,9 @@ void setupSSL(
       }
 
       final String? zoneSha = Zone.current[#sslCertSha256] as String?;
-      final pins =
-          (zoneSha == null || zoneSha == sslCertSha256)
-              ? defaultPins
-              : _parsePins(zoneSha);
+      final pins = (zoneSha == null || zoneSha == sslCertSha256)
+          ? defaultPins
+          : _parsePins(zoneSha);
       // No pin provided: allow in debug, block in release
       if (pins.isEmpty) return kDebugMode;
 

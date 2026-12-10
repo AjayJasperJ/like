@@ -79,10 +79,7 @@ void main() {
           ),
         );
         expect(vm.stateOf<String>('profile').data, 'stale');
-        expect(
-          vm.stateOf<String>('profile').isStaleWhileRevalidate,
-          isTrue,
-        );
+        expect(vm.stateOf<String>('profile').isStaleWhileRevalidate, isTrue);
 
         reval.complete(LikeApiResult<String>.success('fresh'));
         await Future<void>.delayed(Duration.zero);
@@ -96,10 +93,7 @@ void main() {
       () {
         final vm = _TestChangeNotifier();
         vm.putState<int>('k', LikeStateResponse<int>.success(1));
-        vm.putPaged<int>(
-          'p',
-          LikePaginatedResponse<int>.idle(),
-        );
+        vm.putPaged<int>('p', LikePaginatedResponse<int>.idle());
         expect(vm.keyedResponses.containsKey('k'), isTrue);
         expect(vm.keyedPaginatedResponses.containsKey('p'), isTrue);
 

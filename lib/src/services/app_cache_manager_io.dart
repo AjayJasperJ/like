@@ -35,11 +35,10 @@ class AppCacheManager extends CacheManager {
           key,
           stalePeriod: Duration(days: LikeConstants.imageStalePeriod),
           maxNrOfCacheObjects: LikeConstants.maxImageCacheItems,
-          // JsonCacheInfoRepository uses sqflite, which has no web support.
-          // On web, images still load but are not persisted across sessions.
-          repo: kIsWeb
-              ? NonStoringObjectProvider()
-              : JsonCacheInfoRepository(databaseName: key),
+          // Avoid the sqflite-backed repository. It is not available on every
+          // dart:io platform (notably Windows and Linux). CacheManager still
+          // stores image files on disk; metadata is kept non-persistently.
+          repo: NonStoringObjectProvider(),
           fileService: HttpFileService(),
         ),
       );
@@ -108,11 +107,15 @@ class AppCacheManager extends CacheManager {
 
         final totalSizeMB = totalSizeBytes / (1024 * 1024);
         if (totalSizeMB > limitMax) {
-          files.sort((a, b) {
-            final aTime = a.lastModifiedSync();
-            final bTime = b.lastModifiedSync();
-            return aTime.compareTo(bTime);
-          });
+          final fileTimes = <io.File, DateTime>{};
+          for (final file in files) {
+            try {
+              fileTimes[file] = await file.lastModified();
+            } catch (_) {
+              fileTimes[file] = DateTime.fromMillisecondsSinceEpoch(0);
+            }
+          }
+          files.sort((a, b) => fileTimes[a]!.compareTo(fileTimes[b]!));
 
           final bytesToDelete = ((totalSizeMB - limitMin) * 1024 * 1024)
               .toInt();

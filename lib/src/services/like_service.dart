@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:like/src/core/like_session_scope.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive/hive.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:like/src/client/like_client.dart';
@@ -11,6 +11,7 @@ import 'package:like/src/services/like_connectivity_manager.dart';
 import 'package:like/src/services/like_offline_sync_manager.dart';
 import 'package:like/src/services/like_logger.dart';
 import 'package:like/src/services/like_utils.dart';
+import 'package:like/src/services/internal/like_hive.dart';
 import 'package:like/src/services/app_cache_manager.dart';
 import 'package:like/src/debug/like_suggestions.dart';
 
@@ -112,7 +113,6 @@ class LikeService {
     // 0. Apply config settings to LikeConstants and init logger/error handling
     LikeConstants.apply(config);
     await LikeLogger.init();
-    LikeLogger.initGlobalErrorHandling();
 
     // 1. Core Storage
     await _configureStorage(config, logDebug);
@@ -168,7 +168,7 @@ class LikeService {
       final projectNamespace = LikeConstants.projectName
           .toLowerCase()
           .replaceAll(RegExp(r'[^a-z0-9_]'), '_');
-      await Hive.initFlutter(projectNamespace).timeout(config.initTimeout);
+      await initLikeHive(projectNamespace).timeout(config.initTimeout);
       logDebug('DEBUG: Hive.initFlutter completed');
 
       logDebug('DEBUG: Opening Hive boxes starting');

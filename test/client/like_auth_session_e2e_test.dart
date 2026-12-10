@@ -100,8 +100,9 @@ void main() {
         );
 
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              <ConnectivityResult>[ConnectivityResult.wifi],
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
           internetCheck: (_, _) async => true,
           serverCheck: (_, _, _) async => true,
         );
@@ -133,7 +134,11 @@ void main() {
         // Fire 3 concurrent withAuth requests -> only 1 refreshToken() call, all 3 succeed!
         activeValidToken = 'tok_2';
         final concurrent = await Future.wait([
-          client.get('/profile', withAuth: true, ars: const LikeARS(sessionStale: true)),
+          client.get(
+            '/profile',
+            withAuth: true,
+            ars: const LikeARS(sessionStale: true),
+          ),
           client.get('/feed', withAuth: true),
           client.post(
             '/messages',
@@ -145,7 +150,9 @@ void main() {
         expect(
           concurrent.every((r) => r.isSuccess),
           isTrue,
-          reason: concurrent.map((r) => '${r.isSuccess}:${r.error}').join(' | '),
+          reason: concurrent
+              .map((r) => '${r.isSuccess}:${r.error}')
+              .join(' | '),
         );
         expect(refreshCount, 1);
         expect(logoutCount, 0);
@@ -211,8 +218,9 @@ void main() {
         );
 
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              <ConnectivityResult>[ConnectivityResult.wifi],
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
           internetCheck: (_, _) async => true,
           serverCheck: (_, _, _) async => true,
         );

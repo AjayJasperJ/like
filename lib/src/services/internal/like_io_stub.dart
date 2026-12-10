@@ -84,6 +84,8 @@ class File extends FileSystemEntity {
   Future<bool> exists() async => false;
   Future<File> create({bool recursive = false}) async => this;
   Future<void> setLastModified(DateTime time) async {}
+  Future<DateTime> lastModified() async =>
+      DateTime.fromMillisecondsSinceEpoch(0);
   Future<int> length() async => 0;
   int lengthSync() => 0;
   DateTime lastModifiedSync() => DateTime.fromMillisecondsSinceEpoch(0);

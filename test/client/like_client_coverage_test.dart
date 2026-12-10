@@ -135,67 +135,64 @@ void main() {
         LikeClient.reset();
       });
 
-      test(
-        'LikeClient put, patch, delete, multipart, namedBaseUrl',
-        () async {
-          LikeConnectivityManager().debugConfigure(
-            interfaceCheck: () async => <ConnectivityResult>[
-              ConnectivityResult.wifi,
-            ],
-            internetCheck: (_, _) async => true,
-            serverCheck: (_, _, _) async => true,
-          );
-          LikeConstants.apply(
-            LikeConfig(
-              projectName: 'test',
-              baseUrl: 'https://api.example.test',
-              extraBaseUrls: {'alt': 'https://alt.example.test'},
-              connectTimeout: const Duration(seconds: 5),
-              receiveTimeout: const Duration(seconds: 5),
-              sendTimeout: const Duration(seconds: 5),
+      test('LikeClient put, patch, delete, multipart, namedBaseUrl', () async {
+        LikeConnectivityManager().debugConfigure(
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
+          internetCheck: (_, _) async => true,
+          serverCheck: (_, _, _) async => true,
+        );
+        LikeConstants.apply(
+          LikeConfig(
+            projectName: 'test',
+            baseUrl: 'https://api.example.test',
+            extraBaseUrls: {'alt': 'https://alt.example.test'},
+            connectTimeout: const Duration(seconds: 5),
+            receiveTimeout: const Duration(seconds: 5),
+            sendTimeout: const Duration(seconds: 5),
+          ),
+        );
+        final (client, _) = createMockScopedClient(
+          handler: (options, _, _) => MockHttpClientAdapter.jsonResponse({
+            'ok': true,
+            'method': options.method,
+            'baseUrl': options.baseUrl,
+          }),
+        );
+        addTearDown(client.dispose);
+
+        final putRes = await client.put('/items/1', body: {'a': 1});
+        expect(putRes.isSuccess, true);
+
+        final patchRes = await client.patch(
+          '/items/1',
+          body: {'a': 2},
+          requestConfig: const LikeRequestConfig(namedBaseUrl: 'alt'),
+        );
+        expect(patchRes.isSuccess, true);
+
+        final delRes = await client.delete(
+          '/items/1',
+          requestConfig: const LikeRequestConfig(
+            baseUrl: 'https://override.example.test',
+          ),
+        );
+        expect(delRes.isSuccess, true);
+
+        final multiRes = await client.multipart(
+          '/upload',
+          fields: {'name': 'doc'},
+          files: [
+            MultipartBytesFile(
+              field: 'file',
+              filename: 'a.txt',
+              bytes: utf8.encode('hello'),
             ),
-          );
-          final (client, _) = createMockScopedClient(
-            handler: (options, _, _) => MockHttpClientAdapter.jsonResponse({
-              'ok': true,
-              'method': options.method,
-              'baseUrl': options.baseUrl,
-            }),
-          );
-          addTearDown(client.dispose);
-
-          final putRes = await client.put('/items/1', body: {'a': 1});
-          expect(putRes.isSuccess, true);
-
-          final patchRes = await client.patch(
-            '/items/1',
-            body: {'a': 2},
-            requestConfig: const LikeRequestConfig(namedBaseUrl: 'alt'),
-          );
-          expect(patchRes.isSuccess, true);
-
-          final delRes = await client.delete(
-            '/items/1',
-            requestConfig: const LikeRequestConfig(
-              baseUrl: 'https://override.example.test',
-            ),
-          );
-          expect(delRes.isSuccess, true);
-
-          final multiRes = await client.multipart(
-            '/upload',
-            fields: {'name': 'doc'},
-            files: [
-              MultipartBytesFile(
-                field: 'file',
-                filename: 'a.txt',
-                bytes: utf8.encode('hello'),
-              ),
-            ],
-          );
-          expect(multiRes.isSuccess, true);
-        },
-      );
+          ],
+        );
+        expect(multiRes.isSuccess, true);
+      });
 
       test(
         'LikeHelpers, LikeMapper, LikeRequestRegistry, LikeWebSocketClient disconnect-by-server & connectionStatus',

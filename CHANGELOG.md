@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.3-beta.2] - 2026-12-10
+
+### Changed
+- **Global error handling**: Removed package-level overrides of `FlutterError.onError` and `PlatformDispatcher.onError`; consuming applications retain control of Flutter and crash reporting.
+- **Cross-platform image caching**: Replaced the SQLite-backed cache metadata repository with a platform-neutral cache provider for better Windows/Linux compatibility while retaining native disk image caching.
+
+### Fixed
+- **Cache pruning**: Replaced synchronous file timestamp access with asynchronous filesystem operations to avoid blocking the isolate during image-cache maintenance.
+
+## [2.7.3-beta.1] - 2026-12-09
+
+### Fixed
+- **WASM compatibility**: Isolated `hive_flutter` and filesystem initialization to IO platforms so the public Web/WASM import graph no longer reaches `dart:io` through `path_provider`.
+
 ## [2.7.2] - 2026-12-07
 
 ### Added

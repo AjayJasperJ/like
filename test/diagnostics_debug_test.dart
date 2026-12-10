@@ -96,10 +96,7 @@ void main() {
           (sanitized['nested'] as Map<String, dynamic>)['refresh_token'],
           LikeRedaction.masked,
         );
-        expect(
-          (sanitized['nested'] as Map<String, dynamic>)['safe'],
-          'ok',
-        );
+        expect((sanitized['nested'] as Map<String, dynamic>)['safe'], 'ok');
 
         final withTokens =
             LikeRedaction.sanitize(<String, dynamic>{

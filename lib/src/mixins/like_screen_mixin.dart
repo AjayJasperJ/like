@@ -386,7 +386,9 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
     if (_isVisible == visible) return;
     _isVisible = visible;
     scheduleMicrotask(() {
-      if (!mounted || _isVisible != visible || _lastDispatchedVisible == visible) {
+      if (!mounted ||
+          _isVisible != visible ||
+          _lastDispatchedVisible == visible) {
         return;
       }
       if (visible && _pendingRestoration != null) {
@@ -445,10 +447,7 @@ mixin LikeScreenMixin<T extends StatefulWidget> on State<T>
         _guardedRecover(() => onConnectivityRestored(transition)),
         _guardedRecover(onRecover),
         _guardedRecover(() => onVisibleRestored(true)),
-        _runWithArs(
-          const LikeARS(checkAvailability: true),
-          onAutoReconnect,
-        ),
+        _runWithArs(const LikeARS(checkAvailability: true), onAutoReconnect),
       ]).whenComplete(() {
         _isRecovering = false;
       }),

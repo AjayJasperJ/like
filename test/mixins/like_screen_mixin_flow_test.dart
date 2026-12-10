@@ -175,10 +175,9 @@ void main() {
 
       var online = true;
       LikeConnectivityManager().debugConfigure(
-        interfaceCheck: () async =>
-            online
-                ? <ConnectivityResult>[ConnectivityResult.wifi]
-                : <ConnectivityResult>[ConnectivityResult.none],
+        interfaceCheck: () async => online
+            ? <ConnectivityResult>[ConnectivityResult.wifi]
+            : <ConnectivityResult>[ConnectivityResult.none],
         internetCheck: (_, _) async => online,
         serverCheck: (_, _, _) async => online,
       );
@@ -217,7 +216,9 @@ void main() {
       // Phase 2: Screen goes offscreen (push route 2) then returns to visibility (pop)
       phase = '2_visibility_return';
       navKey.currentState!.push(
-        MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('r2'))),
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('r2')),
+        ),
       );
       await tester.pumpAndSettle();
       navKey.currentState!.pop();
@@ -267,7 +268,9 @@ void main() {
       // Phase 4: Network flicker while screen is HIDDEN, then return to visibility
       phase = '4_flicker_hidden_then_return';
       navKey.currentState!.push(
-        MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('r3'))),
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('r3')),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -311,15 +314,17 @@ void main() {
       expect(launchCalls.single.success, isTrue);
 
       // Phase 2: Visibility return
-      final visCalls =
-          records.where((r) => r.phase == '2_visibility_return').toList();
+      final visCalls = records
+          .where((r) => r.phase == '2_visibility_return')
+          .toList();
       expect(visCalls.length, 1);
       expect(visCalls.single.hook, 'onVisibilityChanged(true)');
       expect(visCalls.single.success, isTrue);
 
       // Phase 3: Network flickers while visible
-      final flickerCalls =
-          records.where((r) => r.phase == '3_flicker_visible').toList();
+      final flickerCalls = records
+          .where((r) => r.phase == '3_flicker_visible')
+          .toList();
       final flickerCancelled = flickerCalls
           .where((r) => r.errorType == LikeApiErrorType.cancelled)
           .length;

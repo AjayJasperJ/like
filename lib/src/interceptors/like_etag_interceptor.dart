@@ -62,9 +62,7 @@ class LikeEtagInterceptor extends Interceptor {
     final response = err.response;
     if (response != null &&
         response.statusCode == 304 &&
-        LikeSessionIdentity.isCacheableReadMethod(
-          err.requestOptions.method,
-        )) {
+        LikeSessionIdentity.isCacheableReadMethod(err.requestOptions.method)) {
       final key = LikeSessionIdentity.forRequest(err.requestOptions);
 
       final cached = await LikeService.fetchResponseFromCache(

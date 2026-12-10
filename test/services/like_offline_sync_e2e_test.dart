@@ -67,10 +67,9 @@ void main() {
 
         var online = false;
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              online
-                  ? <ConnectivityResult>[ConnectivityResult.wifi]
-                  : <ConnectivityResult>[ConnectivityResult.none],
+          interfaceCheck: () async => online
+              ? <ConnectivityResult>[ConnectivityResult.wifi]
+              : <ConnectivityResult>[ConnectivityResult.none],
           internetCheck: (_, _) async => online,
           serverCheck: (_, _, _) async => online,
         );
@@ -114,10 +113,10 @@ void main() {
         expect(receivedPosts.single['method'], 'POST');
         expect(receivedPosts.single['path'], '/chat/messages');
         expect(receivedPosts.single['idempotencyKey'], isNotEmpty);
-        expect(
-          receivedPosts.single['body'],
-          <String, dynamic>{'roomId': 'r1', 'text': 'hello offline'},
-        );
+        expect(receivedPosts.single['body'], <String, dynamic>{
+          'roomId': 'r1',
+          'text': 'hello offline',
+        });
         expect(LikeService.boxOfflineQueue.isEmpty, isTrue);
       },
     );
@@ -142,10 +141,9 @@ void main() {
 
         var online = false;
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              online
-                  ? <ConnectivityResult>[ConnectivityResult.wifi]
-                  : <ConnectivityResult>[ConnectivityResult.none],
+          interfaceCheck: () async => online
+              ? <ConnectivityResult>[ConnectivityResult.wifi]
+              : <ConnectivityResult>[ConnectivityResult.none],
           internetCheck: (_, _) async => online,
           serverCheck: (_, _, _) async => online,
         );
@@ -232,10 +230,9 @@ void main() {
         // Session 1: offline, send message -> persisted to Hive on disk.
         var online = false;
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              online
-                  ? <ConnectivityResult>[ConnectivityResult.wifi]
-                  : <ConnectivityResult>[ConnectivityResult.none],
+          interfaceCheck: () async => online
+              ? <ConnectivityResult>[ConnectivityResult.wifi]
+              : <ConnectivityResult>[ConnectivityResult.none],
           internetCheck: (_, _) async => online,
           serverCheck: (_, _, _) async => online,
         );
@@ -259,8 +256,9 @@ void main() {
         // Session 2: app restarts while online.
         online = true;
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              <ConnectivityResult>[ConnectivityResult.wifi],
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
           internetCheck: (_, _) async => true,
           serverCheck: (_, _, _) async => true,
         );
@@ -275,10 +273,10 @@ void main() {
         expect(receivedPosts.single['method'], 'POST');
         expect(receivedPosts.single['path'], '/chat/messages');
         expect(receivedPosts.single['idempotencyKey'], isNotEmpty);
-        expect(
-          receivedPosts.single['body'],
-          <String, dynamic>{'roomId': 'r1', 'text': 'survives restart'},
-        );
+        expect(receivedPosts.single['body'], <String, dynamic>{
+          'roomId': 'r1',
+          'text': 'survives restart',
+        });
         expect(LikeService.boxOfflineQueue.isEmpty, isTrue);
       },
     );

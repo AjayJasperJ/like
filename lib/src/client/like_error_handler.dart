@@ -193,10 +193,7 @@ class LikeErrorHandler {
       'Bad Request – The server could not understand your request.',
       LikeApiErrorType.badRequest,
     ),
-    401: (
-      'Unauthorized – Please log in again.',
-      LikeApiErrorType.unauthorized,
-    ),
+    401: ('Unauthorized – Please log in again.', LikeApiErrorType.unauthorized),
     402: (
       'Payment Required – Access to this resource requires payment.',
       LikeApiErrorType.forbidden,

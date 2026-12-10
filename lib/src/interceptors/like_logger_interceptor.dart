@@ -49,7 +49,8 @@ class LikeLoggerInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) async {
-    if (kReleaseMode || response.requestOptions.extra['disableLogger'] == true) {
+    if (kReleaseMode ||
+        response.requestOptions.extra['disableLogger'] == true) {
       return handler.next(response);
     }
     final requestId = response.requestOptions.extra['requestId'] as String?;

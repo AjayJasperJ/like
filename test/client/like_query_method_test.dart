@@ -35,8 +35,9 @@ void main() {
           server.forEach((HttpRequest request) async {
             hits++;
             final bodyText = await utf8.decoder.bind(request).join();
-            final parsedBody =
-                bodyText.isEmpty ? null : jsonDecode(bodyText) as Map<String, dynamic>;
+            final parsedBody = bodyText.isEmpty
+                ? null
+                : jsonDecode(bodyText) as Map<String, dynamic>;
             final ifNoneMatch = request.headers.value('if-none-match');
             requests.add(<String, dynamic>{
               'method': request.method,
@@ -81,8 +82,9 @@ void main() {
         addTearDown(() => HttpOverrides.global = prevOverrides);
 
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              <ConnectivityResult>[ConnectivityResult.wifi],
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
           internetCheck: (_, _) async => true,
           serverCheck: (_, _, _) async => true,
         );
@@ -205,8 +207,9 @@ void main() {
         addTearDown(() => HttpOverrides.global = prevOverrides);
 
         LikeConnectivityManager().debugConfigure(
-          interfaceCheck: () async =>
-              <ConnectivityResult>[ConnectivityResult.wifi],
+          interfaceCheck: () async => <ConnectivityResult>[
+            ConnectivityResult.wifi,
+          ],
           internetCheck: (_, _) async => true,
           serverCheck: (_, _, _) async => true,
         );

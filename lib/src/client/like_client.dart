@@ -722,11 +722,13 @@ class LikeClient implements LikeHttpClient {
     final interceptors = _dio.interceptors;
     if (_cachedInterceptorCount != interceptors.length) {
       _cachedInterceptorCount = interceptors.length;
-      _cachedOfflineQueue =
-          interceptors.whereType<LikeOfflineSyncInterceptor>().firstOrNull;
+      _cachedOfflineQueue = interceptors
+          .whereType<LikeOfflineSyncInterceptor>()
+          .firstOrNull;
     }
     return _cachedOfflineQueue;
   }
+
   List<LikeOfflineTask> get offlineTasks => offlineQueue?.tasks ?? const [];
 
   /// Clears the in-memory session registry and L1 cache.
