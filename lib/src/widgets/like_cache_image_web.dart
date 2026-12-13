@@ -1,5 +1,9 @@
+import 'dart:ui_web' as ui_web;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:like/src/services/app_cache_manager.dart';
+import 'package:web/web.dart' as web;
 
 /// # LikeCacheImage
 ///
@@ -44,6 +48,19 @@ class LikeCacheImage extends StatelessWidget {
 
   @visibleForTesting
   static bool? debugIsWebOverride;
+
+  static final Set<String> _registeredViewTypes = <String>{};
+
+  static String _toCssObjectFit(BoxFit? fit) => switch (fit) {
+        BoxFit.cover => 'cover',
+        BoxFit.contain => 'contain',
+        BoxFit.fill => 'fill',
+        BoxFit.fitWidth => 'scale-down',
+        BoxFit.fitHeight => 'scale-down',
+        BoxFit.none => 'none',
+        BoxFit.scaleDown => 'scale-down',
+        null => 'contain',
+      };
 
   const LikeCacheImage({
     super.key,
@@ -188,6 +205,37 @@ class LikeCacheImage extends StatelessWidget {
       memCacheWidth: memCacheWidth,
       memCacheHeight: memCacheHeight,
     );
+
+    if (imageBuilder == null && httpHeaders == null) {
+      final fitName = fit?.name ?? 'contain';
+      final altText = semanticLabel ?? 'Image';
+      final viewType =
+          'like-html-img-${Object.hash(imageUrl, fitName, altText)}';
+      if (_registeredViewTypes.add(viewType)) {
+        ui_web.platformViewRegistry.registerViewFactory(viewType, (int _) {
+          final img = web.HTMLImageElement()
+            ..src = imageUrl
+            ..alt = altText
+            ..loading = 'lazy'
+            ..decoding = 'async'
+            ..style.width = '100%'
+            ..style.height = '100%'
+            ..style.objectFit = _toCssObjectFit(fit)
+            ..style.display = 'block';
+          if (kIsWasm) {
+            img.crossOrigin = 'anonymous';
+          }
+          return img;
+        });
+      }
+      return _applyBorderRadius(
+        SizedBox(
+          width: width,
+          height: height,
+          child: HtmlElementView(viewType: viewType),
+        ),
+      );
+    }
 
     if (imageBuilder != null) {
       final provider = ResizeImage.resizeIfNeeded(

@@ -158,7 +158,7 @@ class LikeService {
     LikeConfig config,
     void Function(String) logDebug,
   ) async {
-    if (!config.cacheEnabled) {
+    if (!config.cacheEnabled || kIsWasm) {
       _storageAvailable = false;
       _storageStatus = LikeStorageStatus.disabled;
       _storageError = null;

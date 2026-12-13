@@ -15,10 +15,7 @@ class DirectHttpApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'LIKE Direct HTTP',
-      home: DirectHttpPage(),
-    );
+    return const MaterialApp(title: 'LIKE Direct HTTP', home: DirectHttpPage());
   }
 }
 
@@ -60,10 +57,7 @@ class _DirectHttpPageState extends State<DirectHttpPage> {
   // 5. Simple QUERY request (with query parameters)
   Future<void> _queryProducts() async {
     await _performRequest(
-      () => http.query(
-        '/products/search',
-        query: const {'q': 'phone'},
-      ),
+      () => http.query('/products/search', query: const {'q': 'phone'}),
     );
   }
 
@@ -146,9 +140,7 @@ class _DirectHttpPageState extends State<DirectHttpPage> {
             const SizedBox(height: 16),
             if (_isLoading) const LinearProgressIndicator(),
             const SizedBox(height: 12),
-            Expanded(
-              child: SingleChildScrollView(child: Text(_resultText)),
-            ),
+            Expanded(child: SingleChildScrollView(child: Text(_resultText))),
           ],
         ),
       ),

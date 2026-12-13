@@ -9,7 +9,7 @@ Thank you for contributing to the **Link Intelligent Kernel Engine (LIKE)**. To 
 ## 🏗️ Design Philosophy
 
 1. **Strict 4-Tier Separation**:
-   * **UI Layer**: Presentation only (`LikeBuilder`, `LikeSliverBuilder`, `LikeInfiniteScroll`, `LikeWhen`).
+   * **UI Layer**: Presentation only (`LikeBuilder`, `LikeSliverBuilder`, `LikeInfiniteScroll`).
    * **State Layer**: State holding and asynchronous orchestration (`ChangeNotifier` + `LikeChangeNotifier`, Riverpod, BLoC/Cubit, or `LikeQuery` / `LikePagedQuery`).
    * **Repository Layer**: Business mapping, query building, and thin forwarding.
    * **Service / Client Layer**: Network client orchestration (`LikeHttpClient` / `LikeClient`, interceptors, caching).
@@ -33,7 +33,7 @@ Thank you for contributing to the **Link Intelligent Kernel Engine (LIKE)**. To 
       _service.getUser(id, ct).mapAsync(User.fromJson);
   ```
 * **State Owner**: Uses `ChangeNotifier with LikeChangeNotifier` (or Riverpod / Cubit) to manage `LikeStateResponse<T>` / `LikePaginatedResponse<T>` snapshots.
-* **UI**: Observes state using `LikeBuilder<T>`, `LikeSliverBuilder<T>`, `LikeInfiniteScroll`, or `LikeWhen<T>`.
+* **UI**: Observes state using `LikeBuilder<T>`, `LikeSliverBuilder<T>`, or `LikeInfiniteScroll`.
 
 ### 2. The Gold Standard Notifier (`LikeChangeNotifier`)
 
@@ -65,7 +65,6 @@ Always leverage LIKE's widget suite:
 * `LikeBuilder<T>`: Renders `LikeStateResponse<T>` snapshots via an `observe:` closure.
 * `LikeSliverBuilder<T>`: Sliver equivalent for `CustomScrollView`.
 * `LikeInfiniteScroll`: Lightweight scroll-threshold trigger for `LikePagedQuery` and `LikePaginatedResponse`.
-* `LikeWhen<T>`: Pattern-matching shorthand on `LikeStateResponse<T>`.
 
 ---
 

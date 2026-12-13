@@ -38,7 +38,7 @@ JavaScript requires a WebView or browser engine.
 
 ## Latest updates
 
-The **2.7.0** release includes:
+The **2.7.3** release includes:
 
 - **Hardened TLS & Security**: Leaf-certificate SHA-256 pinning (with SAN/hostname verification, expiration checks, and comma-separated rotation pins via `sslCertSha256`) and `LikeClient.multipart()` tag invalidation.
 - **High-Throughput $O(1)$ Client Core**: $O(1)$ HTTP status error lookup, pre-parsed SSL pin reuse, cached `origin` and `offlineQueue` accessors, early L1/L2 cache bypass before header/timeout setup, and precompiled `LikeRedaction` patterns.
@@ -74,7 +74,7 @@ and the independent `Like.showSlowInternetToasts` toggle.
 
 ## Installation
 
-`like` **2.7.0** requires **Flutter 3.44.0 / Dart 3.12 or newer**.
+`like` **2.7.3** requires **Flutter 3.44.0 / Dart 3.12 or newer**.
 
 For the latest published version:
 

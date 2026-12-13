@@ -126,8 +126,11 @@ class LikeLogger {
     final shouldShrink = shrinkEndpointOnly ?? LikeConstants.compactApiLogs;
     final finalStatus = statusText ?? (success ? 'SUCCESS' : 'FAILED');
 
+    final methodPrefix = (method != null && method.isNotEmpty)
+        ? '${method.toUpperCase()} '
+        : '';
     final message = shouldShrink
-        ? '$endpoint ${statusCode != null ? '[$statusCode] ' : ''}: $finalStatus'
+        ? '$methodPrefix$endpoint ${statusCode != null ? '[$statusCode] ' : ''}: $finalStatus'
         : '$endpoint | $finalStatus';
 
     await log(

@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.3] - 2026-12-13
+
+### Added
+- **Native Browser Web Image Loading (`LikeCacheImage`)**: On Flutter Web, `LikeCacheImage` now renders native `HTMLImageElement` (`<img>`) via `package:web`, `dart:ui_web`, and `HtmlElementView` with `loading="lazy"`, `decoding="async"`, CSS `object-fit`, and `crossOrigin="anonymous"` under WASM/COEP so the browser handles fetching, decoding, and `disk-cache` natively.
+- **Lightweight HTTP Entry Point (`package:like/like_http.dart`)**: Added `LikeHttpLiteClient` and top-level `get`, `query`, `post`, `put`, `patch`, `delete`, `multipart`, `setLikeHttpClient`, and `resetLikeHttpClient` helpers with compile-time isolation from Hive and `LikeService`.
+- **Direct HTTP Example & Docs**: Added `examples/direct_http_app` and updated `README.md` and `site/content/http.md`.
+
+### Changed
+- **Zero-warning cross-platform connectivity & image caching**: Replaced `connectivity_plus`, `flutter_cache_manager`, and `cached_network_image` with pure-Dart `dart:io` + `path_provider` implementations, achieving 20/20 platform support across Android, iOS, macOS, Linux, Windows, and Web, plus full WASM compatibility.
+- **Conditional Interceptor Registration**: `LikeClientFactory` skips instantiating disabled optional interceptors.
+- **WASM Storage Guard**: `LikeService` skips Hive IndexedDB initialization when `kIsWasm` is `true`, cleanly entering network-only mode with L1 RAM and browser HTTP caching.
+- **Logger Initialization & Compact API Logs**: Separated general logging (`enableLogging`) from file logging (`disableFileLogging`) in `LikeService`, and included the HTTP method in `compactApiLogs` output.
+
 ## [2.7.3-beta.4] - 2026-12-13
 
 ### Changed

@@ -265,7 +265,10 @@ void main() {
               .widgetList<LikeCacheImage>(find.byType(LikeCacheImage))
               .toList();
           final cached = allCached[0];
-          expect(allCached[2].imageUrl, 'https://cdn.example.com/p.png?token=abc&sig=123');
+          expect(
+            allCached[2].imageUrl,
+            'https://cdn.example.com/p.png?token=abc&sig=123',
+          );
           expect(cached.cacheKey, 'custom-avatar-key');
           expect(cached.width, 48);
           expect(cached.height, 60);
