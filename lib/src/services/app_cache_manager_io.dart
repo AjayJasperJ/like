@@ -1,197 +1,146 @@
-import 'dart:io' as io;
+import 'dart:convert';
+import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:like/src/core/like_constants.dart';
-import 'package:like/src/services/internal/like_paths_stub.dart'
-    if (dart.library.io) 'internal/like_paths_io.dart'
-    as like_paths;
-import 'package:like/src/services/like_logger.dart';
+import 'package:like/src/services/app_cache_utils.dart';
+import 'package:path_provider/path_provider.dart';
 
-export 'package:like/src/services/app_cache_utils.dart';
+/// Persistent image cache manager backed by `dart:io` and `path_provider`.
+/// Works on Android, iOS, macOS, Linux, and Windows without `sqflite`.
+class AppCacheManager {
+  static const String key = 'like_image_cache_v1';
+  static final AppCacheManager _instance = AppCacheManager._internal();
 
-/// Persistent image cache manager backed by `flutter_cache_manager`.
-class AppCacheManager extends CacheManager {
-  /// Version 2 stores ordinary image files. The namespace change prevents
-  /// metadata from the former on-disk format from being read as image bytes;
-  /// those entries are left for normal temporary-file cleanup.
-  static String get key =>
-      '${LikeConstants.projectName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_')}_universalImageCache_v2';
+  factory AppCacheManager() => _instance;
+  static AppCacheManager get instance => _instance;
 
-  static AppCacheManager? _instance;
+  AppCacheManager._internal();
 
-  /// Resets the cached singleton instance for testing.
-  @visibleForTesting
-  static void reset() => _instance = null;
+  Directory? _cacheDir;
 
-  /// Returns the shared [AppCacheManager] singleton instance.
-  factory AppCacheManager() {
-    return _instance ??= AppCacheManager._internal();
+  Future<Directory> _getCacheDir() async {
+    if (_cacheDir != null && await _cacheDir!.exists()) {
+      return _cacheDir!;
+    }
+    Directory base;
+    try {
+      base = await getTemporaryDirectory();
+    } catch (_) {
+      base = Directory.systemTemp;
+    }
+    final dir = Directory('${base.path}/$key');
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    _cacheDir = dir;
+    return dir;
   }
 
-  AppCacheManager._internal()
-    : super(
-        Config(
-          key,
-          stalePeriod: Duration(days: LikeConstants.imageStalePeriod),
-          maxNrOfCacheObjects: LikeConstants.maxImageCacheItems,
-          // Avoid the sqflite-backed repository. It is not available on every
-          // dart:io platform (notably Windows and Linux). CacheManager still
-          // stores image files on disk; metadata is kept non-persistently.
-          repo: NonStoringObjectProvider(),
-          fileService: HttpFileService(),
-        ),
-      );
+  String _fileNameForKey(String cacheKey) {
+    final digest = sha256.convert(utf8.encode(cacheKey)).toString();
+    return '$digest.bin';
+  }
 
-  @override
-  Stream<FileResponse> getFileStream(
+  /// Downloads or returns a cached [File] for [url].
+  Future<File> getSingleFile(
     String url, {
     String? key,
     Map<String, String>? headers,
-    bool withProgress = false,
-  }) {
-    final stream = super.getFileStream(
-      url,
-      key: key,
-      headers: headers,
-      withProgress: withProgress,
-    );
-
-    if (kIsWeb) {
-      return stream;
+  }) async {
+    final effectiveKey = key ?? AppCacheUtils.normalizeUrl(url);
+    final dir = await _getCacheDir();
+    final file = File('${dir.path}/${_fileNameForKey(effectiveKey)}');
+    if (await file.exists() && await file.length() > 0) {
+      return file;
     }
-
-    return stream.asyncMap((response) async {
-      if (response is FileInfo) {
-        await _updateAccessTime(response.file.path);
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      headers?.forEach((k, v) => request.headers.set(k, v));
+      final response = await request.close();
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw HttpException(
+          'HTTP ${response.statusCode} while fetching $url',
+          uri: Uri.parse(url),
+        );
       }
-      return response;
-    });
+      final bytes = await consolidateHttpClientResponseBytes(response);
+      await file.writeAsBytes(bytes, flush: true);
+      return file;
+    } finally {
+      client.close(force: true);
+    }
   }
 
-  Future<void> _updateAccessTime(String path) async {
+  /// Removes a single cached entry by [cacheKey].
+  Future<void> removeFile(String cacheKey) async {
     try {
-      final file = io.File(path);
+      final dir = await _getCacheDir();
+      final file = File('${dir.path}/${_fileNameForKey(cacheKey)}');
       if (await file.exists()) {
-        await file.setLastModified(DateTime.now());
+        await file.delete();
       }
-    } catch (e) {
-      LikeLogger.log(
-        level: LikeLogLevel.warning,
-        category: 'cache_manager',
-        message: 'Failed to update access time for $path: $e',
-      );
+    } catch (_) {
+      // Ignore cache removal errors on restricted filesystems.
     }
   }
 
-  /// Checks the total size of the cache and performs LRU pruning if it exceeds
-  /// [maxMB]. Prunes down to [minMB] by deleting least-recently-used files.
-  Future<void> pruneCacheIfExceedsSize({double? maxMB, double? minMB}) async {
-    if (kIsWeb) return;
-    final limitMax = maxMB ?? LikeConstants.maxImageCacheMB;
-    final limitMin = minMB ?? LikeConstants.minImageCacheMB;
-
+  /// Empties all cached image files.
+  Future<void> emptyCache() async {
     try {
-      final cachePath = await like_paths.getTempDirPath();
-      if (cachePath == null) return;
-      final directory = io.Directory('$cachePath/$key');
-
-      if (await directory.exists()) {
-        final entities = await directory.list().toList();
-        final files = entities.whereType<io.File>().toList();
-
-        int totalSizeBytes = 0;
-        for (final file in files) {
-          totalSizeBytes += await file.length();
-        }
-
-        final totalSizeMB = totalSizeBytes / (1024 * 1024);
-        if (totalSizeMB > limitMax) {
-          final fileTimes = <io.File, DateTime>{};
-          for (final file in files) {
-            try {
-              fileTimes[file] = await file.lastModified();
-            } catch (_) {
-              fileTimes[file] = DateTime.fromMillisecondsSinceEpoch(0);
-            }
-          }
-          files.sort((a, b) => fileTimes[a]!.compareTo(fileTimes[b]!));
-
-          final bytesToDelete = ((totalSizeMB - limitMin) * 1024 * 1024)
-              .toInt();
-          var deletedBytes = 0;
-
-          for (final file in files) {
-            if (deletedBytes >= bytesToDelete) break;
-            final length = await file.length();
-            try {
-              await file.delete();
-              deletedBytes += length;
-            } catch (e) {
-              LikeLogger.log(
-                level: LikeLogLevel.error,
-                category: 'cache_manager',
-                message:
-                    'Failed to delete file during pruning ${file.path}: $e',
-              );
-            }
-          }
-        }
+      final dir = await _getCacheDir();
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+        await dir.create(recursive: true);
       }
-    } catch (e) {
-      LikeLogger.log(
-        level: LikeLogLevel.error,
-        category: 'cache_manager',
-        message: 'Error during cache pruning: $e',
-      );
+    } catch (_) {
+      // Ignore cache clear errors on restricted filesystems.
     }
   }
 
-  /// Clears the cache manager metadata and all ordinary cached image files.
-  Future<void> clearAll() async {
+  /// Prunes the disk cache if it exceeds [maxMB] down to [minMB].
+  Future<void> pruneCacheIfExceedsSize({
+    double maxMB = 50,
+    double minMB = 25,
+  }) async {
     try {
-      await emptyCache();
-    } catch (e) {
-      LikeLogger.log(
-        level: LikeLogLevel.error,
-        category: 'cache_manager',
-        message: 'Failed to empty flutter_cache_manager cache: $e',
-      );
-    }
-    if (kIsWeb) return;
-
-    // Remove remaining cache binaries while preserving cache-manager metadata.
-    try {
-      final cachePath = await like_paths.getTempDirPath();
-      if (cachePath == null) return;
-      final directory = io.Directory('$cachePath/$key');
-      if (await directory.exists()) {
-        final entities = await directory.list(recursive: true).toList();
-        for (final entity in entities) {
-          if (entity is io.File) {
-            final path = entity.path.toLowerCase();
-            if (!path.endsWith('.json') &&
-                !path.endsWith('.db') &&
-                !path.endsWith('.sqlite')) {
-              try {
-                await entity.delete();
-              } catch (e) {
-                LikeLogger.log(
-                  level: LikeLogLevel.warning,
-                  category: 'cache_manager',
-                  message: 'Could not delete remaining file ${entity.path}: $e',
-                );
-              }
-            }
-          }
-        }
+      final dir = await _getCacheDir();
+      if (!await dir.exists()) return;
+      final files = dir.listSync().whereType<File>().toList();
+      var totalBytes = 0;
+      for (final f in files) {
+        totalBytes += f.lengthSync();
       }
-    } catch (e) {
-      LikeLogger.log(
-        level: LikeLogLevel.error,
-        category: 'cache_manager',
-        message: 'Error during deep cleanup in clearAll: $e',
+      final maxBytes = (maxMB * 1024 * 1024).round();
+      final minBytes = (minMB * 1024 * 1024).round();
+      if (totalBytes <= maxBytes) return;
+      files.sort(
+        (a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()),
       );
+      for (final f in files) {
+        if (totalBytes <= minBytes) break;
+        final len = f.lengthSync();
+        await f.delete();
+        totalBytes -= len;
+      }
+    } catch (_) {
+      // Ignore pruning errors on restricted filesystems.
     }
   }
+
+  /// Resets cached directory handle (used in tests).
+  static void reset() {
+    _instance._cacheDir = null;
+  }
+
+  /// Alias for [emptyCache].
+  Future<void> clearAll() => emptyCache();
+
+  /// Alias for [emptyCache].
+  static Future<void> clear() => instance.emptyCache();
+
+  /// Alias for [removeFile].
+  static Future<void> remove(String url) =>
+      instance.removeFile(AppCacheUtils.normalizeUrl(url));
 }

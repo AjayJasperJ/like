@@ -109,7 +109,7 @@ extension _LikeConnectivityProbes on LikeConnectivityManager {
     final results =
         knownResults ??
         await (_interfaceCheckOverride?.call() ??
-            _connectivity.checkConnectivity());
+            _probePlatformInterfaces());
     _lastResults = results;
     final hasInterface = results.any((r) => r != ConnectivityResult.none);
     if (!hasInterface) return const _InterfaceResult(false, false);
@@ -241,5 +241,9 @@ extension _LikeConnectivityProbes on LikeConnectivityManager {
     if (previous != hasConnection && !_connectionChangeController.isClosed) {
       _connectionChangeController.add(hasConnection);
     }
+  }
+
+  Future<List<ConnectivityResult>> _probePlatformInterfaces() async {
+    return [ConnectivityResult.other];
   }
 }

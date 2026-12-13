@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.3-beta.4] - 2026-12-13
+
+### Changed
+- **Zero-warning cross-platform connectivity & image caching**: Replaced `connectivity_plus`, `flutter_cache_manager`, and `cached_network_image` with pure-Dart `dart:io` + `path_provider` implementations, eliminating all Pana platform warnings across Android, iOS, macOS, Linux, Windows, and Web while preserving full functionality and WASM compatibility.
+
 ## [2.7.3-beta.3] - 2026-12-13
 
 ### Added

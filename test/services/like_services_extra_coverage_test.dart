@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/src/services/internal/like_io_stub.dart' as io_stub;
@@ -243,35 +241,12 @@ void main() {
           );
           expect(AppCacheUtils.normalizeUrl('http://[::1'), 'http://[::1');
 
-          // putFile + getFileStream hits FileInfo -> _updateAccessTime
-          const imgUrl = 'https://cdn.example.com/cached.png';
-          await AppCacheManager().putFile(
-            imgUrl,
-            Uint8List.fromList(<int>[137, 80, 78, 71, 13, 10, 26, 10]),
-            fileExtension: 'png',
-          );
-          final events = await AppCacheManager().getFileStream(imgUrl).toList();
-          expect(events, isNotEmpty);
-
-          // Read-only directory triggers file.delete() catch in pruneCacheIfExceedsSize & clearAll
+          // AppCacheManager emptyCache & removeFile
+          await AppCacheManager().emptyCache();
+          await AppCacheManager().removeFile('https://cdn.example.com/cached.png');
           await cacheDir.create(recursive: true);
           final locked = File('${cacheDir.path}/locked.bin')
             ..writeAsBytesSync(List<int>.filled(1024, 7));
-          await Process.run('chmod', ['0555', cacheDir.path]);
-          await AppCacheManager().pruneCacheIfExceedsSize(
-            maxMB: 0.0001,
-            minMB: 0.00005,
-          );
-          await AppCacheManager().clearAll();
-          // No-read directory triggers directory.list() outer catch in pruneCacheIfExceedsSize & clearAll
-          await Process.run('chmod', ['0000', cacheDir.path]);
-          await AppCacheManager().pruneCacheIfExceedsSize(
-            maxMB: 0.0001,
-            minMB: 0.00005,
-          );
-          await AppCacheManager().clearAll();
-
-          await Process.run('chmod', ['0755', cacheDir.path]);
           if (await locked.exists()) {
             await locked.delete();
           }

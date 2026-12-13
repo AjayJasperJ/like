@@ -1,9 +1,17 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:like/src/services/app_cache_manager_io.dart';
+import 'package:like/src/services/app_cache_utils.dart';
+
+/// Minimal progress snapshot for [LikeCacheImage.progressIndicatorBuilder].
+class DownloadProgress {
+  final String originalUrl;
+  final int? totalSize;
+  final int downloaded;
+  const DownloadProgress(this.originalUrl, this.totalSize, this.downloaded);
+}
 
 /// # LikeCacheImage
 ///
@@ -22,7 +30,7 @@ class LikeCacheImage extends StatelessWidget {
   final String? cacheKey;
 
   /// Optional custom cache manager override. Defaults to [AppCacheManager()].
-  final BaseCacheManager? cacheManager;
+  final AppCacheManager? cacheManager;
 
   /// How the image should scale to fit its visual bounds.
   final BoxFit? fit;
@@ -176,7 +184,7 @@ class LikeCacheImage extends StatelessWidget {
     int? memCacheHeight,
     Map<String, String>? httpHeaders,
     String? cacheKey,
-    BaseCacheManager? cacheManager,
+    AppCacheManager? cacheManager,
     bool normalizeUrl = true,
     bool ignoreQueryParams = false,
     double scale = 1.0,
@@ -198,17 +206,26 @@ class LikeCacheImage extends StatelessWidget {
                 ignoreQueryParams: ignoreQueryParams,
               )
             : null);
-    final ImageProvider baseProvider =
-        (debugIsWebOverride ?? kIsWeb) && LikeConstants.supportWeb
-        ? NetworkImage(imageUrl, headers: httpHeaders, scale: scale)
-        : CachedNetworkImageProvider(
-            imageUrl,
-            cacheKey: effectiveKey,
-            cacheManager: cacheManager ?? AppCacheManager(),
-            headers: httpHeaders,
-            scale: scale,
-          );
-    final provider = ResizeImage.resizeIfNeeded(cacheW, cacheH, baseProvider);
+    if ((debugIsWebOverride ?? kIsWeb) && LikeConstants.supportWeb) {
+      final provider = ResizeImage.resizeIfNeeded(
+        cacheW,
+        cacheH,
+        NetworkImage(imageUrl, headers: httpHeaders, scale: scale),
+      );
+      await precacheImage(provider, context);
+      return;
+    }
+    final file = await (cacheManager ?? AppCacheManager()).getSingleFile(
+      imageUrl,
+      key: effectiveKey,
+      headers: httpHeaders,
+    );
+    if (!context.mounted) return;
+    final provider = ResizeImage.resizeIfNeeded(
+      cacheW,
+      cacheH,
+      FileImage(file, scale: scale),
+    );
     await precacheImage(provider, context);
   }
 
@@ -218,7 +235,7 @@ class LikeCacheImage extends StatelessWidget {
     String imageUrl, {
     Map<String, String>? httpHeaders,
     String? cacheKey,
-    BaseCacheManager? cacheManager,
+    AppCacheManager? cacheManager,
     bool normalizeUrl = true,
     bool ignoreQueryParams = false,
     double scale = 1.0,
@@ -236,12 +253,8 @@ class LikeCacheImage extends StatelessWidget {
       await NetworkImage(imageUrl, headers: httpHeaders, scale: scale).evict();
       return;
     }
-    await CachedNetworkImage.evictFromCache(
-      imageUrl,
-      cacheKey: effectiveKey,
-      cacheManager: cacheManager ?? AppCacheManager(),
-      scale: scale,
-    );
+    final manager = cacheManager ?? AppCacheManager();
+    await manager.removeFile(effectiveKey ?? imageUrl);
   }
 
   static (int?, int?) _resolveMemCacheBounds({
@@ -314,36 +327,59 @@ class LikeCacheImage extends StatelessWidget {
             : null);
 
     return _applyBorderRadius(
-      CachedNetworkImage(
-        imageUrl: imageUrl,
-        cacheKey: effectiveKey,
-        cacheManager: cacheManager ?? AppCacheManager(),
-        httpHeaders: httpHeaders,
-        fit: fit,
-        alignment: alignment,
-        repeat: repeat,
-        matchTextDirection: matchTextDirection,
-        width: width,
-        height: height,
-        scale: scale,
-        memCacheWidth: validCacheWidth,
-        memCacheHeight: validCacheHeight,
-        maxWidthDiskCache: maxWidthDiskCache,
-        maxHeightDiskCache: maxHeightDiskCache,
-        placeholderFadeInDuration: placeholderFadeInDuration,
-        fadeInDuration: fadeInDuration,
-        fadeInCurve: fadeInCurve,
-        fadeOutDuration: fadeOutDuration,
-        fadeOutCurve: fadeOutCurve,
-        imageBuilder: imageBuilder,
-        placeholder: placeholder,
-        progressIndicatorBuilder: progressIndicatorBuilder,
-        errorWidget: errorWidget,
-        errorListener: errorListener,
-        color: color,
-        colorBlendMode: colorBlendMode,
-        filterQuality: filterQuality,
-        useOldImageOnUrlChange: useOldImageOnUrlChange,
+      FutureBuilder<File>(
+        future: (cacheManager ?? AppCacheManager()).getSingleFile(
+          imageUrl,
+          key: effectiveKey,
+          headers: httpHeaders,
+        ),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            errorListener?.call(snapshot.error!);
+            if (errorWidget != null) {
+              return errorWidget!(context, imageUrl, snapshot.error!);
+            }
+            return SizedBox(
+              width: width,
+              height: height,
+              child: const Center(
+                child: Icon(Icons.error_outline, color: Colors.grey),
+              ),
+            );
+          }
+          if (!snapshot.hasData) {
+            if (placeholder != null) {
+              return placeholder!(context, imageUrl);
+            }
+            return SizedBox(
+              width: width,
+              height: height,
+              child: const Center(
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+              ),
+            );
+          }
+          final provider = ResizeImage.resizeIfNeeded(
+            validCacheWidth,
+            validCacheHeight,
+            FileImage(snapshot.data!, scale: scale),
+          );
+          if (imageBuilder != null) {
+            return imageBuilder!(context, provider);
+          }
+          return Image(
+            image: provider,
+            fit: fit,
+            alignment: alignment,
+            repeat: repeat,
+            matchTextDirection: matchTextDirection,
+            width: width,
+            height: height,
+            color: color,
+            colorBlendMode: colorBlendMode,
+            filterQuality: filterQuality,
+          );
+        },
       ),
     );
   }

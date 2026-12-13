@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/src/services/internal/like_io_stub.dart' as io_stub;
 import 'package:like/testing.dart';

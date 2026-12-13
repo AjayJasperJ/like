@@ -1,12 +1,9 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:file/local.dart';
+import 'package:like/src/services/app_cache_manager_io.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:like/like.dart';
+import 'package:like/like.dart' hide AppCacheManager;
 import 'package:like/src/services/like_connectivity_manager.dart';
 
 import '../support/hive_test_harness.dart';
@@ -14,25 +11,18 @@ import '../support/test_fixtures.dart';
 
 class _RealHttpOverrides extends HttpOverrides {}
 
-class _FakeCacheManager extends Fake implements BaseCacheManager {
-  final _fs = const LocalFileSystem();
+class _FakeCacheManager extends Fake implements AppCacheManager {
   final String _filePath;
 
   _FakeCacheManager(this._filePath);
 
   @override
-  Stream<FileResponse> getFileStream(
+  Future<File> getSingleFile(
     String url, {
     String? key,
     Map<String, String>? headers,
-    bool withProgress = false,
-  }) async* {
-    yield FileInfo(
-      _fs.file(_filePath),
-      FileSource.Cache,
-      DateTime.now().add(const Duration(days: 1)),
-      url,
-    );
+  }) async {
+    return File(_filePath);
   }
 }
 
@@ -272,13 +262,13 @@ void main() {
           );
 
           final allCached = tester
-              .widgetList<CachedNetworkImage>(find.byType(CachedNetworkImage))
+              .widgetList<LikeCacheImage>(find.byType(LikeCacheImage))
               .toList();
           final cached = allCached[0];
-          expect(allCached[1].cacheKey, 'https://cdn.example.com/p.png');
+          expect(allCached[2].imageUrl, 'https://cdn.example.com/p.png?token=abc&sig=123');
           expect(cached.cacheKey, 'custom-avatar-key');
-          expect(cached.memCacheWidth, 96);
-          expect(cached.memCacheHeight, 120);
+          expect(cached.width, 48);
+          expect(cached.height, 60);
           expect(cached.httpHeaders, <String, String>{
             'Authorization': 'Bearer tok',
           });

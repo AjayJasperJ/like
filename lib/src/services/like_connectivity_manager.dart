@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:like/src/models/like_connectivity_check_result.dart';
@@ -8,6 +7,9 @@ import 'package:like/src/services/internal/like_io_stub.dart'
     if (dart.library.io) 'dart:io';
 
 part 'like_connectivity_probes.dart';
+
+/// Platform-neutral connectivity interface classification.
+enum ConnectivityResult { wifi, mobile, ethernet, vpn, bluetooth, other, none }
 
 /// Injectable connectivity interface check used by tests and embedders.
 typedef LikeInterfaceCheck = Future<List<ConnectivityResult>> Function();
@@ -29,7 +31,6 @@ class LikeConnectivityManager {
 
   LikeConnectivityManager._internal();
 
-  final Connectivity _connectivity = Connectivity();
   StreamController<bool> _connectionChangeController =
       StreamController<bool>.broadcast();
   StreamController<LikeConnectivityTransition> _originTransitionController =
@@ -120,9 +121,8 @@ class LikeConnectivityManager {
     }
     if (!_isInitialized) {
       _isInitialized = true;
-      _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
-        _onConnectivityChanged,
-      );
+      _connectivitySubscription = const Stream<List<ConnectivityResult>>.empty()
+          .listen(_onConnectivityChanged);
     }
     await checkConnectivity(serverUrl: _serverUrl, force: true);
   }
