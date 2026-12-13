@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.3-beta.3] - 2026-12-13
+
+### Added
+- **Lightweight HTTP Entry Point (`package:like/like_http.dart`)**: Added `LikeHttpLiteClient` and top-level `get`, `query`, `post`, `put`, `patch`, `delete`, `multipart`, `setLikeHttpClient`, and `resetLikeHttpClient` helpers with compile-time isolation from Hive, `connectivity_plus`, `flutter_cache_manager`, and `LikeService`.
+- **Direct HTTP Example & Docs**: Added `examples/direct_http_app` and updated `README.md` and `site/content/http.md`.
+
+### Changed
+- **Conditional Interceptor Registration**: `LikeClientFactory` now skips instantiating disabled optional interceptors.
+- **Logger Initialization**: Separated general logging (`enableLogging`) from file logging (`disableFileLogging`) in `LikeService`.
+
 ## [2.7.3-beta.2] - 2026-12-10
 
 ### Changed

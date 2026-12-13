@@ -108,14 +108,15 @@ class LikeClientFactory {
           LikeLoggerInterceptor(),
 
         // 0.5 Mocking (Intercepts requests and returns mock data)
-        LikeMockInterceptor(),
+        if (LikeConstants.current.mockEnabled) LikeMockInterceptor(),
 
         // 1. Core Logic
-        LikeEtagInterceptor(dio: dio),
-        LikeCacheInterceptor(),
+        if (LikeConstants.cacheEnabled) LikeEtagInterceptor(dio: dio),
+        if (LikeConstants.cacheEnabled) LikeCacheInterceptor(),
 
         // 2. Offline & Sync
-        LikeConnectivityInterceptor(),
+        if (LikeConstants.current.automaticConnectivityChecksEnabled)
+          LikeConnectivityInterceptor(),
         if (LikeConstants.offlineSyncEnabled &&
             LikeService.storageAvailable &&
             _isOfflineQueueOpen)
@@ -128,14 +129,17 @@ class LikeClientFactory {
           ),
 
         // 3. Infrastructure
-        LikeRetryInterceptor(dio: dio),
+        if (LikeConstants.maxAutoRetries > 0) LikeRetryInterceptor(dio: dio),
         if (LikeConstants.perfTrackingEnabled) LikePerformanceInterceptor(),
-        LikeThrottlingInterceptor(),
+        if (LikeConstants.throttleEnabled) LikeThrottlingInterceptor(),
 
         LikeNetworkQualityInterceptor(),
 
         // 4. Security & Session (Last to ensure headers are final)
-        LikeAuthInterceptor(dio: dio, authConfig: authConfig),
+        if (authConfig != null ||
+            LikeConstants.current.rateLimitEnabled ||
+            LikeConstants.withAuthByDefault)
+          LikeAuthInterceptor(dio: dio, authConfig: authConfig),
 
         // 5. Developer-injected custom interceptors (outermost layer,
         //    closest to the actual network wire).

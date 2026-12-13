@@ -95,6 +95,9 @@ void main() {
     test(
       '[TC-NET-0040] LikeClientFactory.create attaches interceptors in exact order',
       () {
+        LikeConstants.apply(
+          TestFixtures.defaultTestConfig().copyWith(mockEnabled: true),
+        );
         final dio = LikeClientFactory.create(
           baseUrl: 'https://a.test/',
           registry: LikeRequestRegistry(),

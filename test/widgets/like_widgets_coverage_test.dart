@@ -297,6 +297,9 @@ void main() {
           await tester.pump();
           expect(find.text('b:from_s2'), findsOneWidget);
 
+          // Advance FakeAsync clock so CacheStore._scheduleCleanup's 10s timer fires.
+          await tester.pump(const Duration(seconds: 10));
+
           s1.dispose();
           s2.dispose();
         },

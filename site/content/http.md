@@ -51,3 +51,24 @@ final result = await LikeClient().post(
 This DummyJSON endpoint simulates persistence. A fixture or public demo response
 is not proof of durable production writes. For protected requests add
 `withAuth: true`; for safe application-owned replay also opt into `offlineSync`.
+
+## Lightweight direct HTTP (`like_http.dart`)
+
+For minimal apps that do not need Hive caching, offline sync, or connectivity
+probes, import `package:like/like_http.dart` instead of `package:like/like.dart`:
+
+```dart
+import 'package:like/like_http.dart' as http;
+
+final res = await http.get('https://dummyjson.com/products/1');
+final created = await http.post(
+  'https://dummyjson.com/products/add',
+  body: {'title': 'LIKE Lite'},
+);
+```
+
+It supports `get`, `query`, `post`, `put`, `patch`, `delete`, `multipart`,
+`LikeHttpLiteClient`, `LikeDataUnpacker`, `LikeApiResult`, and `LikeError`
+without pulling `hive` or `connectivity_plus` into your release binary.
+See the full runnable example at
+[`examples/direct_http_app/lib/main.dart`](https://github.com/AjayJasperJ/like/blob/main/examples/direct_http_app/lib/main.dart).

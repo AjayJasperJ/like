@@ -112,7 +112,9 @@ class LikeService {
     logDebug('DEBUG: LikeService.init config: ${config.baseUrl}');
     // 0. Apply config settings to LikeConstants and init logger/error handling
     LikeConstants.apply(config);
-    await LikeLogger.init();
+    if (config.enableLogging && !config.disableFileLogging) {
+      await LikeLogger.init();
+    }
 
     // 1. Core Storage
     await _configureStorage(config, logDebug);

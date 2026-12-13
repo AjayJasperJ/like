@@ -415,7 +415,8 @@ extension _LikeClientExecutor on LikeClient {
     }
 
     final bool deduplicate =
-        extra['deduplicate'] ?? LikeConstants.deduplicateByDefault;
+        LikeConstants.deduplicateEnabled &&
+        (extra['deduplicate'] ?? LikeConstants.deduplicateByDefault);
     if (isGet && deduplicate) {
       _deduplicateInFlight(
         requestKey: absoluteUriKey,

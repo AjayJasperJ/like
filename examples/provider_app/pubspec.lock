@@ -378,7 +378,7 @@ packages:
       path: "../.."
       relative: true
     source: path
-    version: "2.6.1"
+    version: "2.7.3-beta.2"
   like_shop_shared:
     dependency: "direct main"
     description:

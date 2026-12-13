@@ -23,6 +23,7 @@ export 'src/models/like_api_result.dart';
 export 'src/client/like_client.dart';
 export 'src/client/like_http_client.dart';
 export 'src/client/like_error_handler.dart';
+export 'src/client/direct_http.dart';
 
 // Services
 export 'src/services/like_service.dart';
