@@ -279,5 +279,81 @@ void main() {
         expect(LikeService.boxOfflineQueue.isEmpty, isTrue);
       },
     );
+
+    test(
+      'POST, PUT, PATCH, DELETE, and MULTIPART with/without/slow internet',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        var mode = 'online'; // 'online' | 'slow'
+        server.listen((req) async {
+          if (mode == 'slow') {
+            await Future<void>.delayed(const Duration(milliseconds: 500));
+          }
+          req.response.statusCode = 200;
+          req.response.headers.contentType = ContentType.json;
+          req.response.write('{"ok":true}');
+          await req.response.close();
+        });
+
+        final localHarness = HiveTestHarness();
+        await localHarness.setUp();
+        try {
+          LikeConnectivityManager().debugConfigure(
+            interfaceCheck: () async => [ConnectivityResult.wifi],
+            internetCheck: (_, _) async => true,
+            serverCheck: (_, _, _) async => true,
+          );
+          Hive.init(localHarness.path);
+          await LikeService.init(
+            config: LikeConfig(
+              projectName: 'offline_methods_test',
+              baseUrl: 'http://127.0.0.1:${server.port}',
+              receiveTimeout: const Duration(milliseconds: 300),
+              offlineSyncEnabled: true,
+              backgroundSyncEnabled: false,
+              maxAutoRetries: 0,
+            ),
+          );
+          await LikeConnectivityManager().checkConnectivity(force: true);
+
+          final client = LikeClient();
+          const ars = LikeARS(offlineSync: true);
+          final base = 'http://127.0.0.1:${server.port}';
+
+          // 1. With internet: succeeds, nothing queued
+          final ok = await client.post('$base/m/online', body: {'a': 1}, ars: ars);
+          expect(ok.isSuccess, isTrue);
+          expect(LikeService.boxOfflineQueue.length, 0);
+
+          // 2. Slow internet (receiveTimeout): queues into offlineSync
+          mode = 'slow';
+          final slow = await client.post('$base/m/slow', body: {'a': 1}, ars: ars);
+          expect(slow.isSuccess, isFalse);
+          expect(LikeService.boxOfflineQueue.length, 1);
+
+          // 3. Without internet (server closed): all 5 methods queue
+          await server.close(force: true);
+          await client.post('$base/m/post', body: {'a': 1}, ars: ars);
+          await client.put('$base/m/put', body: {'a': 2}, ars: ars);
+          await client.patch('$base/m/patch', body: {'a': 3}, ars: ars);
+          await client.delete('$base/m/delete', ars: ars);
+          await client.multipart(
+            '$base/m/upload',
+            fields: {'name': 'file'},
+            ars: ars,
+          );
+
+          expect(LikeService.boxOfflineQueue.length, 6);
+          final methods = LikeService.boxOfflineQueue.values
+              .whereType<Map>()
+              .map((m) => m['method'])
+              .toList();
+          expect(methods, containsAll(['POST', 'PUT', 'PATCH', 'DELETE']));
+        } finally {
+          await server.close(force: true);
+          await localHarness.tearDown();
+        }
+      },
+    );
   });
 }

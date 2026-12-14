@@ -18,6 +18,18 @@ class AppCacheManager {
   AppCacheManager._internal();
 
   Directory? _cacheDir;
+  final Map<String, File> _memoryFiles = <String, File>{};
+
+  /// Returns a cached [File] synchronously if already resolved in memory.
+  File? getFileFromMemorySync(String url, {String? key}) {
+    final effectiveKey = key ?? AppCacheUtils.normalizeUrl(url);
+    final file = _memoryFiles[effectiveKey];
+    if (file != null && file.existsSync()) {
+      return file;
+    }
+    _memoryFiles.remove(effectiveKey);
+    return null;
+  }
 
   Future<Directory> _getCacheDir() async {
     if (_cacheDir != null && await _cacheDir!.exists()) {
@@ -52,6 +64,7 @@ class AppCacheManager {
     final dir = await _getCacheDir();
     final file = File('${dir.path}/${_fileNameForKey(effectiveKey)}');
     if (await file.exists() && await file.length() > 0) {
+      _memoryFiles[effectiveKey] = file;
       return file;
     }
     final client = HttpClient();
@@ -67,6 +80,7 @@ class AppCacheManager {
       }
       final bytes = await consolidateHttpClientResponseBytes(response);
       await file.writeAsBytes(bytes, flush: true);
+      _memoryFiles[effectiveKey] = file;
       return file;
     } finally {
       client.close(force: true);
@@ -75,6 +89,7 @@ class AppCacheManager {
 
   /// Removes a single cached entry by [cacheKey].
   Future<void> removeFile(String cacheKey) async {
+    _memoryFiles.remove(cacheKey);
     try {
       final dir = await _getCacheDir();
       final file = File('${dir.path}/${_fileNameForKey(cacheKey)}');
@@ -88,6 +103,7 @@ class AppCacheManager {
 
   /// Empties all cached image files.
   Future<void> emptyCache() async {
+    _memoryFiles.clear();
     try {
       final dir = await _getCacheDir();
       if (await dir.exists()) {
@@ -132,6 +148,7 @@ class AppCacheManager {
   /// Resets cached directory handle (used in tests).
   static void reset() {
     _instance._cacheDir = null;
+    _instance._memoryFiles.clear();
   }
 
   /// Alias for [emptyCache].

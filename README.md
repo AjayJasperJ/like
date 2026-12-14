@@ -4,6 +4,8 @@
 [![Docs](https://img.shields.io/badge/docs-ajayjasperj.github.io%2Flike-blue.svg)](https://ajayjasperj.github.io/like/)
 [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
+> **Minimum SDK:** Flutter **3.44.0+** / Dart **3.12.0+**
+
 ![LIKE — Link Intelligent Kernel Engine](https://raw.githubusercontent.com/AjayJasperJ/like/29666f892b0f28c3b97686a5ed1db6e26b6da512/assets/banner_2.png)
 
 > **Main Documentation:** [https://ajayjasperj.github.io/like/](https://ajayjasperj.github.io/like/)
@@ -564,6 +566,7 @@ Read the full interactive documentation at **[ajayjasperj.github.io/like](https:
 | [Documentation website source](site/README.md)                     | Build, preview and publish the human/agent guide site                 |
 | [Architecture and source map](site/content/architecture.md)        | Responsibilities, implementation paths and tests                      |
 | [State management](documents/state_management.md)                  | Provider, Riverpod, Cubit and other integration patterns              |
+| [Client-only with Cubit](site/content/client-only.md)             | Using `LikeClient`, cache & offline queue without `LikeQuery`         |
 | [LikeChangeNotifier](documents/like_change_notifier.md)            | Keyed/field state, custom models, maps, and pagination                |
 | [Cursor pagination](documents/cursor_pagination.md)                | Cursor-based feeds with `LikePagedQuery` and `LikeChangeNotifier` |
 | [Screen visibility &amp; recovery](documents/like_screen_mixin.md) | `LikeScreenMixin`, `likeRouteObserver`, and deferred recovery     |

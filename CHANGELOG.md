@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.4] - 2026-12-14
+
+### Added
+- **`LikeBlocMixin`**: Added `LikeBlocMixin` (`lib/src/mixins/like_bloc_mixin.dart`) with injectable `likeClient`, `stateOf`, `pagedOf`, `load`, `runLikeState`, `rotateCancelToken`, and `cancelAllLikeRequests` for `Bloc` and `Cubit` without extra dependencies.
+- **Client-only & BLoC Examples**: Added [site/content/client-only.md](site/content/client-only.md) (Cubit + `LikeClient` / `BaseApiService`) and [examples/bloc_app/lib/paginated_bloc_example.dart](examples/bloc_app/lib/paginated_bloc_example.dart).
+
+### Fixed
+- **`LikeCacheImage` First-Frame Sync Lookup**: Added `AppCacheManager.getFileFromMemorySync` so already-cached images render synchronously on frame 1 during Hero transitions and `ListView` recycling without flashing `placeholder`.
+- **Offline-Queued Logging**: Moved `LikeLoggerInterceptor` after `LikeOfflineSyncInterceptor` so queued mutations log as `OFFLINE_QUEUED` (`202`) instead of `FAILED`.
+
+### Docs
+- Added **Minimum SDK** (`Flutter 3.44.0+ / Dart 3.12.0+`) at the top of `README.md` and documented TLS leaf certificate pin rotation / store-release lag in `site/content/privacy.md`.
+
 ## [2.7.3] - 2026-12-13
 
 ### Added

@@ -32,6 +32,7 @@ export 'src/services/like_logger.dart';
 
 // Mixins
 export 'src/mixins/like_screen_mixin.dart';
+export 'src/mixins/like_bloc_mixin.dart';
 export 'src/mixins/like_change_notifier.dart';
 export 'src/models/like_connectivity_check_result.dart';
 export 'src/models/like_connectivity_transition.dart';

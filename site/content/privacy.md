@@ -119,3 +119,7 @@ Three app host/browser flow jobs and release-mode web/APK builds are included.
 Android emulator and iOS simulator jobs execute the same complete UI flow via
 integration_test. Read the actual run results before claiming device coverage;
 a compiled binary alone is not a device-runtime test.
+
+## TLS Pinning & Rotation Lag
+
+`LikeConfig.sslCertificatePins` accepts a comma-separated list of leaf certificate SHA-256 pins. Ship the **next** leaf certificate pin in an app store release (or remote config) **before** rotating the server certificate, and keep both the current and upcoming pins in the list long enough to cover your store review and user update lag.

@@ -326,9 +326,39 @@ class LikeCacheImage extends StatelessWidget {
               )
             : null);
 
+    final manager = cacheManager ?? AppCacheManager();
+    final syncFile = manager.getFileFromMemorySync(imageUrl, key: effectiveKey);
+
+    Widget buildFileImage(File file) {
+      final provider = ResizeImage.resizeIfNeeded(
+        validCacheWidth,
+        validCacheHeight,
+        FileImage(file, scale: scale),
+      );
+      if (imageBuilder != null) {
+        return imageBuilder!(context, provider);
+      }
+      return Image(
+        image: provider,
+        fit: fit,
+        alignment: alignment,
+        repeat: repeat,
+        matchTextDirection: matchTextDirection,
+        width: width,
+        height: height,
+        color: color,
+        colorBlendMode: colorBlendMode,
+        filterQuality: filterQuality,
+      );
+    }
+
+    if (syncFile != null) {
+      return _applyBorderRadius(buildFileImage(syncFile));
+    }
+
     return _applyBorderRadius(
       FutureBuilder<File>(
-        future: (cacheManager ?? AppCacheManager()).getSingleFile(
+        future: manager.getSingleFile(
           imageUrl,
           key: effectiveKey,
           headers: httpHeaders,
@@ -359,26 +389,7 @@ class LikeCacheImage extends StatelessWidget {
               ),
             );
           }
-          final provider = ResizeImage.resizeIfNeeded(
-            validCacheWidth,
-            validCacheHeight,
-            FileImage(snapshot.data!, scale: scale),
-          );
-          if (imageBuilder != null) {
-            return imageBuilder!(context, provider);
-          }
-          return Image(
-            image: provider,
-            fit: fit,
-            alignment: alignment,
-            repeat: repeat,
-            matchTextDirection: matchTextDirection,
-            width: width,
-            height: height,
-            color: color,
-            colorBlendMode: colorBlendMode,
-            filterQuality: filterQuality,
-          );
+          return buildFileImage(snapshot.data!);
         },
       ),
     );

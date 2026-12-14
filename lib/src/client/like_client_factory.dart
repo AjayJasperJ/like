@@ -103,10 +103,6 @@ class LikeClientFactory {
 
         LikeTraceCaptureInterceptor(),
 
-        // 0. Logging (Catches all requests — disabled in release builds)
-        if (!kReleaseMode && LikeConstants.logApiResponses)
-          LikeLoggerInterceptor(),
-
         // 0.5 Mocking (Intercepts requests and returns mock data)
         if (LikeConstants.current.mockEnabled) LikeMockInterceptor(),
 
@@ -127,6 +123,10 @@ class LikeClientFactory {
             currentSession: currentSession,
             autoSchedule: LikeConstants.backgroundSyncEnabled,
           ),
+
+        // 2.5 Logging (After offline sync so queued requests log as OFFLINE_QUEUED)
+        if (!kReleaseMode && LikeConstants.logApiResponses)
+          LikeLoggerInterceptor(),
 
         // 3. Infrastructure
         if (LikeConstants.maxAutoRetries > 0) LikeRetryInterceptor(dio: dio),

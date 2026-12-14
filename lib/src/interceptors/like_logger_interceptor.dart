@@ -137,10 +137,16 @@ class LikeLoggerInterceptor extends Interceptor {
       }
     }
 
+    final isOfflineQueued = err.response?.statusCode == 202 ||
+        err.requestOptions.extra['offlineQueued'] == true ||
+        (err.error is Map && (err.error as Map)['type'] == 'offlineQueued') ||
+        (err.message?.contains('OFFLINE_QUEUED') ?? false);
+
     await LikeLogger.logApi(
       err.requestOptions.path,
-      success: false,
-      statusCode: err.response?.statusCode,
+      success: isOfflineQueued,
+      statusCode: isOfflineQueued ? 202 : err.response?.statusCode,
+      statusText: isOfflineQueued ? 'OFFLINE_QUEUED' : null,
       response: includeDetails
           ? (err.response?.data ?? errorMessage)
           : errorMessage,

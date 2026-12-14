@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:like_shop_shared/shop_shared.dart';
-import 'shop_app.dart';
+import 'package:like/like.dart';
+import 'paginated_bloc_example.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    final repository = await createShopRepository('like_bloc_shop');
-    runApp(ShopApp(repository: repository));
+    await LikeService.init(
+      config: LikeConfig(
+        projectName: 'like_bloc_paginated',
+        baseUrl: 'https://dummyjson.com',
+        compactApiLogs: true,
+      ),
+    );
+    runApp(const PaginatedFeedApp());
   } catch (_) {
     runApp(
       MaterialApp(
