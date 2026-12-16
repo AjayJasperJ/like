@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.5-beta.1] - 2026-12-16
+
+### Fixed
+- **Offline Queue Auto-Drain on Reconnect**: `LikeOfflineSyncInterceptor` now subscribes to `LikeConnectivityManager().connectionChange` (and cleans up in `dispose()`) so queued offline mutations automatically drain on reconnection.
+- **Concurrent API Performance**: Replaced per-request `compute()` calls in `LikeClientExecutor` and `LikeMapper` with a single persistent worker `Isolate` on IO (`runInLikeWorker`), and deferred `LikeLogger` JSON pretty-printing via `scheduleMicrotask`.
+- **`LikeChangeNotifier.runCursor` & ETag Refresh**: Honored `ars?.refresh == true` in `runCursor` and skipped `If-None-Match` in `LikeEtagInterceptor` when `extra['refresh'] == true`.
+- **Retry Visibility**: Added `[api] <METHOD> <path> | RETRY <attempt>/<max> in <ms>ms` logging in `LikeRetryInterceptor`.
+
 ## [2.7.4] - 2026-12-14
 
 ### Added
