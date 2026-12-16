@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import 'package:like/src/services/like_invalidation.dart';
 import 'package:like/src/models/like_offline_task.dart';
 import 'package:like/src/core/like_session_scope.dart';
+import 'package:like/src/client/internal/like_worker.dart';
 import 'dart:async';
 import 'package:like/src/core/like_multipart_file.dart';
 import 'package:like/src/client/like_http_client.dart';

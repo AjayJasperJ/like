@@ -22,7 +22,8 @@ class LikeEtagInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (_etagStorageReady &&
         LikeSessionIdentity.isCacheableReadMethod(options.method) &&
-        options.extra['disableCache'] != true) {
+        options.extra['disableCache'] != true &&
+        options.extra['refresh'] != true) {
       final key = LikeSessionIdentity.forRequest(options);
       final etag = LikeService.getEtag(key);
       if (etag != null) {

@@ -539,7 +539,7 @@ extension _LikeClientExecutor on LikeClient {
       dynamic decoded;
       try {
         if (dataStr.length > LikeConstants.computeThreshold) {
-          decoded = await compute(LikeHelpers.parseJson, dataStr);
+          decoded = await runInLikeWorker(LikeHelpers.parseJson, dataStr);
         } else {
           decoded = LikeHelpers.parseJson(dataStr);
         }

@@ -242,12 +242,14 @@ class LikeLogger {
     debugPrint('$color[$time][$category] $message$reset');
 
     if (details != null && details.isNotEmpty && !(isApi && shouldShrink)) {
-      try {
-        final prettyJson = const JsonEncoder.withIndent('  ').convert(details);
-        debugPrint('$color$prettyJson$reset');
-      } catch (e) {
-        debugPrint('$color$details$reset');
-      }
+      scheduleMicrotask(() {
+        try {
+          final prettyJson = const JsonEncoder.withIndent('  ').convert(details);
+          debugPrint('$color$prettyJson$reset');
+        } catch (e) {
+          debugPrint('$color$details$reset');
+        }
+      });
     }
   }
 

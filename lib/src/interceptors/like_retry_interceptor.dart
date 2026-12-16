@@ -5,8 +5,10 @@ import 'package:like/src/core/like_retry_policy.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:like/src/services/like_connectivity_manager.dart';
+import 'package:like/src/services/like_logger.dart';
 
 /// Performs bounded, request-local retries for safe transport failures.
 ///
@@ -50,8 +52,17 @@ class LikeRetryInterceptor extends Interceptor {
     }
 
     try {
+      final delay = policy.jitter(_delayForAttempt(options, retryCount));
+      if (!kReleaseMode) {
+        LikeLogger.log(
+          level: LikeLogLevel.warning,
+          category: 'api',
+          message:
+              '${options.method} ${options.path} | RETRY ${retryCount + 1}/${LikeConstants.maxAutoRetries} in ${delay.inMilliseconds}ms',
+        );
+      }
       await _cancellableDelay(
-        policy.jitter(_delayForAttempt(options, retryCount)),
+        delay,
         options.cancelToken,
       );
       if (options.cancelToken?.isCancelled ?? false) {

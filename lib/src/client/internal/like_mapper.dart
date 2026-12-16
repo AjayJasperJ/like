@@ -1,3 +1,4 @@
+import 'package:like/src/client/internal/like_worker.dart';
 import 'package:flutter/foundation.dart';
 
 /// Internal utility for high-performance data mapping using isolates.
@@ -20,7 +21,7 @@ class LikeMapper {
       // We use compute for large payloads to keep the main thread smooth.
       // Note: parser must be a top-level or static function to work with compute.
       try {
-        return await compute(_parseInIsolate, _MapperTask(data, parser));
+        return await runInLikeWorker(_parseInIsolate, _MapperTask(data, parser));
       } catch (e) {
         // Fallback to main thread if compute fails (e.g. non-sendable parser)
         return parser(data);

@@ -455,17 +455,18 @@ mixin LikeChangeNotifier on ChangeNotifier {
     bool disableRequestCancellation = false,
     List<T> Function(dynamic data)? itemExtractor,
   }) {
-    final effectiveCursor = refresh
+    final isRefresh = refresh || (ars?.refresh ?? false);
+    final effectiveCursor = isRefresh
         ? initialCursor
         : (state.nextCursor ?? initialCursor);
-    if (!refresh && state.hasData && (!state.hasMore || state.isLoadingMore)) {
+    if (!isRefresh && state.hasData && (!state.hasMore || state.isLoadingMore)) {
       return Future.value(state);
     }
     return _executePaginatedResponse<T>(
       state: state,
       onUpdate: onUpdate,
-      page: refresh ? 1 : state.currentPage + 1,
-      refresh: refresh,
+      page: isRefresh ? 1 : state.currentPage + 1,
+      refresh: isRefresh,
       overwrite: false,
       cursorMode: true,
       key: key,

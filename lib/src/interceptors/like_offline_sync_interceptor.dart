@@ -40,6 +40,7 @@ class LikeOfflineSyncInterceptor extends Interceptor {
   final bool autoSchedule;
   Timer? _retryTimer;
   StreamSubscription<BoxEvent>? _queueSubscription;
+  StreamSubscription<bool>? _connectivitySubscription;
   bool _disposed = false;
   bool _paused = false;
   final _changes = StreamController<List<LikeOfflineTask>>.broadcast();
@@ -168,6 +169,8 @@ class LikeOfflineSyncInterceptor extends Interceptor {
     _retryTimer?.cancel();
     cancelSync(reason: 'Queue disposed');
     await _queueSubscription?.cancel();
+    await _connectivitySubscription?.cancel();
+    _connectivitySubscription = null;
     await _changes.close();
   }
 
@@ -243,6 +246,12 @@ class LikeOfflineSyncInterceptor extends Interceptor {
       _queueSubscription = _queueBox.watch().listen((_) {
         _publish();
         _scheduleNext();
+      });
+      _connectivitySubscription =
+          LikeConnectivityManager().connectionChange.listen((connected) {
+        if (connected && !_paused && !_disposed) {
+          _scheduleNext();
+        }
       });
       _scheduleNext();
     }
