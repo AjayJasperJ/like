@@ -1,6 +1,6 @@
 name: like
 description: "LIKE - A high-performance, offline-first Flutter networking package built with Dio."
-version: 2.7.5-beta.1
+version: 2.7.5-beta.2
 repository: https://github.com/AjayJasperJ/like
 
 topics:
@@ -39,6 +39,7 @@ dev_dependencies:
   hive_generator: ^2.0.1
   build_runner: ^2.4.13
   file: ^7.0.0
+  like_devtool: ^2.1.2
 
 flutter:
   uses-material-design: true

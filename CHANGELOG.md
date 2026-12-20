@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.5-beta.2] - 2026-12-20
+
+### Changed
+- Prepared the next beta release with the latest package, example, server, and test updates.
+
 ## [2.7.5-beta.1] - 2026-12-16
 
 ### Fixed
