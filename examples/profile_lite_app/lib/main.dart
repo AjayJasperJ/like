@@ -16,8 +16,9 @@ class _ProfileAppState extends State<ProfileApp> {
   String status = 'Ready';
   Future<void> fetch() async {
     final result = await client.request('GET', '/get');
-    if (mounted)
+    if (mounted) {
       setState(() => status = result.isSuccess ? 'Success' : 'Request error');
+    }
   }
 
   @override
