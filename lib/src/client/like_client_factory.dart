@@ -136,10 +136,20 @@ class LikeClientFactory {
         LikeNetworkQualityInterceptor(),
 
         // 4. Security & Session (Last to ensure headers are final)
-        if (authConfig != null ||
-            LikeConstants.current.rateLimitEnabled ||
-            LikeConstants.withAuthByDefault)
-          LikeAuthInterceptor(dio: dio, authConfig: authConfig),
+        if ((authConfig?.mode ??
+                    LikeConstants.current.authConfig?.mode ??
+                    LikeAuthMode.managed) ==
+                LikeAuthMode.managed ||
+            LikeConstants.current.rateLimitEnabled)
+          LikeAuthInterceptor(
+            dio: dio,
+            authConfig: authConfig,
+            authHandlingEnabled:
+                (authConfig?.mode ??
+                    LikeConstants.current.authConfig?.mode ??
+                    LikeAuthMode.managed) ==
+                LikeAuthMode.managed,
+          ),
 
         // 5. Developer-injected custom interceptors (outermost layer,
         //    closest to the actual network wire).
