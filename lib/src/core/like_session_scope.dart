@@ -84,7 +84,9 @@ class LikeSessionIdentity {
   static bool canCacheResponse(Response response) {
     final options = response.requestOptions;
     if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
-        response.extra['isMocked'] == true || !isCurrent(options)) return false;
+        response.extra['isMocked'] == true || !isCurrent(options)) {
+      return false;
+    }
     final directives = (response.headers['cache-control'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim().split('=').first);
     if (directives.contains('no-store') || directives.contains('no-cache')) return false;
     final vary = (response.headers['vary'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim());
