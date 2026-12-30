@@ -8,8 +8,9 @@ extension _LikeOfflineSyncEngine on LikeOfflineSyncInterceptor {
     final origin = LikeConnectivityManager.canonicalOrigin(
       options.uri.toString(),
     );
-    if (origin == null) return;
+    if (origin == null) throw ArgumentError('Offline action requires an absolute HTTP(S) origin');
     final encodedBody = await codec.encode(options.data);
+    if (!LikeSessionIdentity.isCurrent(options)) throw StateError('Session changed before queue persistence');
     final stableId = _stableId(options, origin);
     var added = false;
 
@@ -33,12 +34,12 @@ extension _LikeOfflineSyncEngine on LikeOfflineSyncInterceptor {
         // absolute, origin-bound URL so one client can safely drain work queued
         // for multiple backends.
         'path': options.path,
-        'url': '$origin${options.uri.path}',
+        'url': options.uri.toString(),
         'method': options.method.toUpperCase(),
         'body': encodedBody,
         'status': 'pending',
         'synthetic': options.extra['like.synthetic'] == true,
-        'query': options.queryParameters,
+        'query': const <String, dynamic>{}, // Already preserved in the full URI.
         'headers': Map<String, dynamic>.from(options.headers)
           ..removeWhere(
             (name, _) => const {
@@ -63,14 +64,18 @@ extension _LikeOfflineSyncEngine on LikeOfflineSyncInterceptor {
       const msg =
           'Action saved offline. Will sync when connection is restored.';
       final customCb = LikeConstants.current.toastConfig?.actionQueued;
-      if (customCb != null) {
-        customCb(msg);
-      } else {
-        LikeUtils.showToast(
+      try {
+        if (customCb != null) {
+          customCb(msg);
+        } else {
+          LikeUtils.showToast(
           message: 'Action saved offline',
           submessage: 'Will sync when connection is restored.',
-          type: LikeToastStyle.info,
-        );
+            type: LikeToastStyle.info,
+          );
+        }
+      } catch (_) {
+        // Presentation failure must not undo an acknowledged durable write.
       }
     }
   }
