@@ -12,7 +12,7 @@ No milestone should modify main directly.
 - Add regression-test locations without changing production behavior.
 - Establish a required test gate for each subsequent milestone.
 
-## Milestone 2 - Offline queue reliability (implemented and verified)
+## Milestone 2 - Offline queue reliability (implemented; verification pending)
 
 - Keep queue storage available when response caching is disabled.
 - Ensure eligible mutations are durably written before returning a queued result.
@@ -21,7 +21,7 @@ No milestone should modify main directly.
   persistence failures.
 - Add restart, retry, idempotency and account-isolation tests.
 
-## Milestone 3 - Cache correctness
+## Milestone 3 - Cache correctness (in progress)
 
 - Separate L1 memory and L2 persistent-cache policies.
 - Enforce explicit network and cache policies.
