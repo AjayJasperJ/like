@@ -148,6 +148,23 @@ void main() {
     expect(adapter.requests.length, 2);
   });
 
+  test('API cache budget evicts least recently used responses and reports stats', () async {
+    await setup();
+    await LikeService.reset(closeBoxes: true);
+    await LikeService.init(config: config.copyWith(maxApiCacheMB: 0.00015));
+    final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
+      MockHttpClientAdapter.jsonResponse({'value': 'x' * 70}));
+    addTearDown(client.dispose);
+    await client.get('/a');
+    await client.get('/b');
+    final stats = LikeService.cacheStats;
+    expect(stats.writes, 2);
+    expect(stats.evictions, greaterThan(0));
+    expect(stats.bytes, lessThanOrEqualTo(0.00015 * 1024 * 1024));
+    expect(stats.entries, lessThan(2));
+    expect(adapter.requests.length, 2);
+  });
+
   test('cacheOnly never reaches the network on a cache miss', () async {
     await setup();
     final (client, adapter) = createMockScopedClient();
