@@ -1,6 +1,6 @@
 # LIKE 3.0 modular profiles
 
-Status: implementation on `like-3.0-modular-profiles`; profile package publication and native Android APK measurement are pending.
+Status: 3.0.0-beta.3 source preparation. Lite, Basic and Full fixtures now pass the GitHub profile CI checks, including Android arm64 release builds. Package publication and non-Android platform verification remain separate release tasks.
 
 ## Package boundaries
 
@@ -25,7 +25,7 @@ Measured with Flutter 3.44.0/Dart 3.12.0 using matched Flutter web release examp
 
 The Lite fixture’s compiled JavaScript is 183,029 B (about 8.5%) smaller than the Full fixture. Its gzip payload is 49,695 B (about 7.9%) smaller. Lite/Basic resolve no native plugins; Full resolves `path_provider_android`, `jni_flutter`, `jni`, and `path_provider_foundation`. This demonstrates the dependency-profile split and web output size; it does not predict every production app, since tree shaking depends on APIs actually used.
 
-The Colab runtime has no Android SDK. Android APK sizes are therefore not measured here. The GitHub Actions profile workflow will build each fixture for Android arm64 and report APK size from the hosted Android toolchain.
+GitHub Actions run [#6](https://github.com/AjayJasperJ/like/actions/runs/52768310156) built the three Android arm64 fixtures. The reported APK sizes are Lite 15,668,812 B, Basic 15,668,812 B, and Full 16,301,282 B. These include a matched demo app and Flutter runtime; they are not standalone package-size deltas. The Lite and Basic fixtures are equal in this measurement, while Full is about 4.0% larger than Lite.
 
 ## Verification
 
