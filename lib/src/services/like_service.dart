@@ -415,8 +415,9 @@ class LikeService {
     final entryBytes = _entryBytes(cacheEntry);
     final limitBytes = LikeConstants.maxApiCacheMB * 1024 * 1024;
     if (limitBytes <= 0 || entryBytes > limitBytes) return;
+    final previous = cacheBox.get(key);
     await cacheBox.put(key, cacheEntry);
-    _cacheWrites++;
+    if (previous == null) _cacheWrites++;
     var totalBytes = cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry));
     while (totalBytes > limitBytes) {
       final candidates = cacheBox.keys.where((candidate) => candidate != key).toList();
