@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:like/like.dart';
@@ -284,7 +283,18 @@ void main() {
     test(
       'POST, PUT, PATCH, DELETE, and MULTIPART with/without/slow internet',
       () async {
-        var mode = 'online'; // 'online' | 'slow' | 'offline'
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        var mode = 'online'; // 'online' | 'slow'
+        server.listen((req) async {
+          if (mode == 'slow') {
+            await Future<void>.delayed(const Duration(milliseconds: 500));
+          }
+          req.response.statusCode = 200;
+          req.response.headers.contentType = ContentType.json;
+          req.response.write('{"ok":true}');
+          await req.response.close();
+        });
+
         final localHarness = HiveTestHarness();
         await localHarness.setUp();
         try {
@@ -297,7 +307,7 @@ void main() {
           await LikeService.init(
             config: LikeConfig(
               projectName: 'offline_methods_test',
-              baseUrl: 'https://offline.test',
+              baseUrl: 'http://127.0.0.1:${server.port}',
               receiveTimeout: const Duration(milliseconds: 300),
               offlineSyncEnabled: true,
               backgroundSyncEnabled: false,
@@ -307,24 +317,8 @@ void main() {
           await LikeConnectivityManager().checkConnectivity(force: true);
 
           final client = LikeClient();
-          client.dio.httpClientAdapter = MockHttpClientAdapter((options, _, _) {
-            if (mode == 'slow') {
-              throw DioException(
-                requestOptions: options,
-                type: DioExceptionType.receiveTimeout,
-              );
-            }
-            if (mode == 'offline') {
-              throw DioException(
-                requestOptions: options,
-                type: DioExceptionType.connectionError,
-              );
-            }
-            return MockHttpClientAdapter.jsonResponse({'ok': true});
-          });
-          addTearDown(client.dispose);
           const ars = LikeARS(offlineSync: true);
-          const base = 'https://offline.test';
+          final base = 'http://127.0.0.1:${server.port}';
 
           // 1. With internet: succeeds, nothing queued
           final ok = await client.post('$base/m/online', body: {'a': 1}, ars: ars);
@@ -337,8 +331,8 @@ void main() {
           expect(slow.isSuccess, isFalse);
           expect(LikeService.boxOfflineQueue.length, 1);
 
-          // 3. Without internet: all remaining methods queue
-          mode = 'offline';
+          // 3. Without internet (server closed): all 5 methods queue
+          await server.close(force: true);
           await client.post('$base/m/post', body: {'a': 1}, ars: ars);
           await client.put('$base/m/put', body: {'a': 2}, ars: ars);
           await client.patch('$base/m/patch', body: {'a': 3}, ars: ars);
@@ -356,6 +350,7 @@ void main() {
               .toList();
           expect(methods, containsAll(['POST', 'PUT', 'PATCH', 'DELETE']));
         } finally {
+          await server.close(force: true);
           await localHarness.tearDown();
         }
       },
