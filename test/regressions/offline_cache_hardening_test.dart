@@ -161,7 +161,7 @@ void main() {
         method: 'GET',
         baseUrl: TestFixtures.baseUrl,
         path: path,
-        extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
+        extra: {LikeSessionIdentity.scopeKey: 'budget-test', LikeSessionIdentity.currentKey: () => true},
       );
       await LikeService.saveResponseToCache(Response(
         requestOptions: options,
