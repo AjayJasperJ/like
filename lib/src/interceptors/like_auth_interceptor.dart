@@ -131,6 +131,24 @@ class LikeAuthInterceptor extends Interceptor {
     return future;
   }
 
+  bool _isTrustedOrigin(RequestOptions options) {
+    final requestOrigin = LikeConnectivityManager.canonicalOrigin(
+      options.uri.toString(),
+    );
+    if (requestOrigin == null) return false;
+    final baseOrigin = LikeConnectivityManager.canonicalOrigin(
+      dio.options.baseUrl,
+    );
+    if (requestOrigin == baseOrigin) return true;
+    final configuredOrigins = authConfig?.trustedOrigins ??
+        LikeConstants.current.authConfig?.trustedOrigins ??
+        const <String>{};
+    return configuredOrigins.any(
+      (origin) =>
+          LikeConnectivityManager.canonicalOrigin(origin) == requestOrigin,
+    );
+  }
+
   FutureOr<String?> _resolveToken() {
     if (authConfig?.getToken != null) {
       return authConfig!.getToken!();
@@ -219,8 +237,15 @@ class LikeAuthInterceptor extends Interceptor {
     final bool withAuth =
         options.extra['withAuth'] ?? LikeConstants.withAuthByDefault;
     final bool isRetry = options.extra['isRetry'] ?? false;
+    final trustedOrigin = _isTrustedOrigin(options);
+    if (!trustedOrigin) {
+      options.headers.removeWhere((name, _) {
+        final lower = name.toLowerCase();
+        return lower == 'authorization' || lower == 'x-api-key';
+      });
+    }
 
-    if (authHandlingEnabled && withAuth && !isRetry) {
+    if (authHandlingEnabled && trustedOrigin && withAuth && !isRetry) {
       try {
         final token = await _resolveToken();
         if (token != null && token.isNotEmpty) {
@@ -229,7 +254,7 @@ class LikeAuthInterceptor extends Interceptor {
       } catch (_) {}
     }
 
-    if (authHandlingEnabled) {
+    if (authHandlingEnabled && trustedOrigin) {
       try {
         final apiKey = await _resolveApiKey();
         if (apiKey != null && apiKey.isNotEmpty) {
@@ -255,7 +280,10 @@ class LikeAuthInterceptor extends Interceptor {
       );
       return;
     }
-    if (authHandlingEnabled && err.response?.statusCode == 401 && withAuth) {
+    if (authHandlingEnabled &&
+        _isTrustedOrigin(err.requestOptions) &&
+        err.response?.statusCode == 401 &&
+        withAuth) {
       if (err.requestOptions.extra['isRetry'] == true ||
           !_isReplayEligible(err.requestOptions)) {
         if (err.requestOptions.extra['isRetry'] == true) {
