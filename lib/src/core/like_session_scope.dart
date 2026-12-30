@@ -69,6 +69,7 @@ class LikeSessionIdentity {
       final name = entry.key.toLowerCase();
       final value = entry.value.toString();
       if (name == 'accept-language' ||
+          name == 'accept-encoding' ||
           (name == 'accept' && value != LikeConstants.defaultAcceptHeader)) {
         variants[name] = value;
       }
