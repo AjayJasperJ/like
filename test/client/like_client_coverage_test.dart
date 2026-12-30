@@ -14,6 +14,20 @@ import 'package:like/src/client/like_ssl_io.dart';
 import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';
 
+class _SubdomainLoopbackOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    final client = super.createHttpClient(context);
+    client.connectionFactory = (uri, proxyHost, proxyPort) {
+      final host = uri.host == 'sub.localhost'
+          ? InternetAddress.loopbackIPv4
+          : uri.host;
+      return Socket.startConnect(host, uri.port);
+    };
+    return client;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
