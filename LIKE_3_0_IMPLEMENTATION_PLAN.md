@@ -21,12 +21,18 @@ No milestone should modify main directly.
   persistence failures.
 - Add restart, retry, idempotency and account-isolation tests.
 
-## Milestone 3 - Cache correctness (in progress)
+## Milestone 3 - Cache correctness (cache slice implemented and verified)
 
 - Separate L1 memory and L2 persistent-cache policies.
 - Enforce explicit network and cache policies.
 - Include representation headers and session/account scope in cache identity.
 - Prevent cancelled, disabled or no-store requests from populating cache.
+- Add API cache byte budget, LRU eviction, and hit/miss/write/eviction metrics.
+- Eagerly remove expired L2 entries on read.
+- Verify TTL and deterministic LRU behavior in regression tests.
+
+Verification: Flutter analyze passed; `test/regressions/offline_cache_hardening_test.dart` passed 14/14 in Colab.
+Scope note: cache policy, TTL, size budget, LRU, and stats are covered. Broader cache benchmarks and API/docs review remain before release.
 
 ## Milestone 4 - Authentication boundaries
 
