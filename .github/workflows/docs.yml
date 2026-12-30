@@ -1,0 +1,67 @@
+name: Documentation site
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/react/package-lock.json
+      - name: Install docs dependencies
+        run: python -m pip install -r site/requirements.txt
+      - name: Test and build documentation
+        env:
+          DOCS_SOURCE_REF: ${{ github.sha }}
+        run: |
+          python -m unittest discover -s site -p 'test_*.py'
+          python site/build.py --output "$RUNNER_TEMP/like-docs"
+      - name: Build React landing
+        run: |
+          npm ci --prefix site/react
+          npm run build --prefix site/react -- --outDir "$RUNNER_TEMP/like-react"
+      - name: Assemble Pages site
+        run: |
+          mkdir -p "$RUNNER_TEMP/like-pages"
+          cp -a "$RUNNER_TEMP/like-docs/." "$RUNNER_TEMP/like-pages/"
+          cp "$RUNNER_TEMP/like-react/index.html" "$RUNNER_TEMP/like-pages/index.html"
+          mkdir -p "$RUNNER_TEMP/like-pages/assets"
+          cp -a "$RUNNER_TEMP/like-react/assets/." "$RUNNER_TEMP/like-pages/assets/"
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "$RUNNER_TEMP/like-pages"
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
