@@ -5,7 +5,7 @@ Branch: like-3.0-foundation
 This plan limits each milestone to one independently testable behavior change.
 No milestone should modify main directly.
 
-## Milestone 1 - Foundation (current)
+## Milestone 1 - Foundation
 
 - Freeze the 2.x behavior at the audited commit.
 - Record baseline analyzer, test, coverage and platform results.
@@ -34,22 +34,24 @@ No milestone should modify main directly.
 Verification: Flutter analyze passed; `test/regressions/offline_cache_hardening_test.dart` passed 14/14 in Colab.
 Scope note: cache policy, TTL, size budget, LRU, and stats are covered. Broader cache benchmarks and API/docs review remain before release.
 
-## Milestone 4 - Authentication boundaries (in progress)
+## Milestone 4 - Authentication boundaries (completed; merged)
 
-- Add an explicit application-managed mode that leaves credential injection and 401 handling to application interceptors.
+- Add an explicit application-managed mode that leaves credential injection and
+  401 refresh/logout handling to application interceptors.
 - Keep managed authentication as the compatibility default.
-- Verify custom app credentials pass through without LIKE token injection, refresh or logout.
+- Preserve custom interceptors through client construction and `copyWith`.
+- Restrict managed Authorization/API-key forwarding to the base origin and
+  explicitly trusted origins; strip credentials from untrusted origins.
+- Guard refresh retries against a session/account switch.
 
-Verified slices: analyzer clean; auth interceptor regression file passed 10/10 in Colab. Tests cover app-managed ownership, trusted-origin stripping/allowlisting, custom interceptor preservation through copyWith, concurrent refresh coalescing, and session switch during refresh.
+Verification: PR #36 merged into `main` as
+`8c7bb40885904250f7c01d6a13cf367ffe1a2136`. Flutter analyzer passed;
+`test/interceptors/like_auth_retry_interceptor_test.dart` passed 10/10 in Colab.
+Coverage includes application-managed ownership, trusted-origin forwarding and
+stripping, interceptor preservation through `copyWith`, concurrent refresh
+coalescing, and a session switch during refresh.
 
-Remaining:
-- Preserve custom Dio interceptors across singleton, scoped, and copied client construction paths.
-- Move refresh, logout and navigation ownership to the application.
-- Enforce trusted-origin credential forwarding (base origin by default; additional origins are explicit).
-- Test concurrent refresh coalescing and account switching during an in-flight refresh.
-
-
-## Milestone 5 - Modular profiles
+## Milestone 5 - Modular profiles (pending)
 
 - Extract like_core.
 - Build like_lite, like_basic, like_advanced and the full umbrella package.
