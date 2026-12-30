@@ -279,7 +279,7 @@ class LikeOfflineSyncInterceptor extends Interceptor {
         isMutation &&
         !unscopedAuth &&
         LikeSessionIdentity.isCurrent(options) &&
-        _isNetworkError(err)) {
+        isNetworkError(err)) {
       try {
         await _queueRequest(options);
       } catch (error, stack) {
@@ -306,7 +306,7 @@ class LikeOfflineSyncInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  static bool _isNetworkError(DioException err) {
+  static bool isNetworkError(DioException err) {
     return const <DioExceptionType>{
           DioExceptionType.connectionError,
           DioExceptionType.connectionTimeout,

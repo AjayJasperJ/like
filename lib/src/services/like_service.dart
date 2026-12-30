@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:like/src/core/like_session_scope.dart';
 import 'package:hive/hive.dart';
 import 'package:dio/dio.dart';
@@ -23,7 +24,7 @@ enum LikeStorageStatus {
   /// Persistent Hive boxes are open and usable.
   available,
 
-  /// Persistent cache was disabled via `LikeConfig.cacheEnabled = false`.
+  /// Persistent storage disabled (both cache and offline sync off, or WASM).
   disabled,
 
   /// Storage initialization exceeded `LikeConfig.initTimeout`.
@@ -36,7 +37,57 @@ enum LikeStorageStatus {
 /// Low-level service for interacting with LIKE's persistent Hive boxes.
 /// Handles caching, ETags, and the offline queue.
 /// Matches enterprise's NetworkBoxService parity.
+class LikeCacheStats {
+  final int hits;
+  final int misses;
+  final int writes;
+  final int evictions;
+  final int bytes;
+  final int entries;
+
+  const LikeCacheStats({
+    required this.hits,
+    required this.misses,
+    required this.writes,
+    required this.evictions,
+    required this.bytes,
+    required this.entries,
+  });
+}
+
 class LikeService {
+  static int _cacheHits = 0;
+  static int _cacheMisses = 0;
+  static int _cacheWrites = 0;
+  static int _cacheEvictions = 0;
+
+  static LikeCacheStats get cacheStats => LikeCacheStats(
+    hits: _cacheHits,
+    misses: _cacheMisses,
+    writes: _cacheWrites,
+    evictions: _cacheEvictions,
+    bytes: Hive.isBoxOpen(LikeConstants.boxApiCache)
+        ? cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry))
+        : 0,
+    entries: Hive.isBoxOpen(LikeConstants.boxApiCache) ? cacheBox.length : 0,
+  );
+
+  @visibleForTesting
+  static void resetCacheStats() {
+    _cacheHits = 0;
+    _cacheMisses = 0;
+    _cacheWrites = 0;
+    _cacheEvictions = 0;
+  }
+
+  static int _entryBytes(dynamic entry) {
+    try {
+      return utf8.encode(jsonEncode(entry)).length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   static final Set<String> _invalidatedKeys = {};
   static final Map<String, int> _keyInvalidationGenerations = {};
   static int _invalidationGeneration = 0;
@@ -158,7 +209,7 @@ class LikeService {
     LikeConfig config,
     void Function(String) logDebug,
   ) async {
-    if (!config.cacheEnabled || kIsWasm) {
+    if ((!config.cacheEnabled && !config.offlineSyncEnabled) || kIsWasm) {
       _storageAvailable = false;
       _storageStatus = LikeStorageStatus.disabled;
       _storageError = null;
@@ -175,9 +226,11 @@ class LikeService {
 
       logDebug('DEBUG: Opening Hive boxes starting');
       await Future.wait([
-        Hive.openBox(LikeConstants.boxApiCache),
-        Hive.openBox(LikeConstants.boxCacheMetadata),
-        Hive.openBox(LikeConstants.boxEtags),
+        if (config.cacheEnabled) ...[
+          Hive.openBox(LikeConstants.boxApiCache),
+          Hive.openBox(LikeConstants.boxCacheMetadata),
+          Hive.openBox(LikeConstants.boxEtags),
+        ],
         Hive.openBox(LikeConstants.boxOfflineQueue),
       ]).timeout(config.initTimeout);
       _storageAvailable = true;
@@ -242,12 +295,16 @@ class LikeService {
   static Future<Response?> fetchResponseFromCache(
     RequestOptions options,
   ) async {
-    if (!Hive.isBoxOpen(LikeConstants.boxApiCache)) return null;
+    if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
+        !Hive.isBoxOpen(LikeConstants.boxApiCache)) {
+      return null;
+    }
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return null;
     final entry = cacheBox.get(key);
+    if (entry == null) { _cacheMisses++; return null; }
 
-    if (entry != null && entry is Map) {
+    if (entry is Map) {
       final timestampStr = entry['timestamp'] as String?;
       final timestamp = DateTime.tryParse(timestampStr ?? '');
       if (timestamp == null) return null;
@@ -262,7 +319,15 @@ class LikeService {
           ? Duration(milliseconds: storageDurationMs)
           : Duration(days: LikeConstants.cacheTTL);
 
-      if (DateTime.now().difference(timestamp) > maxAge) return null;
+      if (DateTime.now().difference(timestamp) > maxAge) {
+        _cacheMisses++;
+        // Remove expired entries eagerly so repeated cache reads do not keep
+        // traversing dead records; pruning remains available for bulk cleanup.
+        try {
+          await cacheBox.delete(key);
+        } catch (_) {}
+        return null;
+      }
 
       final dynamic rawData = entry['data'];
       dynamic decodedData;
@@ -283,13 +348,21 @@ class LikeService {
         decodedData = LikeUtils.castToMapStringDynamic(rawData);
       }
 
+      _cacheHits++;
+      final lastAccessed = DateTime.now().microsecondsSinceEpoch;
+      await cacheBox.put(key, {...entry, 'lastAccessed': lastAccessed});
       return Response(
         requestOptions: options,
         data: decodedData,
-        statusCode: 200,
+        statusCode: entry['statusCode'] as int? ?? 200,
+        statusMessage: entry['statusMessage'] as String?,
+        headers: Headers.fromMap((entry['headers'] as Map? ?? const {}).map(
+          (key, value) => MapEntry(key.toString(), List<String>.from(value as List)),
+        )),
         extra: {'isFromCache': true, 'timestamp': entry['timestamp']},
       );
     }
+    _cacheMisses++;
     return null;
   }
 
@@ -319,7 +392,7 @@ class LikeService {
   static Future<void> saveResponseToCache(Response response) async {
     if (!Hive.isBoxOpen(LikeConstants.boxApiCache)) return;
     final options = response.requestOptions;
-    if (options.extra['disableCache'] == true) return;
+    if (!LikeSessionIdentity.canCacheResponse(response)) return;
 
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return;
@@ -330,15 +403,40 @@ class LikeService {
     final storageDurationMs =
         (options.extra['cacheStorageDuration'] as Duration?)?.inMilliseconds;
 
-    await cacheBox.put(key, {
+    final cacheEntry = <String, dynamic>{
       'formatVersion': 2,
       'scope': options.extra[LikeSessionIdentity.scopeKey] ?? '',
       'origin': options.uri.hasAuthority ? options.uri.origin : '',
       'tags': options.extra['like.cacheTags'] ?? const <String>[],
       'data': data,
+      'statusCode': response.statusCode,
+      'statusMessage': response.statusMessage,
+      'headers': response.headers.map.map((key, value) => MapEntry(key, List<String>.from(value)))
+        ..removeWhere((name, _) => const {'set-cookie', 'authorization', 'proxy-authenticate', 'www-authenticate'}.contains(name.toLowerCase())),
       'timestamp': timestamp,
+      'lastAccessed': DateTime.now().microsecondsSinceEpoch,
       'storageDurationMs': ?storageDurationMs,
-    });
+    };
+    final entryBytes = _entryBytes(cacheEntry);
+    final limitBytes = LikeConstants.maxApiCacheMB * 1024 * 1024;
+    if (limitBytes <= 0 || entryBytes > limitBytes) return;
+    await cacheBox.put(key, cacheEntry);
+    _cacheWrites++;
+    var totalBytes = cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry));
+    while (totalBytes > limitBytes) {
+      final candidates = cacheBox.keys.where((candidate) => candidate != key).toList();
+      if (candidates.isEmpty) { await cacheBox.delete(key); break; }
+      candidates.sort((a, b) {
+        final left = cacheBox.get(a); final right = cacheBox.get(b);
+        final la = left is Map ? left['lastAccessed'] as int? ?? 0 : 0;
+        final ra = right is Map ? right['lastAccessed'] as int? ?? 0 : 0;
+        return la.compareTo(ra);
+      });
+      final evicted = candidates.first;
+      totalBytes -= _entryBytes(cacheBox.get(evicted));
+      await cacheBox.delete(evicted);
+      _cacheEvictions++;
+    }
     _invalidatedKeys.remove(key);
   }
 

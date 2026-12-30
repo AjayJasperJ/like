@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:like/src/core/like_data_unpacker.dart';
+import 'package:like/src/core/like_cache_policy.dart';
 
 /// Per-request network configuration overrides for the LIKE engine.
 ///
@@ -46,6 +47,8 @@ import 'package:like/src/core/like_data_unpacker.dart';
 /// );
 /// ```
 class LikeRequestConfig {
+  /// Explicit cache behavior for this request.
+  final LikeCachePolicy? cachePolicy;
   final List<String> cacheTags;
   final List<String> invalidates;
 
@@ -204,6 +207,7 @@ class LikeRequestConfig {
   final List<int>? retryDelays;
 
   const LikeRequestConfig({
+    this.cachePolicy,
     this.cacheTags = const [],
     this.invalidates = const [],
     this.idempotencyKey,
@@ -260,7 +264,8 @@ class LikeRequestConfig {
         'cacheOnError: $cacheOnError, '
         'cacheOnException: $cacheOnException, '
         'maxAutoRetries: $maxAutoRetries, '
-        'retryDelays: $retryDelays'
+        'retryDelays: $retryDelays, '
+        'cachePolicy: $cachePolicy'
         ')';
   }
 }

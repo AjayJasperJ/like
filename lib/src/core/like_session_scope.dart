@@ -59,13 +59,39 @@ class LikeSessionIdentity {
 
   static String forRequest(RequestOptions options) {
     final scope = options.extra[scopeKey] as String? ?? '';
-    final base = scope.isEmpty
+    var base = scope.isEmpty
         ? options.uri.toString()
         : '$scope::${options.uri}';
+    // Preserve legacy keys for default representations; hash non-default
+    // variants so header values are not stored in cache keys.
+    final variants = <String, String>{};
+    for (final entry in options.headers.entries) {
+      final name = entry.key.toLowerCase();
+      final value = entry.value.toString();
+      if (name == 'accept-language' ||
+          name == 'accept-encoding' ||
+          (name == 'accept' && value != LikeConstants.defaultAcceptHeader)) {
+        variants[name] = value;
+      }
+    }
+    if (variants.isNotEmpty) base += '::variant::${hashRequestBody(variants)}';
     if (options.method.toUpperCase() == 'QUERY') {
       return '$base::QUERY::${hashRequestBody(options.data)}';
     }
     return base;
+  }
+
+  /// Conservative response policy shared by memory, disk and ETag stores.
+  static bool canCacheResponse(Response response) {
+    final options = response.requestOptions;
+    if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
+        response.extra['isMocked'] == true || !isCurrent(options)) {
+      return false;
+    }
+    final directives = (response.headers['cache-control'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim().split('=').first);
+    if (directives.contains('no-store') || directives.contains('no-cache')) return false;
+    final vary = (response.headers['vary'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim());
+    return vary.every((v) => v.isEmpty || v == 'accept' || v == 'accept-language' || v == 'accept-encoding');
   }
 
   static bool isCurrent(RequestOptions options) {

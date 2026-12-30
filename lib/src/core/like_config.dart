@@ -336,6 +336,9 @@ class LikeConfig {
   /// The maximum number of individual responses kept in fast RAM memory at once.
   final int maxL1CacheItems;
 
+  /// Persistent API response cache budget in megabytes. Zero disables the budget.
+  final double maxApiCacheMB;
+
   /// The maximum number of network requests allowed to run at the exact same moment.
   final int maxInFlightRequests;
 
@@ -474,6 +477,7 @@ class LikeConfig {
     this.deduplicateByDefault = true,
     this.cacheTTL = 7,
     this.maxL1CacheItems = 200,
+    this.maxApiCacheMB = 50,
     this.maxInFlightRequests = 100,
     this.sessionStaleTTL = 5,
     this.imageStalePeriod = 90,
@@ -565,6 +569,7 @@ class LikeConfig {
     bool? deduplicateByDefault,
     int? cacheTTL,
     int? maxL1CacheItems,
+    double? maxApiCacheMB,
     int? maxInFlightRequests,
     int? sessionStaleTTL,
     int? imageStalePeriod,
@@ -656,6 +661,7 @@ class LikeConfig {
       deduplicateByDefault: deduplicateByDefault ?? this.deduplicateByDefault,
       cacheTTL: cacheTTL ?? this.cacheTTL,
       maxL1CacheItems: maxL1CacheItems ?? this.maxL1CacheItems,
+      maxApiCacheMB: maxApiCacheMB ?? this.maxApiCacheMB,
       maxInFlightRequests: maxInFlightRequests ?? this.maxInFlightRequests,
       sessionStaleTTL: sessionStaleTTL ?? this.sessionStaleTTL,
       imageStalePeriod: imageStalePeriod ?? this.imageStalePeriod,
