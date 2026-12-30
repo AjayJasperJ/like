@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:like/testing.dart';
-import 'package:like/src/services/like_connectivity_manager.dart';
 import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';
 
@@ -67,7 +66,7 @@ void main() {
   test('authenticated request without owner reports why it was not queued', () async {
     await setup();
     final (client, _) = createMockScopedClient(
-      config:LikeClientConfig(baseUrl:TestFixtures.baseUrl),
+      config:const LikeClientConfig(baseUrl:TestFixtures.baseUrl),
       handler:(o,_,_) => throw offline(o),
     );
     addTearDown(client.dispose);
