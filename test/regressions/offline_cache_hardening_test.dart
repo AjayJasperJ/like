@@ -1,0 +1,140 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:like/testing.dart';
+import 'package:like/src/services/like_connectivity_manager.dart';
+import '../support/hive_test_harness.dart';
+import '../support/test_fixtures.dart';
+
+void main() {
+  final harness = HiveTestHarness();
+  final config = TestFixtures.defaultTestConfig().copyWith(
+    automaticConnectivityChecksEnabled: false,
+    backgroundSyncEnabled: false,
+    maxAutoRetries: 0,
+    cacheAuthenticatedGets: false,
+  );
+  Future<void> setup({bool cacheEnabled = true, bool offlineEnabled = true}) =>
+      harness.setUp(config: config.copyWith(
+        cacheEnabled: cacheEnabled,
+        offlineSyncEnabled: offlineEnabled,
+      ));
+
+  tearDown(() async => harness.tearDown());
+
+  DioException offline(RequestOptions o) =>
+      DioException(requestOptions:o, type:DioExceptionType.connectionError);
+
+  test('offline persistence is independent of response caching', () async {
+    await setup(cacheEnabled: false);
+    final (client, _) = createMockScopedClient(handler: (o, _, _) => throw offline(o));
+    addTearDown(client.dispose);
+    final result = await client.post('/messages', body: {'text':'offline'}, offlineSync:true);
+    expect(result.error?.type, LikeApiErrorType.offlineQueued);
+    expect(LikeService.boxOfflineQueue.length, 1);
+    expect(Hive.isBoxOpen(config.boxApiCache), isFalse);
+  });
+
+  test('explicit offlineSync survives unrelated ARS flags and persists to Hive', () async {
+    await setup();
+    final (client, _) = createMockScopedClient(handler: (o, _, _) => throw offline(o));
+    addTearDown(client.dispose);
+    final result = await client.post('/messages?channel=chat', body:{'text':'offline'},
+      offlineSync:true, ars:const LikeARS(disableCache:true));
+    expect(result.error?.type, LikeApiErrorType.offlineQueued);
+    final entry = Map.from(LikeService.boxOfflineQueue.values.single as Map);
+    expect(Uri.parse(entry['url'] as String).queryParameters['channel'], 'chat');
+    await LikeService.boxOfflineQueue.flush();
+    expect(LikeService.boxOfflineQueue.length, 1);
+  });
+
+  test('known offline preflight persists POST without reaching transport', () async {
+    await harness.setUp(config:config.copyWith(automaticConnectivityChecksEnabled:true));
+    LikeConnectivityManager().debugConfigure(
+      interfaceCheck: () async => [ConnectivityResult.none],
+      internetCheck: (_, _) async => false,
+      serverCheck: (_, _, _) async => false,
+    );
+    LikeConnectivityManager().markServerUnavailable(serverUrl: TestFixtures.baseUrl);
+    final (client, adapter) = createMockScopedClient();
+    addTearDown(client.dispose);
+    final result = await client.post('/messages', body:{'text':'offline'}, offlineSync:true);
+    expect(result.error?.type, LikeApiErrorType.offlineQueued);
+    expect(adapter.requests, isEmpty);
+    expect(LikeService.boxOfflineQueue.length,1);
+  });
+
+  test('authenticated request without owner reports why it was not queued', () async {
+    await setup();
+    final (client, _) = createMockScopedClient(
+      config:LikeClientConfig(baseUrl:TestFixtures.baseUrl),
+      handler:(o,_,_) => throw offline(o),
+    );
+    addTearDown(client.dispose);
+    final result = await client.post('/messages', withAuth:true, offlineSync:true);
+    expect(result.error?.transportReason, 'offline_queue_session_required');
+    expect(LikeService.boxOfflineQueue.isEmpty,isTrue);
+  });
+
+  test('disabled offline configuration never claims a mutation was queued', () async {
+    await setup(offlineEnabled:false);
+    final (client, _) = createMockScopedClient(handler:(o,_,_) => throw offline(o));
+    addTearDown(client.dispose);
+    final result = await client.post('/messages', offlineSync:true);
+    expect(result.error?.transportReason,'offline_queue_disabled');
+    expect(result.error?.type,isNot(LikeApiErrorType.offlineQueued));
+  });
+
+  test('network-only GET cannot populate memory cache', () async {
+    await setup();
+    final (client, adapter) = createMockScopedClient();
+    addTearDown(client.dispose);
+    await client.get('/private', disableCache:true);
+    await client.get('/private', sessionStale:true);
+    expect(adapter.requests.length,2);
+  });
+
+  test('cancelled read cannot resolve from memory cache', () async {
+    await setup();
+    final (client, _) = createMockScopedClient();
+    addTearDown(client.dispose);
+    await client.get('/private',sessionStale:true);
+    final result = await client.get('/private',sessionStale:true,cancelToken:CancelToken()..cancel());
+    expect(result.error?.type,LikeApiErrorType.cancelled);
+  });
+
+  test('Accept-Language variants are distinct in memory and disk', () async {
+    await setup();
+    final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
+      MockHttpClientAdapter.jsonResponse({'lang':o.headers['Accept-Language']}));
+    addTearDown(client.dispose);
+    await client.get('/translated',headers:{'Accept-Language':'en'},sessionStale:true);
+    final result = await client.get('/translated',headers:{'Accept-Language':'ta'},sessionStale:true);
+    expect(result.data?.data['lang'],'ta');
+    final english = await client.get('/translated',headers:{'Accept-Language':'en'},singleFetch:true);
+    expect(english.data?.data['lang'],'en');
+    expect(adapter.requests.length,2);
+  });
+
+  test('HTTP no-store cannot populate memory or persisted cache', () async {
+    await setup();
+    final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
+      MockHttpClientAdapter.jsonResponse({'ok':true},headers:{'cache-control':['no-store']}));
+    addTearDown(client.dispose);
+    await client.get('/secret',sessionStale:true);
+    await client.get('/secret',sessionStale:true,singleFetch:true);
+    expect(adapter.requests.length,2);
+    expect(LikeService.cacheBox.isEmpty,isTrue);
+  });
+
+  test('L2 hit preserves representation headers', () async {
+    await setup();
+    final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
+      MockHttpClientAdapter.jsonResponse({'ok':true},headers:{'x-version':['v1']}));
+    addTearDown(client.dispose);
+    await client.get('/metadata');
+    final result = await client.get('/metadata',singleFetch:true);
+    expect(adapter.requests.length,1);
+    expect(result.data?.headers.value('x-version'),'v1');
+  });
+}
