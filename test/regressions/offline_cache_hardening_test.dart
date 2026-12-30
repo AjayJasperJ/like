@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:like/testing.dart';
+import 'package:like/src/interceptors/like_cache_interceptor.dart';
 import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';
 
@@ -148,24 +149,55 @@ void main() {
     expect(adapter.requests.length, 2);
   });
 
-  test('API cache budget evicts least recently used responses and reports stats', () async {
+  test('API cache budget evicts LRU entries and reports L2 stats', () async {
     await harness.setUp(config: config.copyWith(
       cacheEnabled: true,
       offlineSyncEnabled: true,
-      maxApiCacheMB: 0.00015,
+      maxApiCacheMB: 0.00028,
     ));
     LikeService.resetCacheStats();
-    final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
-      MockHttpClientAdapter.jsonResponse({'value': 'x' * 70}));
-    addTearDown(client.dispose);
-    await client.get('/a');
-    await client.get('/b');
+    final interceptor = LikeCacheInterceptor();
+    Future<void> persist(String path) async {
+      final options = RequestOptions(
+        method: 'GET',
+        baseUrl: TestFixtures.baseUrl,
+        path: path,
+        extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
+      );
+      await interceptor.onResponse(
+        Response(
+          requestOptions: options,
+          data: {'value': 'x' * 45},
+          statusCode: 200,
+        ),
+        ResponseInterceptorHandler(),
+      );
+    }
+
+    await persist('/a');
+    await persist('/b');
+    final keyA = LikeSessionIdentity.forRequest(RequestOptions(
+      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/a',
+      extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
+    ));
+    await LikeService.fetchResponseFromCache(RequestOptions(
+      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/a',
+      extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
+    ));
+    await persist('/c');
+    final keyC = LikeSessionIdentity.forRequest(RequestOptions(
+      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/c',
+      extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
+    ));
+    expect(LikeService.cacheBox.containsKey(keyA), isTrue);
+    expect(LikeService.cacheBox.containsKey(keyC), isTrue);
+    expect(LikeService.cacheBox.length, lessThanOrEqualTo(2));
     final stats = LikeService.cacheStats;
-    expect(stats.writes, greaterThan(0));
-    expect(stats.evictions, greaterThan(0));
-    expect(stats.bytes, lessThanOrEqualTo(0.00015 * 1024 * 1024));
-    expect(stats.entries, lessThan(2));
-    expect(adapter.requests.length, 2);
+    expect(stats.writes, 3);
+    expect(stats.hits, 1);
+    expect(stats.misses, 0);
+    expect(stats.evictions, greaterThanOrEqualTo(1));
+    expect(stats.bytes, lessThanOrEqualTo(0.00028 * 1024 * 1024));
   });
 
   test('expired L2 entry is deleted on read', () async {
