@@ -48,11 +48,6 @@ Remaining:
 - Enforce trusted-origin credential forwarding.
 - Test refresh races, logout during refresh and account switching.
 
-- Make token injection optional.
-- Preserve custom Dio interceptors.
-- Move refresh, logout and navigation ownership to the application.
-- Enforce trusted-origin credential forwarding.
-- Test refresh races, logout during refresh and account switching.
 
 ## Milestone 5 - Modular profiles
 
