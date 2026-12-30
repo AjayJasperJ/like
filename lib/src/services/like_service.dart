@@ -349,7 +349,7 @@ class LikeService {
       }
 
       _cacheHits++;
-      final lastAccessed = DateTime.now().millisecondsSinceEpoch;
+      final lastAccessed = DateTime.now().microsecondsSinceEpoch;
       await cacheBox.put(key, {...entry, 'lastAccessed': lastAccessed});
       return Response(
         requestOptions: options,
@@ -414,7 +414,7 @@ class LikeService {
       'headers': response.headers.map.map((key, value) => MapEntry(key, List<String>.from(value)))
         ..removeWhere((name, _) => const {'set-cookie', 'authorization', 'proxy-authenticate', 'www-authenticate'}.contains(name.toLowerCase())),
       'timestamp': timestamp,
-      'lastAccessed': DateTime.now().millisecondsSinceEpoch,
+      'lastAccessed': DateTime.now().microsecondsSinceEpoch,
       'storageDurationMs': ?storageDurationMs,
     };
     final entryBytes = _entryBytes(cacheEntry);
