@@ -245,7 +245,9 @@ class LikeService {
     RequestOptions options,
   ) async {
     if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
-        !Hive.isBoxOpen(LikeConstants.boxApiCache)) return null;
+        !Hive.isBoxOpen(LikeConstants.boxApiCache)) {
+      return null;
+    }
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return null;
     final entry = cacheBox.get(key);
