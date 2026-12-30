@@ -361,6 +361,23 @@ extension _LikeClientExecutor on LikeClient {
 
     final bool resetSessionStale = extra['resetSessionStale'] ?? false;
     final bool resetSingleFetch = extra['resetSingleFetch'] ?? false;
+    final policy = requestConfig?.cachePolicy;
+    if (policy == LikeCachePolicy.networkOnly ||
+        policy == LikeCachePolicy.noStore) {
+      extra['disableCache'] = true;
+    }
+    if (policy == LikeCachePolicy.staleWhileRevalidate) {
+      extra['staleWhileRevalidate'] = true;
+      extra['sessionStale'] = true;
+    }
+    if (policy == LikeCachePolicy.cacheFirst ||
+        policy == LikeCachePolicy.cacheOnly) {
+      extra['singleFetch'] = true;
+    }
+    if (policy == LikeCachePolicy.cacheIfOffline) {
+      extra['cacheOnOffline'] = true;
+      extra['cacheOnException'] = true;
+    }
     if (isGet && resetSessionStale) {
       _registry.resetSessionStale(path: absoluteUriKey);
     }
