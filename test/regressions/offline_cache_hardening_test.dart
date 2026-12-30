@@ -147,4 +147,15 @@ void main() {
     ));
     expect(adapter.requests.length, 2);
   });
+
+  test('cacheOnly never reaches the network on a cache miss', () async {
+    await setup();
+    final (client, adapter) = createMockScopedClient();
+    addTearDown(client.dispose);
+    final result = await client.get('/missing', requestConfig: const LikeRequestConfig(
+      cachePolicy: LikeCachePolicy.cacheOnly,
+    ));
+    expect(result.isSuccess, isFalse);
+    expect(adapter.requests, isEmpty);
+  });
 }
