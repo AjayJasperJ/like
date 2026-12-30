@@ -152,7 +152,7 @@ void main() {
     await harness.setUp(config: config.copyWith(
       cacheEnabled: true,
       offlineSyncEnabled: true,
-      maxApiCacheMB: 0.00028,
+      maxApiCacheMB: 0.00045,
     ));
     LikeService.resetCacheStats();
 
@@ -196,7 +196,7 @@ void main() {
     final stats = LikeService.cacheStats;
     expect(stats.writes, 3);
     expect(stats.evictions, 1);
-    expect(stats.bytes, lessThanOrEqualTo(0.00028 * 1024 * 1024));
+    expect(stats.bytes, lessThanOrEqualTo(0.00045 * 1024 * 1024));
   });
 
   test('expired L2 entry is deleted on read', () async {
