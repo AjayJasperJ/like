@@ -174,7 +174,7 @@ void main() {
     await persist('/b');
     final keyA = LikeSessionIdentity.forRequest(RequestOptions(
       method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/a',
-      extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
+      extra: {LikeSessionIdentity.scopeKey: 'budget-test', LikeSessionIdentity.currentKey: () => true},
     ));
     final keyB = LikeSessionIdentity.forRequest(RequestOptions(
       method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/b',
