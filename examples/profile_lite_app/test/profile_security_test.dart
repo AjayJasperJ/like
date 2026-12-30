@@ -13,7 +13,7 @@ class RecordingAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     return ResponseBody.fromString(
-      '{\"data\":{\"ok\":true}}',
+      '{"data":{"ok":true}}',
       200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
