@@ -1,4 +1,5 @@
-import 'dart:async';\nimport 'dart:convert';
+import 'dart:async';
+import 'dart:convert';
 import 'package:like/src/core/like_session_scope.dart';
 import 'package:hive/hive.dart';
 import 'package:dio/dio.dart';
@@ -396,7 +397,7 @@ class LikeService {
     final storageDurationMs =
         (options.extra['cacheStorageDuration'] as Duration?)?.inMilliseconds;
 
-    final cacheEntry = {
+    final cacheEntry = <String, dynamic>{
       'formatVersion': 2,
       'scope': options.extra[LikeSessionIdentity.scopeKey] ?? '',
       'origin': options.uri.hasAuthority ? options.uri.origin : '',
@@ -406,9 +407,30 @@ class LikeService {
       'statusMessage': response.statusMessage,
       'headers': response.headers.map.map((key, value) => MapEntry(key, List<String>.from(value)))
         ..removeWhere((name, _) => const {'set-cookie', 'authorization', 'proxy-authenticate', 'www-authenticate'}.contains(name.toLowerCase())),
-      'timestamp': timestamp,\n      'lastAccessed': DateTime.now().millisecondsSinceEpoch,
+      'timestamp': timestamp,
+      'lastAccessed': DateTime.now().millisecondsSinceEpoch,
       'storageDurationMs': ?storageDurationMs,
-    });
+    };
+    final entryBytes = _entryBytes(cacheEntry);
+    final limitBytes = LikeConstants.maxApiCacheMB * 1024 * 1024;
+    if (limitBytes <= 0 || entryBytes > limitBytes) return;
+    await cacheBox.put(key, cacheEntry);
+    _cacheWrites++;
+    var totalBytes = cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry));
+    while (totalBytes > limitBytes) {
+      final candidates = cacheBox.keys.where((candidate) => candidate != key).toList();
+      if (candidates.isEmpty) { await cacheBox.delete(key); break; }
+      candidates.sort((a, b) {
+        final left = cacheBox.get(a); final right = cacheBox.get(b);
+        final la = left is Map ? left['lastAccessed'] as int? ?? 0 : 0;
+        final ra = right is Map ? right['lastAccessed'] as int? ?? 0 : 0;
+        return la.compareTo(ra);
+      });
+      final evicted = candidates.first;
+      totalBytes -= _entryBytes(cacheBox.get(evicted));
+      await cacheBox.delete(evicted);
+      _cacheEvictions++;
+    }
     _invalidatedKeys.remove(key);
   }
 
