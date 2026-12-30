@@ -292,6 +292,13 @@ extension _LikeClientExecutor on LikeClient {
         options?.extra?['disableCache'] != false) {
       extra['disableCache'] = true;
     }
+    // Request-level offline opt-in must survive ARS/cache overrides. The only
+    // intentional exception is an authenticated request without an application
+    // session owner, which must never be persisted under an anonymous scope.
+    if (offlineRequested &&
+        !(capturedScope.isAnonymous && extra['withAuth'] == true)) {
+      extra['offlineSync'] = true;
+    }
     final bool isGet = LikeSessionIdentity.isCacheableReadMethod(method);
     final effectivePath = path.startsWith('http') || path.startsWith('/')
         ? path
