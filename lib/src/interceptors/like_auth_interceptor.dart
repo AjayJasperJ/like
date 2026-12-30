@@ -140,9 +140,10 @@ class LikeAuthInterceptor extends Interceptor {
       dio.options.baseUrl,
     );
     if (requestOrigin == baseOrigin) return true;
-    final configuredOrigins = authConfig?.trustedOrigins ??
-        LikeConstants.current.authConfig?.trustedOrigins ??
-        const <String>{};
+    final configuredOrigins = <String>{
+      ...LikeConstants.current.authConfig?.trustedOrigins ?? const <String>{},
+      ...authConfig?.trustedOrigins ?? const <String>{},
+    };
     return configuredOrigins.any(
       (origin) =>
           LikeConnectivityManager.canonicalOrigin(origin) == requestOrigin,
@@ -410,6 +411,12 @@ class LikeAuthInterceptor extends Interceptor {
         );
       }
       final apiKey = await _resolveApiKey();
+      if (!LikeSessionIdentity.isCurrent(options)) {
+        throw DioException.requestCancelled(
+          requestOptions: options,
+          reason: 'Session changed',
+        );
+      }
       final retry = options.copyWith(
         headers: {
           ...options.headers,
