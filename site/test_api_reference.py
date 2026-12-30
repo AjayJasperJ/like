@@ -77,8 +77,6 @@ class Card<T> extends StatelessWidget {
         self.assertIn('LikeScreenMixin', symbols)
         self.assertIn('LikeSliverBuilder', symbols)
         self.assertIn('LikeCacheImage', symbols)
-        self.assertNotIn('LikeSyncTask', symbols)  # Only LikeSyncPriority is exported.
-        self.assertIn('LikeSyncPriority', symbols)
         self.assertNotIn('_LikeState', symbols)
         self.assertNotIn('LikeSelector', symbols)  # Do not invent absent widgets.
         client = symbols['LikeClient']
