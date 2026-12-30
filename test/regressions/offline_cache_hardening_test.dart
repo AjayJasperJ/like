@@ -173,6 +173,7 @@ void main() {
     }
 
     await persist('/a');
+    expect(LikeService.cacheBox.isNotEmpty, isTrue, reason: 'first response must persist');
     await persist('/b');
     final keyA = LikeSessionIdentity.forRequest(RequestOptions(
       method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/a',
