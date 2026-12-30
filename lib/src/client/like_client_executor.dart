@@ -402,6 +402,14 @@ extension _LikeClientExecutor on LikeClient {
         resetSingleFetch: resetSingleFetch,
       );
       if (cachedHit != null) return cachedHit;
+      if (policy == LikeCachePolicy.cacheOnly) {
+        return LikeApiResult.error(
+          LikeError(
+            message: 'No cached response is available for this request.',
+            type: LikeApiErrorType.notFound,
+          ),
+        );
+      }
     }
 
     final bool baseUrlOverridden = effectiveBaseUrl != _dio.options.baseUrl;
@@ -428,11 +436,13 @@ extension _LikeClientExecutor on LikeClient {
         : (requestConfig?.sendTimeout ?? _dio.options.sendTimeout);
 
     final bool effectiveCacheOnOffline =
-        requestConfig?.cacheOnOffline ?? LikeConstants.cacheOnOffline;
+        policy == LikeCachePolicy.cacheIfOffline ||
+        (requestConfig?.cacheOnOffline ?? LikeConstants.cacheOnOffline);
     final bool effectiveCacheOnError =
         requestConfig?.cacheOnError ?? LikeConstants.cacheOnError;
     final bool effectiveCacheOnException =
-        requestConfig?.cacheOnException ?? LikeConstants.cacheOnException;
+        policy == LikeCachePolicy.cacheIfOffline ||
+        (requestConfig?.cacheOnException ?? LikeConstants.cacheOnException);
 
     if (requestConfig?.idempotencyKey != null) {
       extra['idempotencyKey'] = requestConfig!.idempotencyKey;
