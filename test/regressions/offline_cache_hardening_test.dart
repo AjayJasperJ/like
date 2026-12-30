@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:like/testing.dart';
-import 'package:like/src/interceptors/like_cache_interceptor.dart';
 import '../support/hive_test_harness.dart';
 import '../support/test_fixtures.dart';
 
@@ -189,7 +188,7 @@ void main() {
       method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/c',
       extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
     ));
-    expect(LikeService.cacheBox.containsKey(keyA), isTrue);
+    expect(LikeService.cacheBox.containsKey(keyA), isTrue, reason: 'A should be the recently read entry');
     expect(LikeService.cacheBox.containsKey(keyC), isTrue);
     expect(LikeService.cacheBox.length, lessThanOrEqualTo(2));
     final stats = LikeService.cacheStats;
