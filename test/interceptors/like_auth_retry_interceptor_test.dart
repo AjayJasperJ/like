@@ -269,6 +269,27 @@ void main() {
         expect(attempts, 1);
       },
     );
+    test('scoped custom interceptors survive LikeClient.copyWith', () async {
+      final custom = InterceptorsWrapper(
+        onRequest: (options, handler) {
+          options.headers['X-App-Interceptor'] = 'present';
+          handler.next(options);
+        },
+      );
+      final scoped = LikeClient.scoped(LikeClientConfig(
+        baseUrl: TestFixtures.baseUrl,
+        authConfig: const LikeAuthConfig(
+          mode: LikeAuthMode.applicationManaged,
+        ),
+        interceptors: [custom],
+      ));
+      final copied = scoped.copyWith(baseUrl: 'https://copy.example.test');
+      expect(scoped.dio.interceptors, contains(same(custom)));
+      expect(copied.dio.interceptors, contains(same(custom)));
+      scoped.dispose();
+      copied.dispose();
+    });
+
     test('managed credentials are stripped from untrusted origins', () async {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'));
       final adapter = MockHttpClientAdapter();
