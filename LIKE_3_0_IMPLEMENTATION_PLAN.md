@@ -40,10 +40,10 @@ Scope note: cache policy, TTL, size budget, LRU, and stats are covered. Broader 
 - Keep managed authentication as the compatibility default.
 - Verify custom app credentials pass through without LIKE token injection, refresh or logout.
 
-Verified slices: analyzer clean; auth interceptor regression file passed 9/9 in Colab. Tests cover app-managed ownership, trusted-origin stripping/allowlisting, concurrent refresh coalescing, and session switch during refresh.
+Verified slices: analyzer clean; auth interceptor regression file passed 10/10 in Colab. Tests cover app-managed ownership, trusted-origin stripping/allowlisting, custom interceptor preservation through copyWith, concurrent refresh coalescing, and session switch during refresh.
 
 Remaining:
-- Preserve custom Dio interceptors across all client construction paths.
+- Preserve custom Dio interceptors across singleton, scoped, and copied client construction paths.
 - Move refresh, logout and navigation ownership to the application.
 - Enforce trusted-origin credential forwarding (base origin by default; additional origins are explicit).
 - Test concurrent refresh coalescing and account switching during an in-flight refresh.
