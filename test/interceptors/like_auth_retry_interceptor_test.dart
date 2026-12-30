@@ -267,5 +267,51 @@ void main() {
         expect(attempts, 1);
       },
     );
+    test('applicationManaged leaves credentials and 401 lifecycle to app interceptors', () async {
+      var tokenReads = 0;
+      var refreshCalls = 0;
+      var logoutCalls = 0;
+      final registry = LikeRequestRegistry();
+      final auth = LikeAuthConfig(
+        mode: LikeAuthMode.applicationManaged,
+        getToken: () { tokenReads++; return 'like-token'; },
+        refreshToken: () { refreshCalls++; return 'refreshed'; },
+        onLogout: ({statusCode, force = false}) { logoutCalls++; },
+      );
+      final dio = LikeClientFactory.create(
+        baseUrl: TestFixtures.baseUrl,
+        registry: registry,
+        authConfig: auth,
+        customInterceptors: [
+          InterceptorsWrapper(onRequest: (options, handler) {
+            options.headers['Authorization'] = 'App custom-token';
+            handler.next(options);
+          }),
+        ],
+      );
+      final adapter = MockHttpClientAdapter((options, _, _) {
+        expect(options.headers['Authorization'], 'App custom-token');
+        return MockHttpClientAdapter.jsonResponse(
+          {'unauthorized': true},
+          statusCode: 401,
+        );
+      });
+      dio.httpClientAdapter = adapter;
+      try {
+        await dio.get<dynamic>(
+          '/private',
+          options: Options(extra: {'withAuth': true}),
+        );
+      } on DioException {
+        // The app owns 401 recovery and chooses how to handle this response.
+      }
+      expect(tokenReads, 0);
+      expect(refreshCalls, 0);
+      expect(logoutCalls, 0);
+      expect(adapter.requests, hasLength(1));
+      dio.close(force: true);
+      registry.dispose();
+    });
+
   });
 }
