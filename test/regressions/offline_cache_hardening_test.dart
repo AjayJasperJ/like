@@ -152,6 +152,7 @@ void main() {
     await setup();
     await LikeService.reset(closeBoxes: true);
     await LikeService.init(config: config.copyWith(maxApiCacheMB: 0.00015));
+    LikeService.resetCacheStats();
     final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
       MockHttpClientAdapter.jsonResponse({'value': 'x' * 70}));
     addTearDown(client.dispose);
