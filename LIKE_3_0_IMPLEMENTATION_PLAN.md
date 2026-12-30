@@ -34,13 +34,20 @@ No milestone should modify main directly.
 Verification: Flutter analyze passed; `test/regressions/offline_cache_hardening_test.dart` passed 14/14 in Colab.
 Scope note: cache policy, TTL, size budget, LRU, and stats are covered. Broader cache benchmarks and API/docs review remain before release.
 
-## Milestone 4 - Authentication boundaries
+## Milestone 4 - Authentication boundaries (in progress)
 
-- Make token injection optional.
-- Preserve custom Dio interceptors.
+- Add an explicit application-managed mode that leaves credential injection and 401 handling to application interceptors.
+- Keep managed authentication as the compatibility default.
+- Verify custom app credentials pass through without LIKE token injection, refresh or logout.
+
+Verified slices: analyzer clean; auth interceptor regression file passed 10/10 in Colab. Tests cover app-managed ownership, trusted-origin stripping/allowlisting, custom interceptor preservation through copyWith, concurrent refresh coalescing, and session switch during refresh.
+
+Remaining:
+- Preserve custom Dio interceptors across singleton, scoped, and copied client construction paths.
 - Move refresh, logout and navigation ownership to the application.
-- Enforce trusted-origin credential forwarding.
-- Test refresh races, logout during refresh and account switching.
+- Enforce trusted-origin credential forwarding (base origin by default; additional origins are explicit).
+- Test concurrent refresh coalescing and account switching during an in-flight refresh.
+
 
 ## Milestone 5 - Modular profiles
 

@@ -114,6 +114,7 @@ class LikeClient implements LikeHttpClient {
   }
 
   LikeAuthConfig? _authConfig;
+  late final List<Interceptor> _customInterceptors;
   late final Dio _dio;
   late final LikeRequestRegistry _registry;
 
@@ -183,10 +184,14 @@ class LikeClient implements LikeHttpClient {
     Duration? timeout,
     Dio? dio,
     LikeAuthConfig? authConfig,
+    List<Interceptor>? customInterceptors,
     LikeSessionScope sessionScope = const LikeSessionScope(),
   }) {
     _sessionScope = sessionScope;
     _authConfig = authConfig ?? LikeConstants.current.authConfig;
+    _customInterceptors = List<Interceptor>.unmodifiable(
+      customInterceptors ?? LikeConstants.current.interceptors,
+    );
     _registry = LikeRequestRegistry();
     _watchInvalidations();
     _dio =
@@ -197,14 +202,17 @@ class LikeClient implements LikeHttpClient {
           registry: _registry,
           currentSession: () => _sessionScope,
           authConfig: authConfig ?? LikeConstants.current.authConfig,
-          // Wire in developer-provided global interceptors from LikeConfig
-          customInterceptors: LikeConstants.current.interceptors,
+          customInterceptors: _customInterceptors,
         );
   }
 
   LikeClient._scoped(LikeClientConfig config) {
     _sessionScope = config.sessionScope;
     _authConfig = config.authConfig;
+    _customInterceptors = List<Interceptor>.unmodifiable([
+      ...LikeConstants.current.interceptors,
+      ...?config.interceptors,
+    ]);
     _enableApiHeaderLog = config.enableApiHeaderLog;
     _registry = LikeRequestRegistry();
     _watchInvalidations();
@@ -213,12 +221,7 @@ class LikeClient implements LikeHttpClient {
       registry: _registry,
       currentSession: () => _sessionScope,
       authConfig: config.authConfig,
-      customInterceptors: [
-        // Global interceptors come first
-        ...LikeConstants.current.interceptors,
-        // Then client-specific interceptors
-        ...?config.interceptors,
-      ],
+      customInterceptors: _customInterceptors,
       extraHeaders: config.defaultHeaders ?? const {},
       verifySSL: config.verifySSL,
       sslCertSha256: config.sslCertSha256,
@@ -700,6 +703,7 @@ class LikeClient implements LikeHttpClient {
       timeout: timeout ?? _dio.options.connectTimeout,
       sessionScope: _sessionScope,
       authConfig: _authConfig,
+      customInterceptors: _customInterceptors,
     );
   }
 

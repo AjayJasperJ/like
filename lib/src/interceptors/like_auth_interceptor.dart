@@ -14,6 +14,7 @@ class LikeAuthInterceptor extends Interceptor {
 
   /// Instance-specific authentication configuration.
   final LikeAuthConfig? authConfig;
+  final bool authHandlingEnabled;
 
   static final Map<String, DateTime> _rateLimitedUntilByOrigin = {};
   final LikeRetryPolicy retryPolicy;
@@ -78,6 +79,7 @@ class LikeAuthInterceptor extends Interceptor {
   LikeAuthInterceptor({
     required this.dio,
     this.authConfig,
+    this.authHandlingEnabled = true,
     LikeRetryPolicy? retryPolicy,
   }) : retryPolicy = retryPolicy ?? LikeRetryPolicy();
 
@@ -127,6 +129,25 @@ class LikeAuthInterceptor extends Interceptor {
       notifier.value = map.isNotEmpty;
     });
     return future;
+  }
+
+  bool _isTrustedOrigin(RequestOptions options) {
+    final requestOrigin = LikeConnectivityManager.canonicalOrigin(
+      options.uri.toString(),
+    );
+    if (requestOrigin == null) return false;
+    final baseOrigin = LikeConnectivityManager.canonicalOrigin(
+      dio.options.baseUrl,
+    );
+    if (requestOrigin == baseOrigin) return true;
+    final configuredOrigins = <String>{
+      ...LikeConstants.current.authConfig?.trustedOrigins ?? const <String>{},
+      ...authConfig?.trustedOrigins ?? const <String>{},
+    };
+    return configuredOrigins.any(
+      (origin) =>
+          LikeConnectivityManager.canonicalOrigin(origin) == requestOrigin,
+    );
   }
 
   FutureOr<String?> _resolveToken() {
@@ -217,8 +238,15 @@ class LikeAuthInterceptor extends Interceptor {
     final bool withAuth =
         options.extra['withAuth'] ?? LikeConstants.withAuthByDefault;
     final bool isRetry = options.extra['isRetry'] ?? false;
+    final trustedOrigin = _isTrustedOrigin(options);
+    if (!trustedOrigin) {
+      options.headers.removeWhere((name, _) {
+        final lower = name.toLowerCase();
+        return lower == 'authorization' || lower == 'x-api-key';
+      });
+    }
 
-    if (withAuth && !isRetry) {
+    if (authHandlingEnabled && trustedOrigin && withAuth && !isRetry) {
       try {
         final token = await _resolveToken();
         if (token != null && token.isNotEmpty) {
@@ -227,12 +255,14 @@ class LikeAuthInterceptor extends Interceptor {
       } catch (_) {}
     }
 
-    try {
-      final apiKey = await _resolveApiKey();
-      if (apiKey != null && apiKey.isNotEmpty) {
-        options.headers['x-api-key'] = apiKey;
-      }
-    } catch (_) {}
+    if (authHandlingEnabled && trustedOrigin) {
+      try {
+        final apiKey = await _resolveApiKey();
+        if (apiKey != null && apiKey.isNotEmpty) {
+          options.headers['x-api-key'] = apiKey;
+        }
+      } catch (_) {}
+    }
 
     return handler.next(options);
   }
@@ -251,7 +281,10 @@ class LikeAuthInterceptor extends Interceptor {
       );
       return;
     }
-    if (err.response?.statusCode == 401 && withAuth) {
+    if (authHandlingEnabled &&
+        _isTrustedOrigin(err.requestOptions) &&
+        err.response?.statusCode == 401 &&
+        withAuth) {
       if (err.requestOptions.extra['isRetry'] == true ||
           !_isReplayEligible(err.requestOptions)) {
         if (err.requestOptions.extra['isRetry'] == true) {
@@ -378,6 +411,12 @@ class LikeAuthInterceptor extends Interceptor {
         );
       }
       final apiKey = await _resolveApiKey();
+      if (!LikeSessionIdentity.isCurrent(options)) {
+        throw DioException.requestCancelled(
+          requestOptions: options,
+          reason: 'Session changed',
+        );
+      }
       final retry = options.copyWith(
         headers: {
           ...options.headers,
