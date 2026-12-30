@@ -12,7 +12,7 @@ No milestone should modify main directly.
 - Add regression-test locations without changing production behavior.
 - Establish a required test gate for each subsequent milestone.
 
-## Milestone 2 - Offline queue reliability
+## Milestone 2 - Offline queue reliability (implemented; verification pending)
 
 - Keep queue storage available when response caching is disabled.
 - Ensure eligible mutations are durably written before returning a queued result.
@@ -55,3 +55,4 @@ For every milestone:
 
 The next milestone must not start until the current milestone has a passing
 test gate and an explicit review.
+
