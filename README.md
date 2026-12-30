@@ -307,6 +307,19 @@ from replaying. Protected anonymous operations do not cache or queue. Set
 `withAuth: true` explicitly on protected requests; supplying auth callbacks alone
 does not make every endpoint authenticated.
 
+In managed mode, LIKE sends credentials only to the client's base origin by
+default. Add other trusted API origins explicitly:
+
+```dart
+LikeAuthConfig(
+  trustedOrigins: {'https://identity.example.com'},
+  getToken: tokenStore.readAccessToken,
+)
+```
+
+On untrusted origins, LIKE strips `Authorization` and `x-api-key` before sending
+the request and does not run 401 refresh or logout handling.
+
 For applications that own token injection and 401 recovery, select
 `LikeAuthMode.applicationManaged`. LIKE then leaves credentials and 401 handling
 to your custom interceptor; 429 throttling remains available.
