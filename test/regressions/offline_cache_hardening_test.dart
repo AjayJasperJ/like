@@ -163,11 +163,13 @@ void main() {
         path: path,
         extra: {LikeSessionIdentity.scopeKey: 'budget-test', LikeSessionIdentity.currentKey: () => true},
       );
-      await LikeService.saveResponseToCache(Response(
+      final response = Response(
         requestOptions: options,
         data: {'value': 'x' * 45},
         statusCode: 200,
-      ));
+      );
+      expect(LikeSessionIdentity.canCacheResponse(response), isTrue);
+      await LikeService.saveResponseToCache(response);
     }
 
     await persist('/a');
