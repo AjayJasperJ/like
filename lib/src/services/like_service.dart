@@ -417,7 +417,7 @@ class LikeService {
     if (limitBytes <= 0 || entryBytes > limitBytes) return;
     final previous = cacheBox.get(key);
     await cacheBox.put(key, cacheEntry);
-    if (previous == null) _cacheWrites++;
+    _cacheWrites++;
     var totalBytes = cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry));
     while (totalBytes > limitBytes) {
       final candidates = cacheBox.keys.where((candidate) => candidate != key).toList();
