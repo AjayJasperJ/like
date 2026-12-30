@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:like/src/core/like_helpers.dart';
 import 'package:like/src/core/like_request_config.dart';
+import 'package:like/src/core/like_cache_policy.dart';
 import 'package:like/src/core/like_client_config.dart';
 import 'package:like/src/models/like_api_result.dart';
 import 'package:like/src/models/like_connectivity_check_result.dart';
