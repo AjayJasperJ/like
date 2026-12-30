@@ -24,6 +24,7 @@ JavaScript requires a WebView or browser engine.
   - [Latest updates](#latest-updates)
   - [Features](#features)
   - [Installation](#installation)
+  - [LIKE 3.0 package profiles](#like-30-package-profiles)
   - [1. Initialization](#1-initialization)
   - [2. Services and repositories](#2-services-and-repositories)
   - [3. State management and UI](#3-state-management-and-ui)
@@ -104,6 +105,45 @@ import 'package:like/like.dart';
 Android apps need Internet permission in the release manifest. Browser deployments
 need an API that permits their origin through CORS. Keep TLS verification enabled
 in production; browser certificate handling is controlled by the browser.
+
+## LIKE 3.0 package profiles
+
+LIKE 3.0 adds separately installable profiles so a small app can avoid full-profile
+plugins. The existing `like` package remains the full compatibility package. The
+profile package manifests and app-entry fixtures are in this repository branch;
+these new package names are not yet published to pub.dev.
+
+| Import package | Included |
+| --- | --- |
+| `like_lite` | Direct Dio HTTP, HTTPS required by default, TLS verification/pinning, typed results and multipart values. No auth lifecycle, cache, or offline queue. |
+| `like_basic` | Lite transport, optional bearer-token injection for the base/trusted origins, plus caller interceptors. Refresh/logout stay with the application. |
+| `like` | Existing complete package and compatibility import. |
+
+Example Lite import:
+
+```dart
+import 'package:like_lite/like_lite.dart';
+
+final client = LikeHttpLiteClient(baseUrl: 'https://api.example.com');
+final result = await client.request('GET', '/items');
+```
+
+Basic applications can provide a token supplier and custom interceptors:
+
+```dart
+import 'package:like_basic/like_basic.dart';
+
+final client = LikeBasicClient(
+  baseUrl: 'https://api.example.com',
+  getAccessToken: tokenStore.readAccessToken,
+  trustedOrigins: {'https://identity.example.com'},
+  interceptors: [appInterceptor],
+);
+```
+
+Lite and Basic reject cleartext HTTP unless `allowInsecureHttp: true` is set for
+local development. The profile behavior and app-size measurements are recorded in
+[`documents/like_3_0_modular_profiles.md`](documents/like_3_0_modular_profiles.md).
 
 ## 1. Initialization
 

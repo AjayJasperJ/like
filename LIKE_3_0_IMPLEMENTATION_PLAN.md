@@ -51,10 +51,10 @@ Coverage includes application-managed ownership, trusted-origin forwarding and
 stripping, interceptor preservation through `copyWith`, concurrent refresh
 coalescing, and a session switch during refresh.
 
-## Milestone 5 - Modular profiles (pending)
+## Milestone 5 - Modular profiles (in progress)
 
 - Extract like_core.
-- Build like_lite, like_basic, like_advanced and the full umbrella package.
+- Build the three app-facing tiers: like_lite, like_basic, and the full like package.
 - Keep optional dependencies out of lower profiles.
 - Measure release size and performance for each profile.
 
