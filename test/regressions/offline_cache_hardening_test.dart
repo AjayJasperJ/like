@@ -149,9 +149,11 @@ void main() {
   });
 
   test('API cache budget evicts least recently used responses and reports stats', () async {
-    await setup();
-    await LikeService.reset(closeBoxes: true);
-    await LikeService.init(config: config.copyWith(maxApiCacheMB: 0.00015));
+    await harness.setUp(config: config.copyWith(
+      cacheEnabled: true,
+      offlineSyncEnabled: true,
+      maxApiCacheMB: 0.00015,
+    ));
     LikeService.resetCacheStats();
     final (client, adapter) = createMockScopedClient(handler:(o,_,_) =>
       MockHttpClientAdapter.jsonResponse({'value': 'x' * 70}));
