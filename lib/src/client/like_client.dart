@@ -408,10 +408,11 @@ class LikeClient implements LikeHttpClient {
     LikeRequestConfig? requestConfig,
   }) async {
     final zoneArs = Zone.current[#likeActiveArs] as ARS?;
-    final finalARS =
-        ars ??
-        zoneArs ??
-        ARS(disableCache: disableCache, offlineSync: offlineSync);
+    final inheritedARS = ars ?? zoneArs ?? const ARS();
+    final finalARS = inheritedARS.copyWith(
+      offlineSync: offlineSync || inheritedARS.offlineSync,
+      disableCache: disableCache || inheritedARS.disableCache,
+    );
 
     final result = await _execute(
       method: method,
@@ -423,10 +424,10 @@ class LikeClient implements LikeHttpClient {
       options: Options(
         headers: headers,
         extra: {
+          ...finalARS.toJson(),
           'withAuth': withAuth,
           'disableCache': finalARS.disableCache,
           'offlineSync': finalARS.offlineSync,
-          ...finalARS.toJson(),
         },
       ),
     );
@@ -582,7 +583,8 @@ class LikeClient implements LikeHttpClient {
     LikeRequestConfig? requestConfig,
   }) async {
     final zoneArs = Zone.current[#likeActiveArs] as ARS?;
-    final finalARS = ars ?? zoneArs ?? ARS(offlineSync: offlineSync);
+    final inheritedARS = ars ?? zoneArs ?? const ARS();
+    final finalARS = inheritedARS.copyWith(offlineSync: offlineSync || inheritedARS.offlineSync);
     final formData = FormData();
 
     if (fields != null) {
@@ -648,12 +650,12 @@ class LikeClient implements LikeHttpClient {
       options: Options(
         headers: headers,
         extra: {
+          ...finalARS.toJson(),
           'withAuth': withAuth,
           'offlineSync': finalARS.offlineSync,
           'multipartFields': fields,
           'multipartFilePaths': filePaths,
           'multipartFiles': files,
-          ...finalARS.toJson(),
         },
       ),
     );
