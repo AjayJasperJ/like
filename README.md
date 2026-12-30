@@ -1,43 +1,55 @@
 # LIKE — Link Intelligent Kernel Engine
 
-[![pub.dev](https://img.shields.io/pub/v/like.svg)](https://pub.dev/packages/like)
-[![Docs](https://img.shields.io/badge/docs-ajayjasperj.github.io%2Flike-blue.svg)](https://ajayjasperj.github.io/like/)
-[![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![pub.dev](https://img.shields.io/pub/v/like.svg)](https://pub.dev/packages/like) [![Docs](https://img.shields.io/badge/docs-ajayjasperj.github.io%2Flike-blue.svg)](https://ajayjasperj.github.io/like/) [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> **Minimum SDK:** Flutter **3.44.0+** / Dart **3.12.0+**
+> Flutter 3.44+ · Dart 3.12+
 
 ![LIKE — Link Intelligent Kernel Engine](https://raw.githubusercontent.com/AjayJasperJ/like/29666f892b0f28c3b97686a5ed1db6e26b6da512/assets/banner_2.png)
 
-> **Main Documentation:** [https://ajayjasperj.github.io/like/](https://ajayjasperj.github.io/like/)
+LIKE is a Flutter networking toolkit built on Dio. Choose a small direct HTTP client, add app-owned token injection, or use the full client with caching and offline mutation support. Use it with Provider, Riverpod, BLoC/Cubit, or Flutter primitives.
 
-Flutter networking, caching and state coordination built on Dio. Use LIKE behind
-an injectable service and repository, then present the results with Provider,
-Riverpod, BLoC/Cubit or Flutter's own state primitives.
+LIKE works with JSON and other API responses. It does not render arbitrary HTML, CSS, or JavaScript; use a WebView or browser engine for that.
 
-LIKE renders API-driven Flutter interfaces. Rendering arbitrary HTML, CSS and
-JavaScript requires a WebView or browser engine.
+## Choose a package
+
+| Package | Best fit | Included |
+| --- | --- | --- |
+| `like_lite` | Small apps and simple API access | Direct Dio requests, HTTPS by default, TLS pinning, typed results, and multipart support. No cache, offline queue, or auth lifecycle. |
+| `like_basic` | Apps that need token injection but own session policy | Lite transport, a token supplier, trusted-origin checks, and custom interceptors. Your app owns refresh and logout. |
+| `like` | Apps that need the complete feature set | L1/L2 cache, SWR, offline sync, managed or app-owned auth, reactive queries, diagnostics, and UI helpers. |
+
+The `like_lite` and `like_basic` package manifests are in this repository but are not yet published on pub.dev. See [profile source setup](#use-the-30-profiles-from-the-repository).
+
+## Start with a request
+
+The published `like` package can be used as a direct HTTP client without initializing the full engine:
+
+```dart
+import 'package:like/like_http.dart' as http;
+
+Future<void> loadProducts() async {
+  final result = await http.get('https://dummyjson.com/products');
+  if (!result.isSuccess) {
+    throw StateError(result.error?.message ?? 'Request failed');
+  }
+  final products = result.data;
+  // Map products into your app's model or state.
+}
+```
+
+For cache, offline sync, or application session behavior, continue to [full client initialization](#full-engine-initialization). For architecture and test guidance, see [developer resources](#developer-resources-and-contributing).
 
 ## Contents
 
-- [LIKE — Link Intelligent Kernel Engine](#like--link-intelligent-kernel-engine)
-  - [Contents](#contents)
-  - [Latest updates](#latest-updates)
-  - [Features](#features)
-  - [Installation](#installation)
-  - [LIKE 3.0 package profiles](#like-30-package-profiles)
-  - [1. Initialization](#1-initialization)
-  - [2. Services and repositories](#2-services-and-repositories)
-  - [3. State management and UI](#3-state-management-and-ui)
-  - [4. Authentication and session ownership](#4-authentication-and-session-ownership)
-  - [5. Cache and mutation flows](#5-cache-and-mutation-flows)
-    - [Offline mutations are opt-in](#offline-mutations-are-opt-in)
-  - [6. Connectivity and notifications](#6-connectivity-and-notifications)
-    - [Slow API-path detection](#slow-api-path-detection)
-  - [7. Diagnostics and development tools](#7-diagnostics-and-development-tools)
-  - [8. Media and uploads](#8-media-and-uploads)
-  - [Complete example apps](#complete-example-apps)
-  - [Platform support and testing](#platform-support-and-testing)
-  - [Documentation and contributing](#documentation-and-contributing)
+- [Choose a package](#choose-a-package)
+- [Start with a request](#start-with-a-request)
+- [Latest updates](#latest-updates)
+- [Features](#features)
+- [Install and configure](#install-and-configure)
+- [Services, state, auth, cache, and offline sync](#1-initialization)
+- [Example apps](#complete-example-apps)
+- [Platform support and testing](#platform-support-and-testing)
+- [Developer resources and contributing](#developer-resources-and-contributing)
 
 ## Latest updates
 
@@ -75,7 +87,7 @@ and the independent `Like.showSlowInternetToasts` toggle.
 | Media               | Managed image cache (`AppCacheManager`), `LikeCacheImage`, and `multipart` uploads    |
 | Testing             | Public testing entry point, injectable transport and complete example flow tests            |
 
-## Installation
+## Install and configure
 
 `like` **2.7.3** requires **Flutter 3.44.0 / Dart 3.12 or newer**.
 
@@ -106,18 +118,24 @@ Android apps need Internet permission in the release manifest. Browser deploymen
 need an API that permits their origin through CORS. Keep TLS verification enabled
 in production; browser certificate handling is controlled by the browser.
 
-## LIKE 3.0 package profiles
+## Use the 3.0 profiles from the repository
 
-LIKE 3.0 adds separately installable profiles so a small app can avoid full-profile
-plugins. The existing `like` package remains the full compatibility package. The
-profile package manifests and app-entry fixtures are in this repository branch;
-these new package names are not yet published to pub.dev.
+The full `like` package remains the published compatibility choice. `like_lite` and
+`like_basic` are 3.0 source packages in this repository and are not yet published
+to pub.dev. Until publication, use the repository Git dependency and pin `ref`
+to a reviewed commit or release tag for reproducible builds. The matching app
+fixtures show complete path overrides and imports:
 
 | Import package | Included |
 | --- | --- |
 | `like_lite` | Direct Dio HTTP, HTTPS required by default, TLS verification/pinning, typed results and multipart values. No auth lifecycle, cache, or offline queue. |
 | `like_basic` | Lite transport, optional bearer-token injection for the base/trusted origins, plus caller interceptors. Refresh/logout stay with the application. |
 | `like` | Existing complete package and compatibility import. |
+
+For a repository checkout, start from the matching fixture’s `pubspec.yaml` and
+`main.dart`: [Lite app](examples/profile_lite_app), [Basic app](examples/profile_basic_app),
+and [Full app](examples/profile_full_app). The profile size results and native
+build checks are in [the profile report](documents/like_3_0_modular_profiles.md).
 
 Example Lite import:
 
@@ -639,9 +657,27 @@ Import `package:like/testing.dart` in tests to access transport adapters, cache,
 queue, registry and pipeline boundaries without private `src/` imports. Prefer
 injected fakes for unit tests and controlled adapters/fixtures for transport tests.
 
-## Documentation and contributing
+## Developer resources and contributing
 
 Read the full interactive documentation at **[ajayjasperj.github.io/like](https://ajayjasperj.github.io/like/)**.
+
+### For app developers
+
+Keep network calls in a service or repository and inject `LikeHttpClient` (or a
+scoped client) into that layer. LIKE does not require a specific state-management
+package. Start with the profile table above, then use the auth, cache, and offline
+sections for the behavior your app needs.
+
+### For maintainers and contributors
+
+The package boundary and source map are documented in [architecture](site/content/architecture.md).
+Use [the pipeline guide](site/content/pipeline.md) to check interceptor ordering,
+and [the testing guide](site/content/testing.md) for local, browser, and fixture
+commands. Prefer adding a focused regression test beside the code path you change.
+
+For changes to `like_core`, `like_lite`, or `like_basic`, run the corresponding
+profile fixture’s analyzer and tests; the [profile workflow](https://github.com/AjayJasperJ/like/actions/workflows/like-profile-apps.yml)
+also builds Lite, Basic, and Full Android arm64 APKs.
 
 | Guide                                                             | What it covers                                                        |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
