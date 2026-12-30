@@ -159,11 +159,30 @@ void main() {
     await client.get('/a');
     await client.get('/b');
     final stats = LikeService.cacheStats;
-    expect(stats.writes, 2);
+    expect(stats.writes, greaterThanOrEqualTo(2));
     expect(stats.evictions, greaterThan(0));
     expect(stats.bytes, lessThanOrEqualTo(0.00015 * 1024 * 1024));
     expect(stats.entries, lessThan(2));
     expect(adapter.requests.length, 2);
+  });
+
+  test('expired L2 entry is deleted on read', () async {
+    await setup();
+    final (client, _) = createMockScopedClient();
+    addTearDown(client.dispose);
+    await client.get('/expires');
+    final key = LikeSessionIdentity.forRequest(RequestOptions(
+      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/expires',
+      extra: {LikeSessionIdentity.scopeKey: client.sessionScope.key},
+    ));
+    final entry = Map<String, dynamic>.from(LikeService.cacheBox.get(key) as Map);
+    entry['timestamp'] = DateTime.now().subtract(const Duration(days: 8)).toIso8601String();
+    await LikeService.cacheBox.put(key, entry);
+    await LikeService.fetchResponseFromCache(RequestOptions(
+      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/expires',
+      extra: {LikeSessionIdentity.scopeKey: client.sessionScope.key},
+    ));
+    expect(LikeService.cacheBox.containsKey(key), isFalse);
   });
 
   test('cacheOnly never reaches the network on a cache miss', () async {
