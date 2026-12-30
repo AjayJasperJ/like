@@ -227,7 +227,7 @@ class LikeConstants {
   static int get cacheTTL => _config.cacheTTL;
 
   /// Maximum number of items kept in the fast, in-memory (L1) cache.
-  static int get maxL1CacheItems => _config.maxL1CacheItems;
+  static int get maxL1CacheItems => _config.maxL1CacheItems;\n  static double get maxApiCacheMB => _config.maxApiCacheMB;
 
   /// Maximum number of concurrent network requests allowed globally.
   static int get maxInFlightRequests => _config.maxInFlightRequests;
