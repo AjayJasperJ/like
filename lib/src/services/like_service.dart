@@ -304,7 +304,7 @@ class LikeService {
     final entry = cacheBox.get(key);
     if (entry == null) { _cacheMisses++; return null; }
 
-    if (entry != null && entry is Map) {
+    if (entry is Map) {
       final timestampStr = entry['timestamp'] as String?;
       final timestamp = DateTime.tryParse(timestampStr ?? '');
       if (timestamp == null) return null;
@@ -320,6 +320,7 @@ class LikeService {
           : Duration(days: LikeConstants.cacheTTL);
 
       if (DateTime.now().difference(timestamp) > maxAge) {
+        _cacheMisses++;
         // Remove expired entries eagerly so repeated cache reads do not keep
         // traversing dead records; pruning remains available for bulk cleanup.
         try {
@@ -347,6 +348,9 @@ class LikeService {
         decodedData = LikeUtils.castToMapStringDynamic(rawData);
       }
 
+      _cacheHits++;
+      final lastAccessed = DateTime.now().millisecondsSinceEpoch;
+      await cacheBox.put(key, {...entry, 'lastAccessed': lastAccessed});
       return Response(
         requestOptions: options,
         data: decodedData,
@@ -358,6 +362,7 @@ class LikeService {
         extra: {'isFromCache': true, 'timestamp': entry['timestamp']},
       );
     }
+    _cacheMisses++;
     return null;
   }
 
@@ -415,7 +420,6 @@ class LikeService {
     final entryBytes = _entryBytes(cacheEntry);
     final limitBytes = LikeConstants.maxApiCacheMB * 1024 * 1024;
     if (limitBytes <= 0 || entryBytes > limitBytes) return;
-    final previous = cacheBox.get(key);
     await cacheBox.put(key, cacheEntry);
     _cacheWrites++;
     var totalBytes = cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry));
