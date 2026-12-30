@@ -1,3 +1,18 @@
+## [3.0.0-beta.3] - Unreleased
+
+### Highlights
+
+- Present the three app-facing profiles: `like_lite` for direct HTTPS requests, `like_basic` for app-owned session policy with optional token injection, and `like` for the full toolkit.
+- Keep `like_core` as a shared internal package and retain the existing `package:like/like.dart` compatibility entry point.
+- Document cache, offline mutation, authentication-boundary, and modular-package behavior for beta evaluation.
+- Refresh the client and contributor onboarding and prepare a React-powered GitHub Pages landing page.
+
+### Beta status
+
+This is pre-release source documentation. It is not a stable 3.0 release, and this entry does not claim that all target-platform release checks or package publication have completed. See [the modular profile report](documents/like_3_0_modular_profiles.md) for the current evidence and remaining checks.
+
+---
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
