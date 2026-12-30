@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:async';\nimport 'dart:convert';
 import 'package:like/src/core/like_session_scope.dart';
 import 'package:hive/hive.dart';
 import 'package:dio/dio.dart';
@@ -36,7 +36,57 @@ enum LikeStorageStatus {
 /// Low-level service for interacting with LIKE's persistent Hive boxes.
 /// Handles caching, ETags, and the offline queue.
 /// Matches enterprise's NetworkBoxService parity.
+class LikeCacheStats {
+  final int hits;
+  final int misses;
+  final int writes;
+  final int evictions;
+  final int bytes;
+  final int entries;
+
+  const LikeCacheStats({
+    required this.hits,
+    required this.misses,
+    required this.writes,
+    required this.evictions,
+    required this.bytes,
+    required this.entries,
+  });
+}
+
 class LikeService {
+  static int _cacheHits = 0;
+  static int _cacheMisses = 0;
+  static int _cacheWrites = 0;
+  static int _cacheEvictions = 0;
+
+  static LikeCacheStats get cacheStats => LikeCacheStats(
+    hits: _cacheHits,
+    misses: _cacheMisses,
+    writes: _cacheWrites,
+    evictions: _cacheEvictions,
+    bytes: Hive.isBoxOpen(LikeConstants.boxApiCache)
+        ? cacheBox.values.fold<int>(0, (sum, entry) => sum + _entryBytes(entry))
+        : 0,
+    entries: Hive.isBoxOpen(LikeConstants.boxApiCache) ? cacheBox.length : 0,
+  );
+
+  @visibleForTesting
+  static void resetCacheStats() {
+    _cacheHits = 0;
+    _cacheMisses = 0;
+    _cacheWrites = 0;
+    _cacheEvictions = 0;
+  }
+
+  static int _entryBytes(dynamic entry) {
+    try {
+      return utf8.encode(jsonEncode(entry)).length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   static final Set<String> _invalidatedKeys = {};
   static final Map<String, int> _keyInvalidationGenerations = {};
   static int _invalidationGeneration = 0;
@@ -250,7 +300,7 @@ class LikeService {
     }
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return null;
-    final entry = cacheBox.get(key);
+    final entry = cacheBox.get(key);\n    if (entry == null) { _cacheMisses++; return null; }
 
     if (entry != null && entry is Map) {
       final timestampStr = entry['timestamp'] as String?;
@@ -346,7 +396,7 @@ class LikeService {
     final storageDurationMs =
         (options.extra['cacheStorageDuration'] as Duration?)?.inMilliseconds;
 
-    await cacheBox.put(key, {
+    final cacheEntry = {
       'formatVersion': 2,
       'scope': options.extra[LikeSessionIdentity.scopeKey] ?? '',
       'origin': options.uri.hasAuthority ? options.uri.origin : '',
@@ -356,7 +406,7 @@ class LikeService {
       'statusMessage': response.statusMessage,
       'headers': response.headers.map.map((key, value) => MapEntry(key, List<String>.from(value)))
         ..removeWhere((name, _) => const {'set-cookie', 'authorization', 'proxy-authenticate', 'www-authenticate'}.contains(name.toLowerCase())),
-      'timestamp': timestamp,
+      'timestamp': timestamp,\n      'lastAccessed': DateTime.now().millisecondsSinceEpoch,
       'storageDurationMs': ?storageDurationMs,
     });
     _invalidatedKeys.remove(key);
