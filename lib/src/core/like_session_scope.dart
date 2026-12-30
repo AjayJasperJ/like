@@ -90,7 +90,7 @@ class LikeSessionIdentity {
     final directives = (response.headers['cache-control'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim().split('=').first);
     if (directives.contains('no-store') || directives.contains('no-cache')) return false;
     final vary = (response.headers['vary'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim());
-    return vary.every((v) => v.isEmpty || v == 'accept' || v == 'accept-language');
+    return vary.every((v) => v.isEmpty || v == 'accept' || v == 'accept-language' || v == 'accept-encoding');
   }
 
   static bool isCurrent(RequestOptions options) {
