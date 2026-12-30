@@ -2,7 +2,7 @@
 
 ## Requirements
 
-The current source requires **Flutter 3.44.1 / Dart 3.12 or newer**. The minimum-SDK
+The current source requires **Flutter 3.44+ / Dart 3.12+ or newer**. The minimum-SDK
 workflow checks this separately from current stable. Android needs Internet
 permission in its release manifest. Browser APIs must permit your app through CORS.
 
