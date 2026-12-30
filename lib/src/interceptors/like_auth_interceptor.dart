@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:like/src/core/like_auth_config.dart';
 import 'package:like/src/core/like_constants.dart';
 import 'package:like/src/services/like_connectivity_manager.dart';
+import 'package:like/src/interceptors/like_trusted_origin_interceptor.dart';
 
 /// Interceptor to handle authentication tokens, 401 token refresh, and 429 rate limiting.
 /// Matches enterprise's AuthInterceptor parity.
@@ -131,24 +132,12 @@ class LikeAuthInterceptor extends Interceptor {
     return future;
   }
 
-  bool _isTrustedOrigin(RequestOptions options) {
-    final requestOrigin = LikeConnectivityManager.canonicalOrigin(
-      options.uri.toString(),
-    );
-    if (requestOrigin == null) return false;
-    final baseOrigin = LikeConnectivityManager.canonicalOrigin(
-      dio.options.baseUrl,
-    );
-    if (requestOrigin == baseOrigin) return true;
-    final configuredOrigins = <String>{
-      ...LikeConstants.current.authConfig?.trustedOrigins ?? const <String>{},
-      ...authConfig?.trustedOrigins ?? const <String>{},
-    };
-    return configuredOrigins.any(
-      (origin) =>
-          LikeConnectivityManager.canonicalOrigin(origin) == requestOrigin,
-    );
-  }
+  bool _isTrustedOrigin(RequestOptions options) =>
+      LikeTrustedOriginPolicy.isTrusted(
+        options,
+        dio: dio,
+        authConfig: authConfig,
+      );
 
   FutureOr<String?> _resolveToken() {
     if (authConfig?.getToken != null) {

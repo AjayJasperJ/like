@@ -9,6 +9,7 @@ import 'package:like/testing.dart';
 
 class _StubLiteAdapter implements HttpClientAdapter {
   final List<(String, String)> recorded = <(String, String)>[];
+  final List<Map<String, dynamic>> recordedHeaders = <Map<String, dynamic>>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -17,6 +18,7 @@ class _StubLiteAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     recorded.add((options.method, options.path));
+    recordedHeaders.add(Map<String, dynamic>.from(options.headers));
     if (options.path == '/err404') {
       return ResponseBody.fromString('{"message":"not found"}', 404);
     }
@@ -73,6 +75,45 @@ void main() {
       expect(types, isNot(contains(LikePerformanceInterceptor)));
       expect(types, isNot(contains(LikeThrottlingInterceptor)));
       expect(types, isNot(contains(LikeAuthInterceptor)));
+    });
+
+    test('origin guard strips credentials when auth is disabled', () async {
+      LikeConstants.apply(
+        LikeConfig(
+          projectName: 'origin_guard_only',
+          baseUrl: 'https://api.example.test',
+          cacheEnabled: false,
+          mockEnabled: false,
+          automaticConnectivityChecksEnabled: false,
+          offlineSyncEnabled: false,
+          maxAutoRetries: 0,
+          perfTrackingEnabled: false,
+          throttleEnabled: false,
+          rateLimitEnabled: false,
+          withAuthByDefault: false,
+          enableLogging: false,
+        ),
+      );
+      final client = LikeClient.scoped(
+        const LikeClientConfig(baseUrl: 'https://api.example.test'),
+      );
+      addTearDown(client.dispose);
+      final adapter = _StubLiteAdapter();
+      client.dio.httpClientAdapter = adapter;
+      await client.dio.get<dynamic>(
+        'https://outside.example.test/private',
+        options: Options(
+          headers: <String, String>{
+            'Authorization': 'Bearer caller-token',
+            'x-api-key': 'caller-key',
+          },
+        ),
+      );
+      expect(
+        adapter.recordedHeaders.single.containsKey('Authorization'),
+        isFalse,
+      );
+      expect(adapter.recordedHeaders.single.containsKey('x-api-key'), isFalse);
     });
 
     test(

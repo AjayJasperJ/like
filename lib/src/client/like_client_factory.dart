@@ -14,6 +14,7 @@ import 'package:like/src/client/like_request_registry.dart';
 import 'package:like/src/interceptors/like_mock_interceptor.dart';
 import 'package:like/src/interceptors/like_etag_interceptor.dart';
 import 'package:like/src/interceptors/like_auth_interceptor.dart';
+import 'package:like/src/interceptors/like_trusted_origin_interceptor.dart';
 import 'package:like/src/interceptors/like_logger_interceptor.dart';
 import 'package:like/src/interceptors/like_cache_interceptor.dart';
 import 'package:like/src/interceptors/like_offline_sync_interceptor.dart';
@@ -135,12 +136,11 @@ class LikeClientFactory {
 
         LikeNetworkQualityInterceptor(),
 
-        // 4. Security & Session (Last to ensure headers are final)
-        if ((authConfig?.mode ??
-                    LikeConstants.current.authConfig?.mode ??
-                    LikeAuthMode.managed) ==
-                LikeAuthMode.managed ||
-            LikeConstants.current.rateLimitEnabled)
+        // 4. Managed authentication and rate-limit behavior are optional.
+        if (authConfig != null ||
+            LikeConstants.current.authConfig != null ||
+            LikeConstants.current.rateLimitEnabled ||
+            LikeConstants.withAuthByDefault)
           LikeAuthInterceptor(
             dio: dio,
             authConfig: authConfig,
@@ -151,9 +151,9 @@ class LikeClientFactory {
                 LikeAuthMode.managed,
           ),
 
-        // 5. Developer-injected custom interceptors (outermost layer,
-        //    closest to the actual network wire).
+        // 5. Application interceptors run before the final credential boundary.
         ...customInterceptors,
+        LikeTrustedOriginInterceptor(dio: dio, authConfig: authConfig),
       ].whereType<Interceptor>(),
     );
   }

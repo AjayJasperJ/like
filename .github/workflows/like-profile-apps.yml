@@ -1,0 +1,83 @@
+name: LIKE profile app checks
+
+on:
+  push:
+    branches: [like-3.0-modular-profiles]
+  pull_request:
+    branches: [main]
+
+jobs:
+  profile-app:
+    name: ${{ matrix.profile }} entry and Android size
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [lite, basic, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.0
+          channel: stable
+          cache: true
+      - name: Create Android app fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          profile='${{ matrix.profile }}'
+          project_dir="$RUNNER_TEMP/like-profile-$profile"
+          project_name="like_profile_${profile}_app"
+          flutter create --platforms=android --project-name "$project_name" "$project_dir"
+          mkdir -p "$project_dir/test"
+          cp "examples/profile_${profile}_app/lib/main.dart" "$project_dir/lib/main.dart"
+          cp "examples/profile_${profile}_app/test/"*.dart "$project_dir/test/"
+          case "$profile" in
+            lite)
+              profile_dependency=$(printf '  like_lite:\n    path: %s/packages/like_lite\n' "$GITHUB_WORKSPACE")
+              overrides=$(printf '  like_core:\n    path: %s/packages/like_core\n' "$GITHUB_WORKSPACE")
+              ;;
+            basic)
+              profile_dependency=$(printf '  like_basic:\n    path: %s/packages/like_basic\n' "$GITHUB_WORKSPACE")
+              overrides=$(printf '  like_core:\n    path: %s/packages/like_core\n  like_lite:\n    path: %s/packages/like_lite\n' "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE")
+              ;;
+            full)
+              profile_dependency=$(printf '  like:\n    path: %s\n' "$GITHUB_WORKSPACE")
+              overrides=$(printf '  like:\n    path: %s\n' "$GITHUB_WORKSPACE")
+              ;;
+          esac
+          cat > "$project_dir/pubspec.yaml" <<EOF
+          name: $project_name
+          publish_to: none
+          version: 1.0.0+1
+          environment:
+            sdk: ">=3.12.0 <4.0.0"
+            flutter: ">=3.44.0"
+          dependencies:
+            flutter:
+              sdk: flutter
+          $profile_dependency
+          dev_dependencies:
+            flutter_test:
+              sdk: flutter
+            dio: ^5.10.0
+          dependency_overrides:
+          $overrides
+          flutter:
+            uses-material-design: true
+          EOF
+          cd "$project_dir"
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --release --target-platform android-arm64
+          mkdir -p "$GITHUB_WORKSPACE/profile-apk-output"
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          size=$(stat -c%s "$apk")
+          printf '%s\n' "$profile,$size" | tee "$GITHUB_WORKSPACE/profile-apk-output/${profile}-size.csv"
+          cp "$apk" "$GITHUB_WORKSPACE/profile-apk-output/${profile}-arm64.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: like-profile-${{ matrix.profile }}-android-arm64
+          path: profile-apk-output/*
+          if-no-files-found: error

@@ -1,0 +1,12 @@
+name: like_core
+description: Shared result, error, and response types for LIKE profiles.
+version: 3.0.0
+repository: https://github.com/AjayJasperJ/like
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.10.0
+  http_parser: ^4.1.2

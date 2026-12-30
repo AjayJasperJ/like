@@ -1,0 +1,11 @@
+name: like_basic
+description: Basic HTTP profile with interceptors and optional bearer injection.
+version: 3.0.0
+repository: https://github.com/AjayJasperJ/like
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+dependencies:
+  dio: ^5.10.0
+  like_core: ^3.0.0
+  like_lite: ^3.0.0

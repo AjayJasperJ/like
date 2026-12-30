@@ -1,0 +1,23 @@
+name: profile_basic_app
+description: LIKE 3.0 like_basic profile entry-point build fixture.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  like_basic:
+    path: ../../packages/like_basic
+dev_dependencies:
+  dio: ^5.10.0
+  flutter_test:
+    sdk: flutter
+dependency_overrides:
+  like_core:
+    path: ../../packages/like_core
+  like_lite:
+    path: ../../packages/like_lite
+flutter:
+  uses-material-design: true
