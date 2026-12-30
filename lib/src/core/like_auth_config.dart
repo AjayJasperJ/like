@@ -16,6 +16,11 @@ enum LikeAuthMode {
 class LikeAuthConfig {
   /// Selects whether LIKE or the application owns credential and 401 handling.
   final LikeAuthMode mode;
+
+  /// Additional origins allowed to receive LIKE-managed credentials.
+  /// The client's configured base origin is always trusted. Values may be
+  /// full URLs or origin-only URLs; paths are ignored.
+  final Set<String> trustedOrigins;
   /// Asynchronously fetches the current access token for outgoing requests.
   final FutureOr<String?> Function()? getToken;
 
@@ -32,6 +37,7 @@ class LikeAuthConfig {
 
   const LikeAuthConfig({
     this.mode = LikeAuthMode.managed,
+    this.trustedOrigins = const <String>{},
     this.getToken,
     this.refreshToken,
     this.onLogout,
@@ -48,6 +54,7 @@ class LikeAuthConfig {
 
   LikeAuthConfig copyWith({
     LikeAuthMode? mode,
+    Set<String>? trustedOrigins,
     FutureOr<String?> Function()? getToken,
     FutureOr<String?> Function()? refreshToken,
     FutureOr<void> Function({int? statusCode, bool force})? onLogout,
@@ -55,6 +62,7 @@ class LikeAuthConfig {
   }) {
     return LikeAuthConfig(
       mode: mode ?? this.mode,
+      trustedOrigins: trustedOrigins ?? this.trustedOrigins,
       getToken: getToken ?? this.getToken,
       refreshToken: refreshToken ?? this.refreshToken,
       onLogout: onLogout ?? this.onLogout,
@@ -64,7 +72,7 @@ class LikeAuthConfig {
 
   @override
   String toString() {
-    return 'LikeAuthConfig(mode: $mode, '
+    return 'LikeAuthConfig(mode: $mode, trustedOrigins: $trustedOrigins, '
         'hasTokenSupplier: $hasTokenSupplier, '
         'hasRefreshSupplier: $hasRefreshSupplier, '
         'hasLogoutSupplier: $hasLogoutSupplier, '
