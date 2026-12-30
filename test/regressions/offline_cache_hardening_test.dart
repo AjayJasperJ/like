@@ -136,4 +136,15 @@ void main() {
     expect(adapter.requests.length,1);
     expect(result.data?.headers.value('x-version'),'v1');
   });
+
+  test('explicit networkOnly policy bypasses L1 and L2', () async {
+    await setup();
+    final (client, adapter) = createMockScopedClient();
+    addTearDown(client.dispose);
+    await client.get('/policy', sessionStale: true);
+    await client.get('/policy', requestConfig: const LikeRequestConfig(
+      cachePolicy: LikeCachePolicy.networkOnly,
+    ));
+    expect(adapter.requests.length, 2);
+  });
 }
