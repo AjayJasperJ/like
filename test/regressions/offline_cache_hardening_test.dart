@@ -152,7 +152,7 @@ void main() {
     await harness.setUp(config: config.copyWith(
       cacheEnabled: true,
       offlineSyncEnabled: true,
-      maxApiCacheMB: 0.001,
+      maxApiCacheMB: 0.0007,
     ));
     LikeService.resetCacheStats();
 
@@ -184,6 +184,7 @@ void main() {
       extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
     ));
     expect(LikeService.cacheBox.length, 2, reason: 'budget should fit two entries');
+    final twoEntryBytes = LikeService.cacheStats.bytes;
     final entryA = Map<String, dynamic>.from(LikeService.cacheBox.get(keyA) as Map);
     await LikeService.cacheBox.put(keyA, {...entryA, 'lastAccessed': 999999999999999});
     final entryB = Map<String, dynamic>.from(LikeService.cacheBox.get(keyB) as Map);
@@ -200,7 +201,7 @@ void main() {
     final stats = LikeService.cacheStats;
     expect(stats.writes, 3);
     expect(stats.evictions, 1);
-    expect(stats.bytes, lessThanOrEqualTo(0.001 * 1024 * 1024));
+    expect(stats.bytes, lessThanOrEqualTo(0.0007 * 1024 * 1024));
   });
 
   test('expired L2 entry is deleted on read', () async {
