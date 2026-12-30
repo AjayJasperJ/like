@@ -42,8 +42,7 @@ class LikeEtagInterceptor extends Interceptor {
         LikeSessionIdentity.isCacheableReadMethod(
           response.requestOptions.method,
         ) &&
-        response.requestOptions.extra['disableCache'] != true &&
-        response.extra['isMocked'] != true) {
+        LikeSessionIdentity.canCacheResponse(response)) {
       // Store new ETag on successful 200
       final etag = response.headers.value('etag');
       if (etag != null && response.statusCode == 200) {
@@ -63,6 +62,7 @@ class LikeEtagInterceptor extends Interceptor {
     final response = err.response;
     if (response != null &&
         response.statusCode == 304 &&
+        err.requestOptions.extra['disableCache'] != true &&
         LikeSessionIdentity.isCacheableReadMethod(err.requestOptions.method)) {
       final key = LikeSessionIdentity.forRequest(err.requestOptions);
 
