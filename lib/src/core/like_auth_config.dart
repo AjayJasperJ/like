@@ -5,7 +5,17 @@ import 'dart:async';
 /// Can be supplied globally via [LikeConfig.authConfig], per-client via
 /// [LikeClientConfig.authConfig] or [LikeClient(authConfig: ...)], or via
 /// legacy static callbacks on [LikeAuthInterceptor].
+enum LikeAuthMode {
+  /// LIKE injects credentials and owns 401 refresh/logout callbacks.
+  managed,
+
+  /// The application owns credentials and 401 handling through custom interceptors.
+  applicationManaged,
+}
+
 class LikeAuthConfig {
+  /// Selects whether LIKE or the application owns credential and 401 handling.
+  final LikeAuthMode mode;
   /// Asynchronously fetches the current access token for outgoing requests.
   final FutureOr<String?> Function()? getToken;
 
@@ -21,6 +31,7 @@ class LikeAuthConfig {
   final FutureOr<String?> Function()? getApiKey;
 
   const LikeAuthConfig({
+    this.mode = LikeAuthMode.managed,
     this.getToken,
     this.refreshToken,
     this.onLogout,
@@ -36,12 +47,14 @@ class LikeAuthConfig {
   bool get hasApiKeySupplier => getApiKey != null;
 
   LikeAuthConfig copyWith({
+    LikeAuthMode? mode,
     FutureOr<String?> Function()? getToken,
     FutureOr<String?> Function()? refreshToken,
     FutureOr<void> Function({int? statusCode, bool force})? onLogout,
     FutureOr<String?> Function()? getApiKey,
   }) {
     return LikeAuthConfig(
+      mode: mode ?? this.mode,
       getToken: getToken ?? this.getToken,
       refreshToken: refreshToken ?? this.refreshToken,
       onLogout: onLogout ?? this.onLogout,
@@ -51,7 +64,7 @@ class LikeAuthConfig {
 
   @override
   String toString() {
-    return 'LikeAuthConfig('
+    return 'LikeAuthConfig(mode: $mode, '
         'hasTokenSupplier: $hasTokenSupplier, '
         'hasRefreshSupplier: $hasRefreshSupplier, '
         'hasLogoutSupplier: $hasLogoutSupplier, '
