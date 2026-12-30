@@ -307,6 +307,36 @@ from replaying. Protected anonymous operations do not cache or queue. Set
 `withAuth: true` explicitly on protected requests; supplying auth callbacks alone
 does not make every endpoint authenticated.
 
+For applications that own token injection and 401 recovery, select
+`LikeAuthMode.applicationManaged`. LIKE then leaves credentials and 401 handling
+to your custom interceptor; 429 throttling remains available.
+
+```dart
+final client = LikeClient.scoped(
+  LikeClientConfig(
+    baseUrl: 'https://api.example.com',
+    authConfig: const LikeAuthConfig(
+      mode: LikeAuthMode.applicationManaged,
+    ),
+    interceptors: [
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await tokenStore.readAccessToken();
+          if (token != null) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+        onError: (error, handler) async {
+          // Application-owned refresh/retry/logout policy.
+          handler.next(error);
+        },
+      ),
+    ],
+  ),
+);
+```
+
 ## 5. Cache and mutation flows
 
 | Layer/policy  | Behavior                                                     |
