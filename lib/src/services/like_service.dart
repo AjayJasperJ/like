@@ -267,7 +267,14 @@ class LikeService {
           ? Duration(milliseconds: storageDurationMs)
           : Duration(days: LikeConstants.cacheTTL);
 
-      if (DateTime.now().difference(timestamp) > maxAge) return null;
+      if (DateTime.now().difference(timestamp) > maxAge) {
+        // Remove expired entries eagerly so repeated cache reads do not keep
+        // traversing dead records; pruning remains available for bulk cleanup.
+        try {
+          await cacheBox.delete(key);
+        } catch (_) {}
+        return null;
+      }
 
       final dynamic rawData = entry['data'];
       dynamic decodedData;
