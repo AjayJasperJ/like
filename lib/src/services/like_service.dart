@@ -301,7 +301,8 @@ class LikeService {
     }
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return null;
-    final entry = cacheBox.get(key);\n    if (entry == null) { _cacheMisses++; return null; }
+    final entry = cacheBox.get(key);
+    if (entry == null) { _cacheMisses++; return null; }
 
     if (entry != null && entry is Map) {
       final timestampStr = entry['timestamp'] as String?;
