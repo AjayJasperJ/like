@@ -1,30 +1,37 @@
 # Releases & migration
 
-## Source, publication and deployment are different
+## Current line: 3.0.0-beta.3
 
-| Event | What it does |
-| --- | --- |
-| Merge into main | Updates source and starts normal checks |
-| `v<pubspec-version>` tag | Runs gated package publication workflow |
-| `apps-v*` tag | Builds/checks and attaches three demo APKs to a release |
-| Documentation site workflow | Builds docs and deploys main through GitHub Pages |
+This repository is preparing the third 3.0 beta. It is a pre-release for evaluation and integration work; stable 3.0 will be announced separately after its release checks finish. A repository version does not prove that a package version is published on pub.dev.
 
-Before first package publication, the owner configures pub.dev Admin automated
-publishing for `AjayJasperJ/like` and the intended tag identity. Do not assume a
-workflow configures that external setting. Production app signing needs protected
-keys; demo APKs use evaluation signing.
+The 3.0 package layout has three app-facing profiles:
 
-## Migrating to 2.4.0 source
+| Profile | Import | Responsibility |
+| --- | --- | --- |
+| Lite | `package:like_lite/like_lite.dart` | Direct HTTP transport, HTTPS by default, TLS setup and typed results |
+| Basic | `package:like_basic/like_basic.dart` | Lite transport, optional token injection and caller interceptors; the app owns refresh and logout |
+| Full | `package:like/like.dart` | Full client, cache, offline mutation support and optional state/UI integrations |
 
-- Upgrade to Flutter 3.44.1 / Dart 3.12 or newer.
-- Replace obsolete root-level token arguments with `LikeAuthConfig`.
-- Pass explicit `withAuth` and opt-in `offlineSync` flags at request boundaries.
-- Set account/environment scope after login and reset it on logout.
-- Review legacy ownerless queued entries; they stay blocked until explicitly resolved.
-- Use resource tags/shared queries when cross-screen invalidation is required.
-- Do not expect diagnostic payloads to appear in release logs; use typed traces.
-- Image bytes/current caches are not encrypted by LIKE; remove stale encryption assumptions.
+`like_core` supplies shared types and is not an app-facing client. The Lite and Basic packages are available from this repository; verify pub.dev before relying on package publication.
 
-See the repository CHANGELOG and `documents/releases.md` for release gates and
-compatibility details. The generated [API index](api/) and source revision footer
-identify the implementation behind this documentation build.
+## What is verified
+
+- Lite, Basic and Full app fixtures passed analyzer/tests and produced Android arm64 release APKs in [GitHub Actions run 6](https://github.com/AjayJasperJ/like/actions/runs/52768310156).
+- The same run reported fixture APK sizes of 15,668,812 bytes (Lite), 15,668,812 bytes (Basic) and 16,301,282 bytes (Full). These are demo-app outputs, not the incremental size of the packages in a production app.
+- Web release output and earlier root test results are summarized in the [profile report](../../documents/like_3_0_modular_profiles.md).
+
+These checks do not establish that every target platform or all release gates have passed. Check the current Actions results before adopting a beta in production.
+
+## Using a beta from source
+
+For repository-only profile packages, start from the matching fixture under `examples/profile_*_app`. Pin a reviewed commit SHA in your application dependency instead of following a moving branch. Check the version and publication state before using `flutter pub add`.
+
+## Migrating from the 2.x package
+
+- Existing full-client code continues to use `package:like/like.dart`; choose Lite or Basic only when their smaller responsibility fits your app.
+- Basic supplies an access token when requested; your application owns refresh, logout, session switching and retry policy.
+- Review managed-auth behavior and trusted-origin configuration before forwarding credentials to additional hosts.
+- Offline mutation queueing is opt-in. Check session ownership, persistence initialization, idempotency and replay policy for each mutation.
+- Review cache policy and invalidation tags; do not assume a request is persisted or queued unless its policy explicitly enables it.
+
+See the [quick start](quickstart/) and [authentication guide](authentication/) before changing production request flows.
