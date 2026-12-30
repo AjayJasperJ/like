@@ -14,6 +14,7 @@ class LikeAuthInterceptor extends Interceptor {
 
   /// Instance-specific authentication configuration.
   final LikeAuthConfig? authConfig;
+  final bool authHandlingEnabled;
 
   static final Map<String, DateTime> _rateLimitedUntilByOrigin = {};
   final LikeRetryPolicy retryPolicy;
@@ -78,6 +79,7 @@ class LikeAuthInterceptor extends Interceptor {
   LikeAuthInterceptor({
     required this.dio,
     this.authConfig,
+    this.authHandlingEnabled = true,
     LikeRetryPolicy? retryPolicy,
   }) : retryPolicy = retryPolicy ?? LikeRetryPolicy();
 
@@ -218,7 +220,7 @@ class LikeAuthInterceptor extends Interceptor {
         options.extra['withAuth'] ?? LikeConstants.withAuthByDefault;
     final bool isRetry = options.extra['isRetry'] ?? false;
 
-    if (withAuth && !isRetry) {
+    if (authHandlingEnabled && withAuth && !isRetry) {
       try {
         final token = await _resolveToken();
         if (token != null && token.isNotEmpty) {
@@ -227,12 +229,14 @@ class LikeAuthInterceptor extends Interceptor {
       } catch (_) {}
     }
 
-    try {
-      final apiKey = await _resolveApiKey();
-      if (apiKey != null && apiKey.isNotEmpty) {
-        options.headers['x-api-key'] = apiKey;
-      }
-    } catch (_) {}
+    if (authHandlingEnabled) {
+      try {
+        final apiKey = await _resolveApiKey();
+        if (apiKey != null && apiKey.isNotEmpty) {
+          options.headers['x-api-key'] = apiKey;
+        }
+      } catch (_) {}
+    }
 
     return handler.next(options);
   }
@@ -251,7 +255,7 @@ class LikeAuthInterceptor extends Interceptor {
       );
       return;
     }
-    if (err.response?.statusCode == 401 && withAuth) {
+    if (authHandlingEnabled && err.response?.statusCode == 401 && withAuth) {
       if (err.requestOptions.extra['isRetry'] == true ||
           !_isReplayEligible(err.requestOptions)) {
         if (err.requestOptions.extra['isRetry'] == true) {
