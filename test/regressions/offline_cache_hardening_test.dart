@@ -184,7 +184,6 @@ void main() {
       extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
     ));
     expect(LikeService.cacheBox.length, 2, reason: 'budget should fit two entries');
-    final twoEntryBytes = LikeService.cacheStats.bytes;
     final entryA = Map<String, dynamic>.from(LikeService.cacheBox.get(keyA) as Map);
     await LikeService.cacheBox.put(keyA, {...entryA, 'lastAccessed': 999999999999999});
     final entryB = Map<String, dynamic>.from(LikeService.cacheBox.get(keyB) as Map);
