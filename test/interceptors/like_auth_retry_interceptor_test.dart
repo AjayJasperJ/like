@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/testing.dart';
@@ -267,6 +269,86 @@ void main() {
         expect(attempts, 1);
       },
     );
+    test('managed credentials are stripped from untrusted origins', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'));
+      final adapter = MockHttpClientAdapter();
+      dio.httpClientAdapter = adapter;
+      dio.interceptors.add(LikeAuthInterceptor(
+        dio: dio,
+        authConfig: LikeAuthConfig(
+          trustedOrigins: const {'https://auth.example.test'},
+          getToken: () async => 'managed-token',
+          getApiKey: () async => 'managed-key',
+        ),
+      ));
+
+      await dio.get<dynamic>(
+        '/private',
+        options: Options(extra: {'withAuth': true}),
+      );
+      await dio.get<dynamic>(
+        'https://untrusted.example/private',
+        options: Options(
+          extra: {'withAuth': true},
+          headers: {'Authorization': 'Bearer caller-token', 'x-api-key': 'caller-key'},
+        ),
+      );
+      await dio.get<dynamic>(
+        'https://auth.example.test/private',
+        options: Options(extra: {'withAuth': true}),
+      );
+
+      expect(adapter.requests[0].headers['Authorization'], 'Bearer managed-token');
+      expect(adapter.requests[0].headers['x-api-key'], 'managed-key');
+      expect(adapter.requests[1].headers.containsKey('Authorization'), isFalse);
+      expect(adapter.requests[1].headers.containsKey('x-api-key'), isFalse);
+      expect(adapter.requests[2].headers['Authorization'], 'Bearer managed-token');
+      dio.close(force: true);
+    });
+
+    test('session switch during refresh prevents retry with the old session', () async {
+      var currentScope = 'user-a';
+      var logoutCalls = 0;
+      final refreshStarted = Completer<void>();
+      final releaseRefresh = Completer<String?>();
+      final dio = Dio(BaseOptions(baseUrl: TestFixtures.baseUrl));
+      final adapter = MockHttpClientAdapter((options, _, _) =>
+          MockHttpClientAdapter.jsonResponse({'unauthorized': true}, statusCode: 401));
+      dio.httpClientAdapter = adapter;
+      dio.interceptors.add(LikeAuthInterceptor(
+        dio: dio,
+        authConfig: LikeAuthConfig(
+          getToken: () async => 'old-token',
+          refreshToken: () {
+            if (!refreshStarted.isCompleted) refreshStarted.complete();
+            return releaseRefresh.future;
+          },
+          onLogout: ({statusCode, force = false}) { logoutCalls++; },
+        ),
+      ));
+
+      final request = dio.get<dynamic>(
+        '/private',
+        options: Options(extra: {
+          'withAuth': true,
+          LikeSessionIdentity.scopeKey: 'user-a',
+          LikeSessionIdentity.currentKey: () => currentScope == 'user-a',
+        }),
+      );
+      await refreshStarted.future;
+      currentScope = 'user-b';
+      releaseRefresh.complete('new-token');
+      try {
+        await request;
+        fail('the original 401 should be returned');
+      } on DioException {
+        // No replay occurs after ownership changes during refresh.
+      }
+      expect(adapter.requests, hasLength(1));
+      expect(logoutCalls, 0);
+      dio.close(force: true);
+    });
+
     test('applicationManaged leaves credentials and 401 lifecycle to app interceptors', () async {
       var tokenReads = 0;
       var refreshCalls = 0;
