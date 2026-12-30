@@ -30,6 +30,7 @@ jobs:
           project_name="like_profile_${profile}_app"
           flutter create --platforms=android --project-name "$project_name" "$project_dir"
           mkdir -p "$project_dir/test"
+          rm -f "$project_dir/test/widget_test.dart"
           cp "examples/profile_${profile}_app/lib/main.dart" "$project_dir/lib/main.dart"
           cp "examples/profile_${profile}_app/test/"*.dart "$project_dir/test/"
           case "$profile" in
@@ -60,6 +61,7 @@ jobs:
           dev_dependencies:
             flutter_test:
               sdk: flutter
+            flutter_lints: ^6.0.0
             dio: ^5.10.0
           dependency_overrides:
           $overrides
