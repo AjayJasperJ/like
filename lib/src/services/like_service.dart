@@ -23,7 +23,7 @@ enum LikeStorageStatus {
   /// Persistent Hive boxes are open and usable.
   available,
 
-  /// Persistent cache was disabled via `LikeConfig.cacheEnabled = false`.
+  /// Persistent storage disabled (both cache and offline sync off, or WASM).
   disabled,
 
   /// Storage initialization exceeded `LikeConfig.initTimeout`.
@@ -158,7 +158,7 @@ class LikeService {
     LikeConfig config,
     void Function(String) logDebug,
   ) async {
-    if (!config.cacheEnabled || kIsWasm) {
+    if ((!config.cacheEnabled && !config.offlineSyncEnabled) || kIsWasm) {
       _storageAvailable = false;
       _storageStatus = LikeStorageStatus.disabled;
       _storageError = null;
@@ -175,9 +175,11 @@ class LikeService {
 
       logDebug('DEBUG: Opening Hive boxes starting');
       await Future.wait([
-        Hive.openBox(LikeConstants.boxApiCache),
-        Hive.openBox(LikeConstants.boxCacheMetadata),
-        Hive.openBox(LikeConstants.boxEtags),
+        if (config.cacheEnabled) ...[
+          Hive.openBox(LikeConstants.boxApiCache),
+          Hive.openBox(LikeConstants.boxCacheMetadata),
+          Hive.openBox(LikeConstants.boxEtags),
+        ],
         Hive.openBox(LikeConstants.boxOfflineQueue),
       ]).timeout(config.initTimeout);
       _storageAvailable = true;
@@ -242,7 +244,8 @@ class LikeService {
   static Future<Response?> fetchResponseFromCache(
     RequestOptions options,
   ) async {
-    if (!Hive.isBoxOpen(LikeConstants.boxApiCache)) return null;
+    if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
+        !Hive.isBoxOpen(LikeConstants.boxApiCache)) return null;
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return null;
     final entry = cacheBox.get(key);
@@ -286,7 +289,11 @@ class LikeService {
       return Response(
         requestOptions: options,
         data: decodedData,
-        statusCode: 200,
+        statusCode: entry['statusCode'] as int? ?? 200,
+        statusMessage: entry['statusMessage'] as String?,
+        headers: Headers.fromMap((entry['headers'] as Map? ?? const {}).map(
+          (key, value) => MapEntry(key.toString(), List<String>.from(value as List)),
+        )),
         extra: {'isFromCache': true, 'timestamp': entry['timestamp']},
       );
     }
@@ -319,7 +326,7 @@ class LikeService {
   static Future<void> saveResponseToCache(Response response) async {
     if (!Hive.isBoxOpen(LikeConstants.boxApiCache)) return;
     final options = response.requestOptions;
-    if (options.extra['disableCache'] == true) return;
+    if (!LikeSessionIdentity.canCacheResponse(response)) return;
 
     final key = LikeSessionIdentity.forRequest(options);
     if (_invalidatedKeys.contains(key)) return;
@@ -336,6 +343,10 @@ class LikeService {
       'origin': options.uri.hasAuthority ? options.uri.origin : '',
       'tags': options.extra['like.cacheTags'] ?? const <String>[],
       'data': data,
+      'statusCode': response.statusCode,
+      'statusMessage': response.statusMessage,
+      'headers': response.headers.map.map((key, value) => MapEntry(key, List<String>.from(value)))
+        ..removeWhere((name, _) => const {'set-cookie', 'authorization', 'proxy-authenticate', 'www-authenticate'}.contains(name.toLowerCase())),
       'timestamp': timestamp,
       'storageDurationMs': ?storageDurationMs,
     });
