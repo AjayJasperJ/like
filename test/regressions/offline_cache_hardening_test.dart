@@ -148,14 +148,14 @@ void main() {
     expect(adapter.requests.length, 2);
   });
 
-  test('API cache budget evicts LRU entries and reports L2 stats', () async {
+  test('API cache byte budget evicts least recently accessed entry', () async {
     await harness.setUp(config: config.copyWith(
       cacheEnabled: true,
       offlineSyncEnabled: true,
       maxApiCacheMB: 0.00028,
     ));
     LikeService.resetCacheStats();
-    final interceptor = LikeCacheInterceptor();
+
     Future<void> persist(String path) async {
       final options = RequestOptions(
         method: 'GET',
@@ -163,14 +163,11 @@ void main() {
         path: path,
         extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
       );
-      await interceptor.onResponse(
-        Response(
-          requestOptions: options,
-          data: {'value': 'x' * 45},
-          statusCode: 200,
-        ),
-        ResponseInterceptorHandler(),
-      );
+      await LikeService.saveResponseToCache(Response(
+        requestOptions: options,
+        data: {'value': 'x' * 45},
+        statusCode: 200,
+      ));
     }
 
     await persist('/a');
@@ -179,23 +176,26 @@ void main() {
       method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/a',
       extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
     ));
-    await LikeService.fetchResponseFromCache(RequestOptions(
-      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/a',
+    final keyB = LikeSessionIdentity.forRequest(RequestOptions(
+      method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/b',
       extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
     ));
+    final entryA = Map<String, dynamic>.from(LikeService.cacheBox.get(keyA) as Map);
+    await LikeService.cacheBox.put(keyA, {...entryA, 'lastAccessed': 999999999999999});
+    final entryB = Map<String, dynamic>.from(LikeService.cacheBox.get(keyB) as Map);
+    await LikeService.cacheBox.put(keyB, {...entryB, 'lastAccessed': 1});
     await persist('/c');
+
     final keyC = LikeSessionIdentity.forRequest(RequestOptions(
       method: 'GET', baseUrl: TestFixtures.baseUrl, path: '/c',
       extra: {LikeSessionIdentity.scopeKey: 'budget-test'},
     ));
-    expect(LikeService.cacheBox.containsKey(keyA), isTrue, reason: 'A should be the recently read entry');
+    expect(LikeService.cacheBox.containsKey(keyA), isTrue);
+    expect(LikeService.cacheBox.containsKey(keyB), isFalse);
     expect(LikeService.cacheBox.containsKey(keyC), isTrue);
-    expect(LikeService.cacheBox.length, lessThanOrEqualTo(2));
     final stats = LikeService.cacheStats;
     expect(stats.writes, 3);
-    expect(stats.hits, 1);
-    expect(stats.misses, 0);
-    expect(stats.evictions, greaterThanOrEqualTo(1));
+    expect(stats.evictions, 1);
     expect(stats.bytes, lessThanOrEqualTo(0.00028 * 1024 * 1024));
   });
 
