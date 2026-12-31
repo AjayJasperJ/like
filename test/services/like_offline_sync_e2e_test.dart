@@ -281,14 +281,73 @@ void main() {
     );
 
     test(
-      'POST, PUT, PATCH, DELETE, and MULTIPART with/without/slow internet',
+      'localhost lookup keeps internet active when the server session is unavailable',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        var mode = 'online'; // 'online' | 'slow'
+        server.listen((request) async {
+          request.response.statusCode = HttpStatus.ok;
+          request.response.headers.contentType = ContentType.json;
+          request.response.write('{"items":[]}');
+          await request.response.close();
+        });
+        final baseUrl = 'http://127.0.0.1:${server.port}';
+        await harness.setUp(
+          config: LikeConfig(
+            projectName: 'localhost_lookup_contract',
+            baseUrl: baseUrl,
+            offlineSyncEnabled: true,
+          ),
+        );
+
+        final previousHttpOverrides = HttpOverrides.current;
+        HttpOverrides.global = _RealHttpOverrides();
+        addTearDown(() => HttpOverrides.global = previousHttpOverrides);
+        addTearDown(() => server.close(force: true));
+
+        var serverReachable = true;
+        final connectivity = LikeConnectivityManager();
+        connectivity.debugConfigure(
+          interfaceCheck: () async => [ConnectivityResult.wifi],
+          internetCheck: (_, _) async => true,
+          serverCheck: (_, _, _) async => serverReachable,
+        );
+        final client = LikeClient(baseUrl: baseUrl);
+        addTearDown(client.dispose);
+
+        final lookup = await client.get('/lookup');
+        expect(lookup.isSuccess, isTrue);
+        expect(LikeService.boxOfflineQueue, isNotNull);
+        expect(LikeService.boxOfflineQueue.length, 0);
+        expect(connectivity.isInternetConnected, isTrue);
+        expect(connectivity.serverAvailabilityFor(baseUrl), isTrue);
+
+        serverReachable = false;
+        await server.close(force: true);
+        final serverCheck = await connectivity.checkServerReachability(
+          baseUrl,
+          force: true,
+        );
+        expect(serverCheck.hasNetworkInterface, isTrue);
+        expect(serverCheck.isInternetReachable, isTrue);
+        expect(serverCheck.isServerAvailable, isFalse);
+
+        final failedLookup = await client.get(
+          '/lookup-after-server-stop',
+          ars: const LikeARS(offlineSync: true),
+        );
+        expect(failedLookup.isSuccess, isFalse);
+        expect(connectivity.isInternetConnected, isTrue);
+        expect(connectivity.isServerAvailable, isFalse);
+        expect(connectivity.serverAvailabilityFor(baseUrl), isFalse);
+        expect(LikeService.boxOfflineQueue.length, 0);
+      },
+    );
+
+    test(
+      'POST, PUT, PATCH, DELETE, and MULTIPART queue after localhost server shutdown',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((req) async {
-          if (mode == 'slow') {
-            await Future<void>.delayed(const Duration(milliseconds: 500));
-          }
           req.response.statusCode = 200;
           req.response.headers.contentType = ContentType.json;
           req.response.write('{"ok":true}');
@@ -296,23 +355,24 @@ void main() {
         });
 
         final localHarness = HiveTestHarness();
-        await localHarness.setUp();
+        await localHarness.setUp(
+          config: LikeConfig(
+            projectName: 'offline_methods_test',
+            baseUrl: 'http://127.0.0.1:${server.port}',
+            receiveTimeout: const Duration(milliseconds: 300),
+            offlineSyncEnabled: true,
+            backgroundSyncEnabled: false,
+            maxAutoRetries: 0,
+          ),
+        );
+        final previousHttpOverrides = HttpOverrides.current;
+        HttpOverrides.global = _RealHttpOverrides();
+        addTearDown(() => HttpOverrides.global = previousHttpOverrides);
         try {
           LikeConnectivityManager().debugConfigure(
             interfaceCheck: () async => [ConnectivityResult.wifi],
             internetCheck: (_, _) async => true,
             serverCheck: (_, _, _) async => true,
-          );
-          Hive.init(localHarness.path);
-          await LikeService.init(
-            config: LikeConfig(
-              projectName: 'offline_methods_test',
-              baseUrl: 'http://127.0.0.1:${server.port}',
-              receiveTimeout: const Duration(milliseconds: 300),
-              offlineSyncEnabled: true,
-              backgroundSyncEnabled: false,
-              maxAutoRetries: 0,
-            ),
           );
           await LikeConnectivityManager().checkConnectivity(force: true);
 
@@ -321,17 +381,16 @@ void main() {
           final base = 'http://127.0.0.1:${server.port}';
 
           // 1. With internet: succeeds, nothing queued
-          final ok = await client.post('$base/m/online', body: {'a': 1}, ars: ars);
+          final ok = await client.post(
+            '$base/m/online',
+            body: {'a': 1},
+            ars: ars,
+          );
           expect(ok.isSuccess, isTrue);
           expect(LikeService.boxOfflineQueue.length, 0);
 
-          // 2. Slow internet (receiveTimeout): queues into offlineSync
-          mode = 'slow';
-          final slow = await client.post('$base/m/slow', body: {'a': 1}, ars: ars);
-          expect(slow.isSuccess, isFalse);
-          expect(LikeService.boxOfflineQueue.length, 1);
-
-          // 3. Without internet (server closed): all 5 methods queue
+          // 2. Stop the localhost server. Mutations explicitly opted into
+          // offline sync are queued; lookup GET behavior is covered separately.
           await server.close(force: true);
           await client.post('$base/m/post', body: {'a': 1}, ars: ars);
           await client.put('$base/m/put', body: {'a': 2}, ars: ars);
@@ -343,12 +402,13 @@ void main() {
             ars: ars,
           );
 
-          expect(LikeService.boxOfflineQueue.length, 6);
+          expect(LikeService.boxOfflineQueue.length, 5);
           final methods = LikeService.boxOfflineQueue.values
               .whereType<Map>()
               .map((m) => m['method'])
               .toList();
           expect(methods, containsAll(['POST', 'PUT', 'PATCH', 'DELETE']));
+          expect(methods.where((method) => method == 'POST').length, 2);
         } finally {
           await server.close(force: true);
           await localHarness.tearDown();

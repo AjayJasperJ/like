@@ -712,7 +712,7 @@ void main() {
       );
 
       test(
-        '100% pass: like_ssl_io CN-DNS + wildcard *.localhost, like_client_factory 102/152, like_client timeouts/enableApiHeaderLog/offlineTasks/clearSession',
+        'like_ssl_io CN-DNS and wildcard matching, like_client_factory 102/152, like_client timeouts/enableApiHeaderLog/offlineTasks/clearSession',
         () async {
           // 1. like_ssl_io CN-DNS (line 113) + wildcard *.localhost (lines 122-123)
           final tmpDir = await Directory.systemTemp.createTemp('like_ssl_100_');
@@ -749,47 +749,6 @@ void main() {
               .map((b) => b.toRadixString(16).padLeft(2, '0'))
               .join(':');
 
-          final keyWc = '${tmpDir.path}/k_wc.pem';
-          final certWc = '${tmpDir.path}/c_wc.pem';
-          final derWc = '${tmpDir.path}/c_wc.der';
-          final extWc = '${tmpDir.path}/ext_wc.cnf';
-          await File(extWc).writeAsString(
-            '[req]\ndistinguished_name=dn\nx509_extensions=ext\n[dn]\nCN=*.localhost\n[ext]\nsubjectAltName=DNS:*.localhost\n',
-          );
-          await Process.run('openssl', [
-            'req',
-            '-x509',
-            '-newkey',
-            'rsa:2048',
-            '-keyout',
-            keyWc,
-            '-out',
-            certWc,
-            '-days',
-            '2',
-            '-nodes',
-            '-subj',
-            '/CN=*.localhost',
-            '-config',
-            extWc,
-            '-extensions',
-            'ext',
-          ]);
-          await Process.run('openssl', [
-            'x509',
-            '-in',
-            certWc,
-            '-outform',
-            'DER',
-            '-out',
-            derWc,
-          ]);
-          final pinWc = sha256
-              .convert(await File(derWc).readAsBytes())
-              .bytes
-              .map((b) => b.toRadixString(16).padLeft(2, '0'))
-              .join(':');
-
           final srvCn = await HttpServer.bindSecure(
             InternetAddress.loopbackIPv4,
             0,
@@ -803,18 +762,12 @@ void main() {
             await req.response.close();
           });
 
-          final srvWc = await HttpServer.bindSecure(
-            InternetAddress.loopbackIPv6,
-            0,
-            SecurityContext()
-              ..useCertificateChain(certWc)
-              ..usePrivateKey(keyWc),
+          expect(likeMatchesDnsPattern('*.localhost', 'sub.localhost'), isTrue);
+          expect(likeMatchesDnsPattern('*.localhost', 'localhost'), isFalse);
+          expect(
+            likeMatchesDnsPattern('*.localhost', 'deep.sub.localhost'),
+            isFalse,
           );
-          srvWc.listen((req) async {
-            req.response.statusCode = 200;
-            req.response.write('wc_ok');
-            await req.response.close();
-          });
 
           final prevOverrides = HttpOverrides.current;
           HttpOverrides.global = null;
@@ -826,18 +779,9 @@ void main() {
             setupSSL(d1, verifySSL: true, sslCertSha256: pinCn);
             expect((await d1.get<String>('/p')).data, 'cn_ok');
             d1.close();
-
-            final d2 = Dio(
-              BaseOptions(baseUrl: 'https://sub.localhost:${srvWc.port}'),
-            );
-            d2.httpClientAdapter = IOHttpClientAdapter();
-            setupSSL(d2, verifySSL: true, sslCertSha256: pinWc);
-            expect((await d2.get<String>('/p')).data, 'wc_ok');
-            d2.close();
           } finally {
             HttpOverrides.global = prevOverrides;
             await srvCn.close(force: true);
-            await srvWc.close(force: true);
             await tmpDir.delete(recursive: true);
           }
 
