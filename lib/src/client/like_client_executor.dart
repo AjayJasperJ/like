@@ -317,10 +317,17 @@ extension _LikeClientExecutor on LikeClient {
 
     final effectiveBaseUrl = resolvedBaseUrl ?? _resolveBaseUrl(requestConfig);
 
-    final zoneCancelToken = Zone.current[#likeActiveCancelToken] as CancelToken?;
-    final effectiveCancelToken = cancelToken ?? zoneCancelToken ?? CancelToken();
+    final zoneCancelToken =
+        Zone.current[#likeActiveCancelToken] as CancelToken?;
+    final effectiveCancelToken =
+        cancelToken ?? zoneCancelToken ?? CancelToken();
     if (effectiveCancelToken.isCancelled) {
-      return LikeApiResult.error(LikeError(message:'Request cancelled',type:LikeApiErrorType.cancelled));
+      return LikeApiResult.error(
+        LikeError(
+          message: 'Request cancelled',
+          type: LikeApiErrorType.cancelled,
+        ),
+      );
     }
     final mergedHeaders = <String, dynamic>{};
     for (final entry in _dio.options.headers.entries) {
@@ -329,10 +336,13 @@ extension _LikeClientExecutor on LikeClient {
     void mergeHeaders(Map<String, dynamic>? values) {
       if (values == null) return;
       for (final entry in values.entries) {
-        mergedHeaders.removeWhere((key, _) => key.toLowerCase() == entry.key.toLowerCase());
+        mergedHeaders.removeWhere(
+          (key, _) => key.toLowerCase() == entry.key.toLowerCase(),
+        );
         mergedHeaders[entry.key] = entry.value;
       }
     }
+
     mergeHeaders(options?.headers);
     mergeHeaders(requestConfig?.headers);
     final tempOptions = RequestOptions(
@@ -382,7 +392,8 @@ extension _LikeClientExecutor on LikeClient {
       _registry.resetSessionStale(path: absoluteUriKey);
     }
 
-    final bool disableCache = !LikeConstants.cacheEnabled ||
+    final bool disableCache =
+        !LikeConstants.cacheEnabled ||
         LikeSessionIdentity.hasSensitiveUrlParameter(tempOptions.uri) ||
         (extra['disableCache'] ?? LikeConstants.disableCacheByDefault);
     extra['disableCache'] = disableCache;
@@ -440,10 +451,10 @@ extension _LikeClientExecutor on LikeClient {
         policy == LikeCachePolicy.cacheIfOffline ||
         (requestConfig?.cacheOnOffline ?? LikeConstants.cacheOnOffline);
     final bool effectiveCacheOnError =
-        requestConfig?.cacheOnError ?? LikeConstants.cacheOnError;
+        requestConfig?.cacheOnError ?? LikeConstants.cacheFallbackEnabled;
     final bool effectiveCacheOnException =
         policy == LikeCachePolicy.cacheIfOffline ||
-        (requestConfig?.cacheOnException ?? LikeConstants.cacheOnException);
+        (requestConfig?.cacheOnException ?? LikeConstants.cacheFallbackEnabled);
 
     if (requestConfig?.idempotencyKey != null) {
       extra['idempotencyKey'] = requestConfig!.idempotencyKey;
@@ -520,21 +531,32 @@ extension _LikeClientExecutor on LikeClient {
 
       return await _handleSuccess(response, absoluteUriKey);
     } on DioException catch (e) {
-      if (offlineRequested && !isGet && LikeOfflineSyncInterceptor.isNetworkError(e) && e.error != 'OFFLINE_QUEUED') {
+      if (offlineRequested &&
+          !isGet &&
+          LikeOfflineSyncInterceptor.isNetworkError(e) &&
+          e.error != 'OFFLINE_QUEUED') {
         final reason = capturedScope.isAnonymous && extra['withAuth'] == true
-          ? 'offline_queue_session_required'
-          : !LikeConstants.offlineSyncEnabled ? 'offline_queue_disabled'
-          : offlineQueue == null || !LikeService.storageAvailable ? 'offline_queue_storage_unavailable'
-          : 'offline_queue_persist_failed';
-        return LikeApiResult.error(LikeError(
-          message: switch (reason) {
-            'offline_queue_session_required' => 'Offline action not saved: an account session scope is required.',
-            'offline_queue_disabled' => 'Offline action not saved: offline sync is disabled.',
-            'offline_queue_storage_unavailable' => 'Offline action not saved: queue storage is unavailable. Initialize LikeService before creating the client.',
-            _ => 'Offline action could not be persisted.',
-          },
-          type: LikeApiErrorType.network, transportReason: reason,
-        ));
+            ? 'offline_queue_session_required'
+            : !LikeConstants.offlineSyncEnabled
+            ? 'offline_queue_disabled'
+            : offlineQueue == null || !LikeService.storageAvailable
+            ? 'offline_queue_storage_unavailable'
+            : 'offline_queue_persist_failed';
+        return LikeApiResult.error(
+          LikeError(
+            message: switch (reason) {
+              'offline_queue_session_required' =>
+                'Offline action not saved: an account session scope is required.',
+              'offline_queue_disabled' =>
+                'Offline action not saved: offline sync is disabled.',
+              'offline_queue_storage_unavailable' =>
+                'Offline action not saved: queue storage is unavailable. Initialize LikeService before creating the client.',
+              _ => 'Offline action could not be persisted.',
+            },
+            type: LikeApiErrorType.network,
+            transportReason: reason,
+          ),
+        );
       }
       final isNetworkError = e.type != DioExceptionType.badResponse;
       final bool isOnline = LikeConnectivityManager().hasConnection;
@@ -546,12 +568,17 @@ extension _LikeClientExecutor on LikeClient {
                   : effectiveCacheOnOffline)) ||
           (!isNetworkError && effectiveCacheOnError);
 
-      if (shouldFallback && isGet && !disableCache && !effectiveCancelToken.isCancelled &&
-          e.type != DioExceptionType.cancel && e.type != DioExceptionType.badCertificate) {
+      if (shouldFallback &&
+          isGet &&
+          !disableCache &&
+          !effectiveCancelToken.isCancelled &&
+          e.type != DioExceptionType.cancel &&
+          e.type != DioExceptionType.badCertificate) {
         final cached = await LikeService.fetchResponseFromCache(
           e.requestOptions,
         );
         if (cached != null) {
+          cached.extra['isCacheFallback'] = true;
           cached.extra['isResiliencyFallback'] = true;
           return await _handleSuccess(cached, absoluteUriKey);
         }
@@ -574,7 +601,12 @@ extension _LikeClientExecutor on LikeClient {
     String key,
   ) async {
     if (response.requestOptions.cancelToken?.isCancelled == true) {
-      return LikeApiResult.error(LikeError(message:'Request cancelled',type:LikeApiErrorType.cancelled));
+      return LikeApiResult.error(
+        LikeError(
+          message: 'Request cancelled',
+          type: LikeApiErrorType.cancelled,
+        ),
+      );
     }
     final responseScope =
         response.requestOptions.extra[LikeSessionIdentity.scopeKey];
@@ -628,7 +660,8 @@ extension _LikeClientExecutor on LikeClient {
           !isFromCache &&
           startGen != null &&
           startGen < LikeService.generationForKey(absoluteUriKey);
-      if (LikeSessionIdentity.canCacheResponse(response) && !invalidatedInFlight) {
+      if (LikeSessionIdentity.canCacheResponse(response) &&
+          !invalidatedInFlight) {
         _registry.addSessionKey(absoluteUriKey, response: response);
       }
     }
@@ -638,7 +671,10 @@ extension _LikeClientExecutor on LikeClient {
       isFromCache: response.extra['isFromCache'] ?? false,
       isFromStaleWhileRevalidate:
           response.extra['isFromStaleWhileRevalidate'] ?? false,
-      isResiliencyFallback: response.extra['isResiliencyFallback'] ?? false,
+      isCacheFallback:
+          response.extra['isCacheFallback'] ??
+          response.extra['isResiliencyFallback'] ??
+          false,
       isFrom304: response.extra['isFrom304'] ?? false,
     );
   }
