@@ -110,7 +110,7 @@ bool _matchesHostname(X509Certificate cert, String host) {
       return san.ipAddresses.any((ip) => ip == hostIp);
     }
     return san.dnsNames.any(
-      (pattern) => _matchDnsPattern(pattern, normalizedHost),
+      (pattern) => likeMatchesDnsPattern(pattern, normalizedHost),
     );
   }
 
@@ -124,10 +124,11 @@ bool _matchesHostname(X509Certificate cert, String host) {
   if (hostIp != null && cnIp != null) {
     return hostIp == cnIp;
   }
-  return _matchDnsPattern(cn, normalizedHost);
+  return likeMatchesDnsPattern(cn, normalizedHost);
 }
 
-bool _matchDnsPattern(String pattern, String host) {
+@visibleForTesting
+bool likeMatchesDnsPattern(String pattern, String host) {
   final p = pattern.trim().toLowerCase();
   if (p == host) return true;
   if (p.startsWith('*.') && !p.substring(2).contains('*')) {
