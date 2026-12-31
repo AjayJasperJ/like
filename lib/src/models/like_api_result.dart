@@ -24,8 +24,12 @@ class LikeApiResult<T> {
   /// Whether the data was served from the stale-while-revalidate cache.
   final bool isFromStaleWhileRevalidate;
 
-  /// Whether the data was served as a resiliency fallback when the network was down.
-  final bool isResiliencyFallback;
+  /// Whether cached data replaced a failed request.
+  final bool isCacheFallback;
+
+  /// Legacy alias for [isCacheFallback].
+  @Deprecated('Use isCacheFallback.')
+  bool get isResiliencyFallback => isCacheFallback;
 
   /// Whether the response was an HTTP 304 Not Modified.
   final bool isFrom304;
@@ -42,20 +46,24 @@ class LikeApiResult<T> {
     this.data, {
     this.isFromCache = false,
     this.isFromStaleWhileRevalidate = false,
-    this.isResiliencyFallback = false,
+    bool isCacheFallback = false,
+    @Deprecated('Use isCacheFallback.') bool isResiliencyFallback = false,
     this.isFrom304 = false,
     this.revalidation,
-  }) : error = null,
+  }) : isCacheFallback = isCacheFallback || isResiliencyFallback,
+       error = null,
        isSuccess = true;
 
   LikeApiResult.error(
     this.error, {
     this.isFromCache = false,
     this.isFromStaleWhileRevalidate = false,
-    this.isResiliencyFallback = false,
+    bool isCacheFallback = false,
+    @Deprecated('Use isCacheFallback.') bool isResiliencyFallback = false,
     this.isFrom304 = false,
     this.revalidation,
-  }) : data = null,
+  }) : isCacheFallback = isCacheFallback || isResiliencyFallback,
+       data = null,
        isSuccess = false;
 
   /// `when()` lets you handle success or error elegantly
