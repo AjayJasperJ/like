@@ -3,9 +3,8 @@ import 'package:like/src/models/like_error.dart';
 import 'package:like/src/models/like_paginated_response.dart';
 import 'package:like/src/models/like_state_response.dart';
 
-typedef PaginatedStateListener<T> = void Function(
-  LikePaginatedResponse<T> response,
-);
+typedef PaginatedStateListener<T> =
+    void Function(LikePaginatedResponse<T> response);
 
 /// Maps page and cursor requests into immutable pagination state updates.
 ///
@@ -96,10 +95,7 @@ class PaginatedResponseMapper {
         ? initialCursor
         : (previous.nextCursor ?? initialCursor);
     final page = effectiveRefresh ? 1 : previous.currentPage + 1;
-    final loading = previous.startLoad(
-      page: page,
-      refresh: effectiveRefresh,
-    );
+    final loading = previous.startLoad(page: page, refresh: effectiveRefresh);
     if (canUpdate()) onStateChanged(loading);
 
     try {
@@ -146,10 +142,7 @@ class PaginatedResponseMapper {
       if (!raw.isSuccess) {
         throw _PageRequestFailure(
           raw.error ??
-              LikeError(
-                message: raw.message,
-                type: LikeApiErrorType.unknown,
-              ),
+              LikeError(message: raw.message, type: LikeApiErrorType.unknown),
         );
       }
       return raw.data;
