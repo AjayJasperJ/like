@@ -383,6 +383,7 @@ extension _LikeClientExecutor on LikeClient {
     }
 
     final bool disableCache = !LikeConstants.cacheEnabled ||
+        LikeSessionIdentity.hasSensitiveUrlParameter(tempOptions.uri) ||
         (extra['disableCache'] ?? LikeConstants.disableCacheByDefault);
     extra['disableCache'] = disableCache;
     final bool singleFetch =
