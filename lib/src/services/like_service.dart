@@ -296,6 +296,7 @@ class LikeService {
     RequestOptions options,
   ) async {
     if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
+        LikeSessionIdentity.hasSensitiveUrlParameter(options.uri) ||
         !Hive.isBoxOpen(LikeConstants.boxApiCache)) {
       return null;
     }
