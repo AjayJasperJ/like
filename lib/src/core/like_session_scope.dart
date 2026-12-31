@@ -57,6 +57,26 @@ class LikeSessionIdentity {
     return value;
   }
 
+  static const Set<String> _sensitiveUrlParameterNames = <String>{
+    'access_token', 'refresh_token', 'id_token', 'api_key', 'x_api_key',
+    'authorization', 'auth', 'auth_token', 'password', 'passwd', 'secret',
+    'client_secret', 'credential', 'credentials', 'session_id', 'signature',
+    'sig', 'token',
+  };
+
+  /// Credential-like URL parameters must not enter persistent cache or queue storage.
+  static bool hasSensitiveUrlParameter(Uri uri) => uri.queryParameters.keys.any((key) {
+    final normalized = key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    return _sensitiveUrlParameterNames.any(
+          (name) => name.replaceAll(RegExp(r'[^a-z0-9]'), '') == normalized,
+        ) ||
+        normalized == 'key' ||
+        normalized.endsWith('token') ||
+        normalized.endsWith('apikey') ||
+        normalized.endsWith('secret') ||
+        normalized.endsWith('signature');
+  });
+
   static String forRequest(RequestOptions options) {
     final scope = options.extra[scopeKey] as String? ?? '';
     var base = scope.isEmpty
@@ -85,11 +105,14 @@ class LikeSessionIdentity {
   static bool canCacheResponse(Response response) {
     final options = response.requestOptions;
     if (!LikeConstants.cacheEnabled || options.extra['disableCache'] == true ||
+        hasSensitiveUrlParameter(options.uri) ||
         response.extra['isMocked'] == true || !isCurrent(options)) {
       return false;
     }
     final directives = (response.headers['cache-control'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim().split('=').first);
-    if (directives.contains('no-store') || directives.contains('no-cache')) return false;
+    if (directives.contains('no-store') || directives.contains('no-cache')) {
+      return false;
+    }
     final vary = (response.headers['vary'] ?? const <String>[]).join(',').toLowerCase().split(',').map((v) => v.trim());
     return vary.every((v) => v.isEmpty || v == 'accept' || v == 'accept-language' || v == 'accept-encoding');
   }
