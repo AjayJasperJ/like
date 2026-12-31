@@ -9,8 +9,15 @@ extension _LikeOfflineSyncEngine on LikeOfflineSyncInterceptor {
       options.uri.toString(),
     );
     if (origin == null) throw ArgumentError('Offline action requires an absolute HTTP(S) origin');
+    if (LikeSessionIdentity.hasSensitiveUrlParameter(options.uri)) {
+      throw ArgumentError(
+        'Offline actions with credential-like URL parameters cannot be persisted; send credentials in headers.',
+      );
+    }
     final encodedBody = await codec.encode(options.data);
-    if (!LikeSessionIdentity.isCurrent(options)) throw StateError('Session changed before queue persistence');
+    if (!LikeSessionIdentity.isCurrent(options)) {
+      throw StateError('Session changed before queue persistence');
+    }
     final stableId = _stableId(options, origin);
     var added = false;
 
