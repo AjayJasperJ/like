@@ -131,11 +131,14 @@ class LikeConstants {
   /// Whether to automatically serve cached data when a request is made while offline.
   static bool get cacheOnOffline => _config.cacheOnOffline;
 
-  /// Serves stale cache data as a resiliency fallback when a request fails with a network error.
-  static bool get cacheOnError => _config.cacheOnError;
+  /// Enables cached responses as a fallback after an HTTP error or exception.
+  static bool get cacheFallbackEnabled => _config.cacheFallbackEnabled;
 
-  /// Serves stale cache data when a request fails due to an unexpected code exception.
-  static bool get cacheOnException => _config.cacheOnException;
+  @Deprecated('Use cacheFallbackEnabled.')
+  static bool get cacheOnError => _config.cacheFallbackEnabled;
+
+  @Deprecated('Use cacheFallbackEnabled.')
+  static bool get cacheOnException => _config.cacheFallbackEnabled;
 
   // --- Default Request Options ---
 

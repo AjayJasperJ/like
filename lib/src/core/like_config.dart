@@ -233,15 +233,17 @@ class LikeConfig {
   /// Instead of showing an offline error screen, the user will still see their cached data, keeping the app functional.
   final bool cacheOnOffline;
 
-  /// Falls back to your local cache if the server crashes (5xx errors).
+  /// Enables cached responses as a fallback after an HTTP error or request exception.
   ///
-  /// If your server goes down, the app displays the last successfully cached data instead of a blank crash screen.
-  final bool cacheOnError;
+  /// Offline fallback remains controlled separately by [cacheOnOffline].
+  final bool cacheFallbackEnabled;
 
-  /// Falls back to your local cache if a request fails due to an exception (like a network timeout).
-  ///
-  /// Displays stored data rather than a generic timeout error screen.
-  final bool cacheOnException;
+  /// Legacy aliases for [cacheFallbackEnabled].
+  @Deprecated('Use cacheFallbackEnabled.')
+  bool get cacheOnError => cacheFallbackEnabled;
+
+  @Deprecated('Use cacheFallbackEnabled.')
+  bool get cacheOnException => cacheFallbackEnabled;
 
   /// The maximum number of times the app will automatically retry a failed request before finally giving up.
   final int maxAutoRetries;
@@ -452,8 +454,9 @@ class LikeConfig {
     this.throttleEnabled = true,
     this.silentRefreshEnabled = true,
     this.cacheOnOffline = false,
-    this.cacheOnError = false,
-    this.cacheOnException = false,
+    bool cacheFallbackEnabled = false,
+    @Deprecated('Use cacheFallbackEnabled.') bool? cacheOnError,
+    @Deprecated('Use cacheFallbackEnabled.') bool? cacheOnException,
     this.maxAutoRetries = 3,
     this.retryDelays = const [1, 2, 4],
     this.automaticConnectivityChecksEnabled = true,
@@ -491,7 +494,11 @@ class LikeConfig {
     this.connCheckHost = 'google.com',
     this.supportWeb = kIsWeb,
     this.interceptors = const [],
-  }) : verifySSL = verifySSL ?? !kDebugMode,
+  }) : cacheFallbackEnabled =
+           cacheFallbackEnabled ||
+           cacheOnError == true ||
+           cacheOnException == true,
+       verifySSL = verifySSL ?? !kDebugMode,
        boxApiCache =
            boxApiCache ??
            '${projectName.toLowerCase().replaceAll(RegExp(r"[^a-z0-9_]"), "_")}_api_cache',
@@ -544,8 +551,9 @@ class LikeConfig {
     bool? throttleEnabled,
     bool? silentRefreshEnabled,
     bool? cacheOnOffline,
-    bool? cacheOnError,
-    bool? cacheOnException,
+    bool? cacheFallbackEnabled,
+    @Deprecated('Use cacheFallbackEnabled.') bool? cacheOnError,
+    @Deprecated('Use cacheFallbackEnabled.') bool? cacheOnException,
     int? maxAutoRetries,
     List<int>? retryDelays,
     bool? automaticConnectivityChecksEnabled,
@@ -625,8 +633,11 @@ class LikeConfig {
       throttleEnabled: throttleEnabled ?? this.throttleEnabled,
       silentRefreshEnabled: silentRefreshEnabled ?? this.silentRefreshEnabled,
       cacheOnOffline: cacheOnOffline ?? this.cacheOnOffline,
-      cacheOnError: cacheOnError ?? this.cacheOnError,
-      cacheOnException: cacheOnException ?? this.cacheOnException,
+      cacheFallbackEnabled:
+          cacheFallbackEnabled ??
+          ((cacheOnError != null || cacheOnException != null)
+              ? (cacheOnError == true || cacheOnException == true)
+              : this.cacheFallbackEnabled),
       maxAutoRetries: maxAutoRetries ?? this.maxAutoRetries,
       retryDelays: retryDelays ?? this.retryDelays,
       automaticConnectivityChecksEnabled:
