@@ -208,6 +208,31 @@ class LikeStateResponse<T> {
     );
   }
 
+  /// Converts a map of keyed data into keyed success responses.
+  ///
+  /// This is useful when each item should have its own independent
+  /// [LikeStateResponse] while preserving the input map's keys.
+  ///
+  /// Example:
+  /// ```dart
+  /// final states = LikeStateResponse.keyed(usersById);
+  /// // Map<UserId, LikeStateResponse<User>>
+  /// ```
+  static Map<K, LikeStateResponse<T>> keyed<K, T>(
+    Map<K, T> object, {
+    String? message,
+    bool isFromCache = false,
+  }) => object.map(
+    (key, value) => MapEntry(
+      key,
+      LikeStateResponse<T>.success(
+        value,
+        message: message,
+        isFromCache: isFromCache,
+      ),
+    ),
+  );
+
   // --- Common Error Helpers ---
 
   static LikeError parseError() =>
