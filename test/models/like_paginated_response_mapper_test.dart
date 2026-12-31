@@ -22,8 +22,9 @@ void main() {
     });
 
     test('keeps loaded items while refreshing the first page', () async {
-      final previous = LikePaginatedResponse<String>.idle(pageSize: 2)
-          .applyPayload(payload: <String>['old']);
+      final previous = LikePaginatedResponse<String>.idle(
+        pageSize: 2,
+      ).applyPayload(payload: <String>['old']);
       final states = <LikePaginatedResponse<String>>[];
 
       final result = await PaginatedResponseMapper.run<String>(
@@ -70,34 +71,36 @@ void main() {
       expect(result.loadMoreResponse.isSuccess, isTrue);
     });
 
-    test('keeps items and puts page-two API errors in loadMoreResponse',
-        () async {
-      final previous = LikePaginatedResponse<String>.idle(pageSize: 2)
-          .applyPayload(
-            payload: {
-              'items': <String>['a', 'b'],
-              'limit': 2,
-              'hasNext': true,
-            },
-          );
+    test(
+      'keeps items and puts page-two API errors in loadMoreResponse',
+      () async {
+        final previous = LikePaginatedResponse<String>.idle(pageSize: 2)
+            .applyPayload(
+              payload: {
+                'items': <String>['a', 'b'],
+                'limit': 2,
+                'hasNext': true,
+              },
+            );
 
-      final result = await PaginatedResponseMapper.run<String>(
-        previousState: previous,
-        page: 2,
-        request: (_, _) async => LikeApiResult<List<String>>.error(
-          LikeError(
-            message: 'server unavailable',
-            type: LikeApiErrorType.server,
+        final result = await PaginatedResponseMapper.run<String>(
+          previousState: previous,
+          page: 2,
+          request: (_, _) async => LikeApiResult<List<String>>.error(
+            LikeError(
+              message: 'server unavailable',
+              type: LikeApiErrorType.server,
+            ),
           ),
-        ),
-        onStateChanged: (_) {},
-      );
+          onStateChanged: (_) {},
+        );
 
-      expect(result.items, ['a', 'b']);
-      expect(result.isSuccess, isTrue);
-      expect(result.loadMoreResponse.isError, isTrue);
-      expect(result.loadMoreError?.message, 'server unavailable');
-    });
+        expect(result.items, ['a', 'b']);
+        expect(result.isSuccess, isTrue);
+        expect(result.loadMoreResponse.isError, isTrue);
+        expect(result.loadMoreError?.message, 'server unavailable');
+      },
+    );
 
     test('does not overwrite state when request becomes obsolete', () async {
       var current = true;
