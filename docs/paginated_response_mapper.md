@@ -78,3 +78,26 @@ await PaginatedResponseMapper.run<Post>(
 ```
 
 The app owns the `LikePaginatedResponse<T>` instance. The mapper has no dependency on a state-management package.
+
+## Mapping nested response data into models
+
+If the API wraps its page data inside an envelope, use `itemExtractor` to read the nested list and map each JSON object to your model. For example, when the decoded response looks like `{'data': {'posts': [...]}, 'totalPages': 4, 'hasNext': true}`:
+
+```dart
+posts = await PaginatedResponseMapper.run<Post>(
+  previousState: posts,
+  request: (page, limit) => api.getPosts(page: page, limit: limit),
+  itemExtractor: (data) {
+    final rows = (data as Map<String, dynamic>)['posts'] as List;
+    return rows
+        .map((row) => Post.fromJson(row as Map<String, dynamic>))
+        .toList();
+  },
+  onStateChanged: (next) {
+    posts = next;
+    notifyListeners();
+  },
+);
+```
+
+The mapper passes the nested `data` value to `itemExtractor`; page metadata is read from the outer response map. If your API client already returns a typed envelope model, `itemExtractor` can read the nested model list directly and map its entries.
