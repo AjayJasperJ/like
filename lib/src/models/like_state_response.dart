@@ -65,8 +65,12 @@ class LikeStateResponse<T> {
   /// Whether the data is being served as a stale-while-revalidate fallback.
   final bool isFromStaleWhileRevalidate;
 
-  /// Whether the data is a local fallback provided when the network is unreachable.
-  final bool isResiliencyFallback;
+  /// Whether cached data replaced a failed request.
+  final bool isCacheFallback;
+
+  /// Legacy alias for [isCacheFallback].
+  @Deprecated('Use isCacheFallback.')
+  bool get isResiliencyFallback => isCacheFallback;
 
   /// Whether the response was a "304 Not Modified", using local data.
   final bool isFrom304;
@@ -83,10 +87,11 @@ class LikeStateResponse<T> {
     this.code,
     this.isFromCache = false,
     this.isFromStaleWhileRevalidate = false,
-    this.isResiliencyFallback = false,
+    bool isCacheFallback = false,
+    @Deprecated('Use isCacheFallback.') bool isResiliencyFallback = false,
     this.isFrom304 = false,
     this.revalidation,
-  });
+  }) : isCacheFallback = isCacheFallback || isResiliencyFallback;
 
   factory LikeStateResponse.idle({String? message}) =>
       LikeStateResponse(state: LikeState.idle, message: message ?? 'Idle');
@@ -101,7 +106,8 @@ class LikeStateResponse<T> {
     String? message,
     bool isFromCache = false,
     bool isFromStaleWhileRevalidate = false,
-    bool isResiliencyFallback = false,
+    bool isCacheFallback = false,
+    @Deprecated('Use isCacheFallback.') bool isResiliencyFallback = false,
     bool isFrom304 = false,
     Future<LikeStateResponse<T>>? revalidation,
   }) => LikeStateResponse(
@@ -110,7 +116,7 @@ class LikeStateResponse<T> {
     data: data,
     isFromCache: isFromCache,
     isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
-    isResiliencyFallback: isResiliencyFallback,
+    isCacheFallback: isCacheFallback || isResiliencyFallback,
     isFrom304: isFrom304,
     revalidation: revalidation,
   );
@@ -144,7 +150,8 @@ class LikeStateResponse<T> {
     T? data,
     bool isFromCache = false,
     bool isFromStaleWhileRevalidate = false,
-    bool isResiliencyFallback = false,
+    bool isCacheFallback = false,
+    @Deprecated('Use isCacheFallback.') bool isResiliencyFallback = false,
     bool isFrom304 = false,
   }) {
     T? extractedData = data;
@@ -164,7 +171,7 @@ class LikeStateResponse<T> {
       data: extractedData,
       isFromCache: isFromCache,
       isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
-      isResiliencyFallback: isResiliencyFallback,
+      isCacheFallback: isCacheFallback || isResiliencyFallback,
       isFrom304: isFrom304,
     );
   }
@@ -175,7 +182,8 @@ class LikeStateResponse<T> {
     dynamic error,
     bool isFromCache = false,
     bool isFromStaleWhileRevalidate = false,
-    bool isResiliencyFallback = false,
+    bool isCacheFallback = false,
+    @Deprecated('Use isCacheFallback.') bool isResiliencyFallback = false,
     bool isFrom304 = false,
   }) {
     final finalMessage = (message != null && message.trim().isNotEmpty)
@@ -195,7 +203,7 @@ class LikeStateResponse<T> {
             ),
       isFromCache: isFromCache,
       isFromStaleWhileRevalidate: isFromStaleWhileRevalidate,
-      isResiliencyFallback: isResiliencyFallback,
+      isCacheFallback: isCacheFallback || isResiliencyFallback,
       isFrom304: isFrom304,
     );
   }
@@ -275,7 +283,8 @@ class LikeStateResponse<T> {
     int? code,
     bool? isFromCache,
     bool? isFromStaleWhileRevalidate,
-    bool? isResiliencyFallback,
+    bool? isCacheFallback,
+    @Deprecated('Use isCacheFallback.') bool? isResiliencyFallback,
     bool? isFrom304,
   }) {
     return LikeStateResponse<T>(
@@ -288,7 +297,8 @@ class LikeStateResponse<T> {
       isFromCache: isFromCache ?? this.isFromCache,
       isFromStaleWhileRevalidate:
           isFromStaleWhileRevalidate ?? this.isFromStaleWhileRevalidate,
-      isResiliencyFallback: isResiliencyFallback ?? this.isResiliencyFallback,
+      isCacheFallback:
+          isCacheFallback ?? isResiliencyFallback ?? this.isCacheFallback,
       isFrom304: isFrom304 ?? this.isFrom304,
     );
   }
