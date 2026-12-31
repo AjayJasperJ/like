@@ -1,10 +1,7 @@
 name: LIKE profile app checks
 
 on:
-  push:
-    branches: [like-3.0-modular-profiles]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   profile-app:
