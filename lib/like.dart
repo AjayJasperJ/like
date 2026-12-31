@@ -16,6 +16,7 @@ export 'src/helpers/like_pagination.dart';
 
 // Models
 export 'src/models/like_state_response.dart';
+export 'src/models/like_state_response_mapper.dart';
 export 'src/models/like_paginated_response.dart';
 export 'src/models/like_error.dart';
 export 'src/models/like_api_result.dart';
