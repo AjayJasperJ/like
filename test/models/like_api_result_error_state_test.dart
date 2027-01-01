@@ -68,7 +68,7 @@ void main() {
       );
 
       test(
-        '[TC-NET-0108] LikeStateResponse when, copyWith, and ==',
+        '[TC-NET-0108] LikeStateResponse when, whenSliver, copyWith, and ==',
         () {
           final s1 = LikeStateResponse<String>.success(
             'A',
@@ -84,6 +84,9 @@ void main() {
             orElse: () => 'other',
           );
           expect(branch, 'A');
+
+          final slivers = s1.whenSliver(onSuccess: (data, _, _, _) => const []);
+          expect(slivers, isEmpty);
 
           final copied = s1.copyWith(message: 'updated', isFrom304: true);
           expect(copied.message, 'updated');
