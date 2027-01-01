@@ -1,12 +1,18 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:like/like.dart';
+
+class _MsgData {
+  final String message;
+  const _MsgData(this.message);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   group('Models Coverage (Batch)', () {
     test(
-      'LikeStateResponse factories, getters, equality, and when',
+      'LikeStateResponse factories, getters, resolvedMessage, equality, when, whenSliver',
       () {
         final idle = LikeStateResponse<String>.idle();
         final loading = LikeStateResponse<String>.loading();
@@ -43,6 +49,23 @@ void main() {
           error: LikeError(message: 'inner', type: LikeApiErrorType.timeout),
         );
         expect(excLikeErr.error?.type, LikeApiErrorType.timeout);
+
+        expect(LikeStateResponse.parseError().type, LikeApiErrorType.parsing);
+        expect(LikeStateResponse<String>.unknown().isException, true);
+        expect(
+          LikeStateResponse<String>.missingData('missing').error?.message,
+          'missing',
+        );
+
+        final mapSuccess = LikeStateResponse<Map<String, dynamic>>.success({
+          'message': 'from_map',
+        });
+        expect(mapSuccess.resolvedMessage, 'from_map');
+
+        final objSuccess = LikeStateResponse<_MsgData>.success(
+          const _MsgData('from_obj'),
+        );
+        expect(objSuccess.resolvedMessage, 'from_obj');
 
         final copied = swr.copyWith(message: 'updated', isFrom304: true);
         expect(copied.message, 'updated');
@@ -116,6 +139,15 @@ void main() {
           'else',
         );
 
+        final slivers = swr.whenSliver(
+          onSuccess: (d, r, s, f) => [const SizedBox()],
+          onLoading: () => [const SizedBox()],
+        );
+        expect(slivers.length, 1);
+        expect(
+          idle.whenSliver(onSuccess: (d, r, s, f) => [const SizedBox()]),
+          isEmpty,
+        );
       },
     );
 
